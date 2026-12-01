@@ -160,11 +160,8 @@ export async function onRequestPost({ request, env }) {
   return json(200, { ok: true });
 }
 
+// Any other method is rejected here; Cloudflare Pages answers unhandled
+// methods with 405 on its own, but an explicit answer keeps the JSON shape.
 export async function onRequestGet() {
-  return json(405, { error: 'method_not_allowed' });
-}
-
-export async function onRequest({ request, next }) {
-  if (request.method === 'POST' || request.method === 'GET') return next();
   return json(405, { error: 'method_not_allowed' });
 }
