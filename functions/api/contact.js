@@ -66,7 +66,7 @@ export async function onRequestPost(context) {
   } catch (error) {
     // Never let a malformed request become a platform error page.
     console.error('contact_unhandled', error && error.name, error && error.message);
-    return json(500, { error: 'internal_error', detail: String((error && error.message) || error).slice(0, 160) });
+    return json(500, { error: 'internal_error' });
   }
 }
 

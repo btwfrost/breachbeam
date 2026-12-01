@@ -99,7 +99,7 @@ export async function onRequestPost(context) {
       },
     });
   } catch {
-    return json(502, { error: 'upstream_unreachable' });
+    return json(503, { error: 'upstream_unreachable' });
   }
 
   // HIBP answers 404 when the address is not in any breach — that is a good result.
@@ -108,15 +108,15 @@ export async function onRequestPost(context) {
     return json(503, { error: 'email_check_unavailable' });
   }
   if (response.status === 429) return json(429, { error: 'upstream_rate_limited' });
-  if (!response.ok) return json(502, { error: 'upstream_error' });
+  if (!response.ok) return json(503, { error: 'upstream_error' });
 
   let data;
   try {
     data = await response.json();
   } catch {
-    return json(502, { error: 'upstream_error' });
+    return json(503, { error: 'upstream_error' });
   }
-  if (!Array.isArray(data)) return json(502, { error: 'upstream_error' });
+  if (!Array.isArray(data)) return json(503, { error: 'upstream_error' });
 
   const breaches = data
     .filter((breach) => breach && typeof breach === 'object')
