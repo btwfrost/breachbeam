@@ -142,22 +142,22 @@ Report vulnerabilities to `security@breachbeam.com` (see `SECURITY.md`).
 
 ---
 
-## Before you launch — legal checklist
+## Legal pages
 
-The legal pages are complete drafts, not legal advice. Replace every highlighted
-`[PLACEHOLDER]` and have a lawyer check them:
+Both documents are filled in for the current operator, with no placeholders left:
 
-- [ ] `[LEGAL ENTITY NAME]`, `[POSTAL ADDRESS]`, `[COUNTRY]` in `privacy.html` and `terms.html`
-- [ ] `[JURISDICTION]` for governing law in `terms.html`
-- [ ] Liability cap in `terms.html` §11
-- [ ] EU/UK representative or DPO, if your jurisdiction requires one (`privacy.html` §1)
-- [ ] Confirm each processor's current DPA and transfer mechanism (`privacy.html` §6–7)
+- **Operator:** Hunter, trading as Breachbeam — sole proprietor, Ohio, United States
+- **Governing law:** State of Ohio; total liability cap US $100
+- **Contact route:** `privacy@` / `legal@` / `security@` / `hello@` via Cloudflare Email Routing catch-all; no postal address published
+- **Coverage:** what is and is not collected, UK/EU GDPR bases and rights, California CCPA/CPRA, processors and transfers, retention, children, changes
+
+They are written carefully but **not lawyer-reviewed**. Before promoting the site:
+
+- [ ] Have an Ohio-licensed lawyer check §11 (liability), §13 (governing law) and the consumer-law carve-outs
+- [ ] Appoint an EU/UK representative if you ever target EU/UK users at scale (GDPR Art. 27)
+- [ ] Set up DMARC, submit the domain to Google Search Console, add an `og:image`
 - [ ] Add a cookie/consent banner **only** if you later add analytics, Turnstile or embeds
-- [ ] Company details on the contact page, if you operate as a company
-- [ ] Check the "Breachbeam" name and logo for trade mark conflicts in your market
-
-Also worth doing before launch: set up `DMARC`, submit the domain to Google Search Console, and
-add an OG share image (`og:image`) if you want richer link previews.
+- [ ] Check "Breachbeam" for trade mark conflicts in your market
 
 ---
 
