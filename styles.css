@@ -2079,6 +2079,12 @@ main {
   font-size: 0.85em;
 }
 
+/* A long token — URL, hash, header name — must break rather than widen the
+   column and push the whole article sideways on a phone. */
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 .prose .lead {
   color: var(--text);
   font-size: 18px;
@@ -3140,12 +3146,29 @@ main {
   max-width: 100%;
 }
 
+/* A landscape phone (932px) is wider than the breakpoint below, so the 16px
+   floor is keyed to touch as well, which is what actually triggers the zoom. */
+@media (pointer: coarse) {
+  .paste,
+  .search input,
+  .email-input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 900px) {
   /* iOS Safari zooms the page when a focused control renders below 16px. */
   .search input {
     font-size: 16px;
     width: 100%;
     max-width: none;
+  }
+  .paste {
+    font-size: 16px;
+    line-height: 1.6;
   }
 }
 
@@ -3211,6 +3234,23 @@ main {
   .filter-chips button,
   .chip {
     min-height: 40px;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .icon-btn svg {
+    width: 14px;
+    height: 14px;
   }
   .verdict__actions {
     flex-wrap: wrap;
