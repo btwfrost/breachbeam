@@ -1108,7 +1108,10 @@ async function handleFile(file) {
    Export — redacted by design
    ========================================================================== */
 function csvCell(value) {
-  const text = String(value);
+  let text = String(value);
+  // Labels come from a file the visitor chose: never let one start a formula
+  // when the report is opened in Excel, Sheets or Numbers.
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

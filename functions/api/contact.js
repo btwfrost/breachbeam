@@ -24,9 +24,18 @@ function json(status, body) {
   });
 }
 
-function clean(value, max) {
+/**
+ * Normalise a field. Single-line fields lose every control character —
+ * including CR/LF, so nothing can be injected into a mail header.
+ * Multiline fields keep newlines but still drop the rest.
+ */
+function clean(value, max, multiline = false) {
   if (typeof value !== 'string') return '';
-  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+  const normalised = value.replace(/\r\n?/g, '\n');
+  const stripped = multiline
+    ? normalised.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+    : normalised.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s{2,}/g, ' ');
+  return stripped.trim().slice(0, max);
 }
 
 function escapeHtml(value) {
@@ -86,7 +95,7 @@ export async function onRequestPost({ request, env }) {
   const name = clean(payload.name, LIMITS.name);
   const email = clean(payload.email, LIMITS.email);
   const topic = clean(payload.topic, LIMITS.topic) || 'general';
-  const message = clean(payload.message, LIMITS.message);
+  const message = clean(payload.message, LIMITS.message, true);
   const consent = payload.consent === true;
 
   if (name.length < 2) return json(422, { error: 'invalid_name', field: 'name' });
@@ -110,7 +119,7 @@ export async function onRequestPost({ request, env }) {
     message: escapeHtml(message).replace(/\n/g, '<br />'),
   };
 
-  const subject = `[Breachbeam] ${topic} — ${name}`.slice(0, 150);
+  const subject = `[Breachbeam] ${topic} — ${name}`.replace(/[\r\n]/g, ' ').slice(0, 150);
 
   const text = [
     `Topic: ${topic}`,
