@@ -6,7 +6,7 @@
  * talks to the email provider directly.
  */
 
-const RESEND_ENDPOINT = 'https://example.com/';
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const LIMITS = { name: 100, email: 254, message: 5000, topic: 40 };
