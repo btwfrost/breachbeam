@@ -33,6 +33,11 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 
 No build step, no bundler, no npm runtime dependencies.
 
+Asset URLs carry a  stamp (). Cloudflare Pages pins a
+four-hour cache on / regardless of , so **bump that stamp whenever you edit
+,  or ** — otherwise returning visitors keep the old file for a few
+hours and the page can look half-styled.
+
 ---
 
 ## Local development
