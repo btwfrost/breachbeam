@@ -202,9 +202,17 @@ function parsePost(file, raw) {
   }
   const body = match[2];
   const words = body.split(/\s+/).filter(Boolean).length;
+  if (meta.description.length > 165) {
+    console.warn(`  ! ${file}: description is ${meta.description.length} chars (aim for 120–160)`);
+  }
+  const seo = meta.seoTitle || meta.title;
+  if (seo.length > 61) {
+    console.warn(`  ! ${file}: SEO title is ${seo.length} chars (aim for under 60)`);
+  }
   return {
     slug,
     title: meta.title,
+    seoTitle: meta.seoTitle || '',
     description: meta.description,
     date: meta.date,
     tag: meta.tag || 'Guide',
@@ -258,8 +266,14 @@ function articlePage(post, all) {
     },
   ];
 
+  // Google truncates around 60 characters: an optional `seoTitle` keeps the
+  // headline on the page intact while the tab title stays short.
+  const base = post.seoTitle || post.title;
+  const fullTitle = `${base} — ${SITE_NAME}`;
+  const pageTitle = fullTitle.length <= 61 ? fullTitle : base;
+
   return `${HEAD({
-    title: `${post.title} — ${SITE_NAME}`,
+    title: pageTitle,
     description: post.description,
     canonical,
     type: 'article',

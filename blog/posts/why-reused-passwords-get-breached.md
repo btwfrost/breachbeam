@@ -1,6 +1,7 @@
 ---
 title: Why one strong reused password is still a breach waiting to happen
-description: Credential stuffing does not need to crack your password. It just needs it to exist twice. The mechanics of the attack, and why "strong but reused" is the worst of both worlds.
+description: Credential stuffing does not crack your password, it just needs it to exist twice. Why "strong but reused" is the worst of both worlds.
+seoTitle: Why one reused password breaks everything
 date: 2026-11-03
 tag: Attacks
 ---

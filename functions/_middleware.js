@@ -65,12 +65,19 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   const host = url.hostname.toLowerCase();
 
-  if (host.startsWith('www.')) {
-    return Response.redirect(`https://${host.slice(4)}${url.pathname}${url.search}`, 301);
+  // Redirect to the apex by name, never by rewriting an attacker-controlled Host.
+  if (host === `www.${APEX}`) {
+    return Response.redirect(`https://${APEX}${url.pathname}${url.search}`, 301);
   }
 
   const path = url.pathname.toLowerCase().replace(/\/{2,}/g, '/');
-  if (HIDDEN.has(path) || path.startsWith('/.git') || path.startsWith('/functions/')) {
+  if (
+    HIDDEN.has(path) ||
+    path.startsWith('/.git') ||
+    path.startsWith('/functions/') ||
+    path.startsWith('/scripts/') ||
+    path.startsWith('/blog/posts/')
+  ) {
     return notFound();
   }
 

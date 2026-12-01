@@ -481,27 +481,91 @@ function pickDelimiter(line) {
   return null;
 }
 
+/** Quote-aware split, so `"smith, jane",hunter2` keeps its comma. */
+function splitDelimited(line, delimiter) {
+  const values = [];
+  let value = '';
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quoted) {
+      if (char === '"' && line[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        value += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === delimiter) {
+      values.push(value);
+      value = '';
+    } else {
+      value += char;
+    }
+  }
+  values.push(value);
+  return values.map((part) => part.trim());
+}
+
+/**
+ * Decide once whether the input is a delimited export or a plain list.
+ * Per-line detection used to cut any password containing a comma in half and
+ * check the wrong half, which is worse than refusing to guess.
+ */
+function detectDialect(lines) {
+  const sample = lines.slice(0, 60);
+  if (!sample.length) return null;
+
+  const tally = new Map();
+  for (const line of sample) {
+    const delimiter = pickDelimiter(line);
+    if (delimiter) tally.set(delimiter, (tally.get(delimiter) || 0) + 1);
+  }
+
+  let best = null;
+  for (const [delimiter, count] of tally) {
+    if (!best || count > best.count) best = { delimiter, count };
+  }
+
+  return best && best.count >= Math.max(2, Math.ceil(sample.length * 0.6))
+    ? best.delimiter
+    : null;
+}
+
+function isHeaderRow(parts) {
+  if (parts.length < 2) return false;
+  const last = parts[parts.length - 1].toLowerCase();
+  return last === 'password' || last === 'passwd' || last === 'pass';
+}
+
 function parsePasswords(text) {
   const map = new Map();
   let skipped = 0;
 
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
 
+  const delimiter = detectDialect(lines);
+
+  for (const line of lines) {
     let password = stripQuotes(line);
     let label = '';
 
-    const delimiter = pickDelimiter(line);
     if (delimiter) {
-      const parts = line.split(delimiter);
+      const parts = splitDelimited(line, delimiter);
+      if (isHeaderRow(parts)) continue;
       if (parts.length >= 2) {
         const last = stripQuotes(parts[parts.length - 1]);
         if (last) {
           password = last;
           label = parts
             .slice(0, -1)
-            .map(stripQuotes)
             .filter(Boolean)
             .join(' · ');
         }

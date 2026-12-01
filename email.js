@@ -96,7 +96,7 @@
       item.appendChild(domain);
     }
 
-    if (breach.dataClasses.length) {
+    if (Array.isArray(breach.dataClasses) && breach.dataClasses.length) {
       const classes = document.createElement('div');
       classes.className = 'breach__classes';
       for (const entry of breach.dataClasses) {

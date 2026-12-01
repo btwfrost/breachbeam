@@ -1,6 +1,6 @@
 ---
 title: Passphrases vs passwords — which is actually safer?
-description: A four-word passphrase and a twelve-character random password can be equally strong, and both can be useless if chosen badly. What separated them is how the words are picked, not how many there are.
+description: A four-word passphrase and a 12-character password can be equally strong, or equally useless. What separates them is how the words are chosen.
 date: 2026-11-16
 tag: Guidance
 ---

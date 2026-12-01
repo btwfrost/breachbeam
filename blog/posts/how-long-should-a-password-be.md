@@ -1,6 +1,6 @@
 ---
 title: How long should a password be in 2026?
-description: Length beats complexity, but most advice stops at "make it longer". Here is where the actual numbers come from — entropy, search space, and the point where adding characters stops helping.
+description: Length beats complexity, but most advice stops at "make it longer". Where the entropy numbers actually come from, and the point where it stops helping.
 date: 2026-11-27
 tag: Guidance
 ---

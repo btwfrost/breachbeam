@@ -241,8 +241,8 @@ svg {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--line-2);
   border-radius: 2px;
@@ -1422,7 +1422,7 @@ svg {
   background: var(--bg);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .email-input::placeholder {
@@ -2185,12 +2185,13 @@ main {
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 14.5px;
+  /* 16px is the floor: iOS Safari zooms the page on any control smaller. */
+  font-size: 16px;
 }
 
 .field textarea {
   min-height: 150px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
   resize: vertical;
 }
@@ -2918,15 +2919,25 @@ main {
 
 .gen__range {
   width: 100%;
-  height: 2px;
-  margin: 8px 0;
+  /* The input is the touch target; the 2px track is painted by the pseudo-element. */
+  height: 28px;
+  margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: var(--line-2);
+  background: transparent;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
+}
+
+.gen__range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line-2);
+}
+
+.gen__range::-moz-range-track {
+  height: 2px;
+  background: var(--line-2);
 }
 
 .gen__range:focus-visible {
@@ -2935,8 +2946,9 @@ main {
 }
 
 .gen__range::-webkit-slider-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
   border: 0;
   border-radius: 2px;
   background: var(--acid);
@@ -2946,8 +2958,8 @@ main {
 }
 
 .gen__range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 0;
   border-radius: 2px;
   background: var(--acid);
@@ -3119,4 +3131,13 @@ main {
 
 .cf-turnstile iframe {
   max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  /* iOS Safari zooms the page when a focused control renders below 16px. */
+  .search input {
+    font-size: 16px;
+    width: 100%;
+    max-width: none;
+  }
 }

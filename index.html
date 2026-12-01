@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Breachbeam — check your passwords against known breaches, without uploading them</title>
+    <title>Breachbeam — check passwords against known breaches</title>
     <meta
       name="description"
-      content="Drop a password list and Breachbeam shows which passwords have appeared in public breaches. Hashed in your browser, checked with k-anonymity against 900M+ pwned passwords. Nothing is uploaded."
+      content="Drop a password list and see which passwords already appear in public breaches. Hashed in your browser, checked against 900M+ pwned passwords — nothing uploaded."
     />
     <meta name="theme-color" content="#08090b" />
     <meta property="og:title" content="Breachbeam — what's already leaked in your password list?" />
@@ -52,6 +52,43 @@
               "Password breach check with k-anonymity",
               "Local password list scanning",
               "Password generator"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is my password file uploaded anywhere?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. There is no Breachbeam server. The file is read with the browser's File API, parsed in JavaScript and hashed with Web Crypto, all inside this tab."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can it check my password without seeing it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Your browser hashes the password and sends only the first five characters of that hash. The API returns every known suffix beginning with those characters and your browser looks for its own. This is k-anonymity."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where does the breach data come from?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Pwned Passwords, maintained by Have I Been Pwned. It indexes over 900 million passwords from real, publicly disclosed data breaches. Breachbeam is independent and not affiliated with HIBP."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "A password wasn't found. Does that mean it's safe?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No — only that it is not in this dataset. A brand-new, unique password that has never leaked is still guessable if it is short or built from a pattern. Treat not found as not yet known, never as safe."
+                }
+              }
             ]
           }
         ]

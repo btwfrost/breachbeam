@@ -13,7 +13,7 @@
       <guid isPermaLink="true">https://breachbeam.com/blog/how-to-check-if-your-passwords-have-leaked</guid>
       <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
       <category>Basics</category>
-      <description>Most "check your password" sites send the password to their server. Here is how a breach check works when it doesn't, what k-anonymity actually protects, and what to do with the answer.</description>
+      <description>Most password checkers send your password to a server. How a breach check works when it doesn't, what k-anonymity protects, and what to do with the answer.</description>
     </item>
     <item>
       <title>How long should a password be in 2026?</title>
@@ -21,7 +21,7 @@
       <guid isPermaLink="true">https://breachbeam.com/blog/how-long-should-a-password-be</guid>
       <pubDate>Fri, 27 Nov 2026 09:00:00 GMT</pubDate>
       <category>Guidance</category>
-      <description>Length beats complexity, but most advice stops at "make it longer". Here is where the actual numbers come from — entropy, search space, and the point where adding characters stops helping.</description>
+      <description>Length beats complexity, but most advice stops at "make it longer". Where the entropy numbers actually come from, and the point where it stops helping.</description>
     </item>
     <item>
       <title>What to do in the first hour after a data breach</title>
@@ -37,7 +37,7 @@
       <guid isPermaLink="true">https://breachbeam.com/blog/passphrases-vs-passwords</guid>
       <pubDate>Mon, 16 Nov 2026 09:00:00 GMT</pubDate>
       <category>Guidance</category>
-      <description>A four-word passphrase and a twelve-character random password can be equally strong, and both can be useless if chosen badly. What separated them is how the words are picked, not how many there are.</description>
+      <description>A four-word passphrase and a 12-character password can be equally strong, or equally useless. What separates them is how the words are chosen.</description>
     </item>
     <item>
       <title>What k-anonymity is, and why your password checker should use it</title>
@@ -53,7 +53,7 @@
       <guid isPermaLink="true">https://breachbeam.com/blog/why-reused-passwords-get-breached</guid>
       <pubDate>Tue, 03 Nov 2026 09:00:00 GMT</pubDate>
       <category>Attacks</category>
-      <description>Credential stuffing does not need to crack your password. It just needs it to exist twice. The mechanics of the attack, and why "strong but reused" is the worst of both worlds.</description>
+      <description>Credential stuffing does not crack your password, it just needs it to exist twice. Why "strong but reused" is the worst of both worlds.</description>
     </item>
   </channel>
 </rss>

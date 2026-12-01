@@ -1,6 +1,7 @@
 ---
 title: How to check if your passwords have leaked, without uploading them
-description: Most "check your password" sites send the password to their server. Here is how a breach check works when it doesn't, what k-anonymity actually protects, and what to do with the answer.
+description: Most password checkers send your password to a server. How a breach check works when it doesn't, what k-anonymity protects, and what to do with the answer.
+seoTitle: How to check leaked passwords without uploading them
 date: 2026-12-01
 tag: Basics
 ---
