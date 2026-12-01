@@ -49,12 +49,15 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for f in $(find . -maxdepth 2 -name '*.html' -not -path './node_modules/*' -not -name '404.html'); do
+          # scripts/og-card.html is the source the share card is rendered from, not a
+          # page: it has no canonical or og:image by design, and middleware blocks it.
+          for f in $(find . -maxdepth 2 -name '*.html' \
+                     -not -path './node_modules/*' -not -path './scripts/*' -not -name '404.html'); do
             for tag in 'rel="canonical"' 'name="description"' 'property="og:image"' 'name="twitter:card"'; do
-              grep -q "$tag" "$f" || { echo "::error file=$f::missing $tag"; fail=1; }
+              grep -q "$tag" "$f" || { echo "::error file=${f#./}::missing $tag"; fail=1; }
             done
             lines=$(grep -c '<title>' "$f" || true)
-            [ "$lines" = "1" ] || { echo "::error file=$f::expected one <title>, found $lines"; fail=1; }
+            [ "$lines" = "1" ] || { echo "::error file=${f#./}::expected one <title>, found $lines"; fail=1; }
           done
           exit $fail
 
