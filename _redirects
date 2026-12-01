@@ -8,3 +8,7 @@
 /security-policy           /security     301
 /support                   /contact      301
 /home                      /             301
+
+# Keep development files out of the deployed site
+/serve.mjs                 /404          404
+/wrangler.toml             /404          404
