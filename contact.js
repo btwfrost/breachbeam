@@ -20,10 +20,19 @@
     status.className = tone ? `form-status form-status--${tone}` : 'form-status';
   };
 
-  /* Cloudflare Turnstile puts the token in a hidden field inside the form. */
+  /* Turnstile writes a hidden field, but it can be replaced when the widget
+     refreshes, so fall back to asking the widget directly. */
   const challengeToken = () => {
     const field = form.querySelector('input[name="cf-turnstile-response"]');
-    return field && field.value ? field.value : '';
+    if (field && field.value) return field.value;
+    if (window.turnstile && typeof window.turnstile.getResponse === 'function') {
+      try {
+        return window.turnstile.getResponse() || '';
+      } catch {
+        return '';
+      }
+    }
+    return '';
   };
 
   const resetChallenge = () => {
