@@ -86,6 +86,38 @@ async function fromSite() {
   return Array.isArray(payload) ? payload : payload.breaches;
 }
 
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const round = (count) => {
+  if (count >= 1e9) return `${(count / 1e9).toFixed(1).replace(/\.0$/, '')} billion`;
+  if (count >= 1e6) return `${(count / 1e6).toFixed(1).replace(/\.0$/, '')} million`;
+  return `${Math.round(count / 1e3)} thousand`;
+};
+
+const sentenceList = (items) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+/**
+ * Our own summary, from the facts.
+ *
+ * HIBP ships a written description with every record, and republishing those
+ * wholesale would be copying someone else's prose — so only the facts travel:
+ * the date, the scale and what was exposed, in a sentence this site wrote.
+ */
+const summarise = (name, date, accounts, dataClasses, verified) => {
+  const [year, month] = date.split('-');
+  const when = `${MONTHS[Number(month) - 1]} ${year}`;
+  const exposed = dataClasses.length
+    ? `, including ${sentenceList(dataClasses.slice(0, 4).map((item) => item.toLowerCase()))}`
+    : '';
+  return `In ${when}, ${name} suffered a data breach that exposed about ${round(accounts)} accounts${exposed}.${
+    verified === false ? ' Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.' : ''
+  }`;
+};
+
 /** HIBP record → the shape this site publishes. */
 function toEntry(record) {
   const name = String(record.Title || record.Name || '').trim();
@@ -93,6 +125,8 @@ function toEntry(record) {
   const date = String(record.BreachDate || '').slice(0, 10);
   if (!/^\d{4}-\d{2}/.test(date)) return null;
   const accounts = Number(record.PwnCount) || 0;
+  const verified = record.IsVerified !== false;
+  const dataClasses = Array.isArray(record.DataClasses) ? record.DataClasses.filter(Boolean) : [];
   return {
     name,
     slug: slugify(record.Name || name),
@@ -100,9 +134,9 @@ function toEntry(record) {
     domain: String(record.Domain || ''),
     date,
     accounts,
-    verified: record.IsVerified !== false,
-    dataClasses: Array.isArray(record.DataClasses) ? record.DataClasses.filter(Boolean) : [],
-    summary: stripHtml(record.Description),
+    verified,
+    dataClasses,
+    summary: summarise(name, date, accounts, dataClasses, verified),
   };
 }
 
@@ -121,13 +155,20 @@ async function main() {
     return;
   }
 
+  const seen = new Set();
   const usable = catalogue
     .filter((record) => record && !record.IsSensitive && !record.IsFabricated && !record.IsRetired)
     .filter((record) => !record.IsSpamList && !record.IsMalware)
     .filter((record) => Number(record.PwnCount) >= MIN_ACCOUNTS)
     .map(toEntry)
     .filter(Boolean)
-    .sort((a, b) => b.accounts - a.accounts);
+    .sort((a, b) => b.accounts - a.accounts)
+    // Two records can slugify to the same page ("MySpace" and "MySpace (2024)").
+    .filter((entry) => {
+      if (seen.has(entry.slug)) return false;
+      seen.add(entry.slug);
+      return true;
+    });
 
   const keep = new Map();
   for (const entry of usable.slice(0, MAX_ENTRIES)) keep.set(entry.slug, entry);

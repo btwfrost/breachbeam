@@ -4,6 +4,490 @@
   "note": "Account counts and dates follow Have I Been Pwned's figures. `scripts/update-breaches.mjs` refreshes this file from the HIBP breach catalogue; hand-written summaries are kept for entries that already exist here.",
   "breaches": [
     {
+      "name": "June 2026 Stealer Logs",
+      "slug": "june2026stealerlogs",
+      "hibp": "June2026StealerLogs",
+      "domain": "",
+      "date": "2026-06-15",
+      "accounts": 56278397,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In June 2026, June 2026 Stealer Logs suffered a data breach that exposed about 56.3 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "Suno",
+      "slug": "suno",
+      "hibp": "Suno",
+      "domain": "suno.com",
+      "date": "2025-11-25",
+      "accounts": 55282226,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Partial credit card data",
+        "Phone numbers",
+        "Physical addresses",
+        "Purchases"
+      ],
+      "summary": "In November 2025, Suno suffered a data breach that exposed about 55.3 million accounts, including email addresses, names, partial credit card data and phone numbers."
+    },
+    {
+      "name": "Under Armour",
+      "slug": "underarmour",
+      "hibp": "UnderArmour",
+      "domain": "underarmour.com",
+      "date": "2025-11-17",
+      "accounts": 72742892,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Geographic locations",
+        "Names",
+        "Purchases"
+      ],
+      "summary": "In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations."
+    },
+    {
+      "name": "Data Troll Stealer Logs",
+      "slug": "datatrollstealerlogs",
+      "hibp": "DataTrollStealerLogs",
+      "domain": "",
+      "date": "2025-06-20",
+      "accounts": 109532219,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In June 2025, Data Troll Stealer Logs suffered a data breach that exposed about 109.5 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "Synthient Stealer Log Threat Data",
+      "slug": "synthientstealerlogthreatdata",
+      "hibp": "SynthientStealerLogThreatData",
+      "domain": "",
+      "date": "2025-04-11",
+      "accounts": 182962095,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In April 2025, Synthient Stealer Log Threat Data suffered a data breach that exposed about 183 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "Synthient Credential Stuffing Threat Data",
+      "slug": "synthientcredentialstuffingthreatdata",
+      "hibp": "SynthientCredentialStuffingThreatData",
+      "domain": "",
+      "date": "2025-04-11",
+      "accounts": 1957476021,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In April 2025, Synthient Credential Stuffing Threat Data suffered a data breach that exposed about 2 billion accounts, including email addresses and passwords."
+    },
+    {
+      "name": "ALIEN TXTBASE Stealer Logs",
+      "slug": "alienstealerlogs",
+      "hibp": "AlienStealerLogs",
+      "domain": "",
+      "date": "2025-02-15",
+      "accounts": 284132969,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In February 2025, ALIEN TXTBASE Stealer Logs suffered a data breach that exposed about 284.1 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "Stealer Logs, Jan 2025",
+      "slug": "stealerlogsjan2025",
+      "hibp": "StealerLogsJan2025",
+      "domain": "",
+      "date": "2025-01-13",
+      "accounts": 71039833,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In January 2025, Stealer Logs, Jan 2025 suffered a data breach that exposed about 71 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "1win",
+      "slug": "1win",
+      "hibp": "1win",
+      "domain": "1win.com",
+      "date": "2024-11-02",
+      "accounts": 96166543,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Geographic locations",
+        "IP addresses",
+        "Passwords",
+        "Phone numbers"
+      ],
+      "summary": "In November 2024, 1win suffered a data breach that exposed about 96.2 million accounts, including dates of birth, email addresses, geographic locations and ip addresses."
+    },
+    {
+      "name": "Hot Topic",
+      "slug": "hottopic",
+      "hibp": "HotTopic",
+      "domain": "hottopic.com",
+      "date": "2024-10-19",
+      "accounts": 56904909,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Partial credit card data",
+        "Phone numbers",
+        "Physical addresses",
+        "Purchases",
+        "Salutations"
+      ],
+      "summary": "In October 2024, Hot Topic suffered a data breach that exposed about 56.9 million accounts, including dates of birth, email addresses, genders and names."
+    },
+    {
+      "name": "Not SOCRadar",
+      "slug": "notsocradar",
+      "hibp": "NotSOCRadar",
+      "domain": "",
+      "date": "2024-08-03",
+      "accounts": 282478425,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses"
+      ],
+      "summary": "In August 2024, Not SOCRadar suffered a data breach that exposed about 282.5 million accounts, including email addresses."
+    },
+    {
+      "name": "Advance Auto Parts",
+      "slug": "advanceautoparts",
+      "hibp": "AdvanceAutoParts",
+      "domain": "advanceautoparts.com",
+      "date": "2024-06-05",
+      "accounts": 79243727,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In June 2024, Advance Auto Parts suffered a data breach that exposed about 79.2 million accounts, including email addresses, names, phone numbers and physical addresses."
+    },
+    {
+      "name": "Combolists Posted to Telegram",
+      "slug": "telegramcombolists",
+      "hibp": "TelegramCombolists",
+      "domain": "",
+      "date": "2024-05-28",
+      "accounts": 361468099,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In May 2024, Combolists Posted to Telegram suffered a data breach that exposed about 361.5 million accounts, including email addresses, passwords and usernames."
+    },
+    {
+      "name": "The Post Millennial",
+      "slug": "thepostmillennial",
+      "hibp": "ThePostMillennial",
+      "domain": "thepostmillennial.com",
+      "date": "2024-05-02",
+      "accounts": 56973345,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Genders",
+        "IP addresses",
+        "Names",
+        "Passwords",
+        "Phone numbers",
+        "Physical addresses",
+        "Usernames"
+      ],
+      "summary": "In May 2024, The Post Millennial suffered a data breach that exposed about 57 million accounts, including email addresses, genders, ip addresses and names."
+    },
+    {
+      "name": "National Public Data",
+      "slug": "nationalpublicdata",
+      "hibp": "NationalPublicData",
+      "domain": "",
+      "date": "2024-04-09",
+      "accounts": 133957569,
+      "verified": false,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Government issued IDs",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In April 2024, National Public Data suffered a data breach that exposed about 134 million accounts, including dates of birth, email addresses, genders and government issued ids. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "DemandScience by Pure Incubation",
+      "slug": "demandscience",
+      "hibp": "DemandScience",
+      "domain": "demandscience.com",
+      "date": "2024-02-28",
+      "accounts": 121796165,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Employers",
+        "Job titles",
+        "Names",
+        "Phone numbers",
+        "Physical addresses",
+        "Social media profiles"
+      ],
+      "summary": "In February 2024, DemandScience by Pure Incubation suffered a data breach that exposed about 121.8 million accounts, including email addresses, employers, job titles and names."
+    },
+    {
+      "name": "Naz.API",
+      "slug": "nazapi",
+      "hibp": "NazApi",
+      "domain": "",
+      "date": "2023-09-20",
+      "accounts": 70840771,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In September 2023, Naz.API suffered a data breach that exposed about 70.8 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "AT&T",
+      "slug": "allegedatt",
+      "hibp": "AllegedATT",
+      "domain": "",
+      "date": "2021-08-20",
+      "accounts": 49102176,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Government issued IDs",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In August 2021, AT&T suffered a data breach that exposed about 49.1 million accounts, including dates of birth, email addresses, government issued ids and names."
+    },
+    {
+      "name": "LinkedIn Scraped Data (2021)",
+      "slug": "linkedinscrape",
+      "hibp": "LinkedInScrape",
+      "domain": "linkedin.com",
+      "date": "2021-04-08",
+      "accounts": 125698496,
+      "verified": true,
+      "dataClasses": [
+        "Education levels",
+        "Email addresses",
+        "Genders",
+        "Geographic locations",
+        "Job titles",
+        "Names",
+        "Social media profiles"
+      ],
+      "summary": "In April 2021, LinkedIn Scraped Data (2021) suffered a data breach that exposed about 125.7 million accounts, including education levels, email addresses, genders and geographic locations."
+    },
+    {
+      "name": "Luxottica",
+      "slug": "luxottica",
+      "hibp": "Luxottica",
+      "domain": "luxottica.com",
+      "date": "2021-03-16",
+      "accounts": 77093812,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In March 2021, Luxottica suffered a data breach that exposed about 77.1 million accounts, including dates of birth, email addresses, genders and names."
+    },
+    {
+      "name": "Twitter (200M)",
+      "slug": "twitter200m",
+      "hibp": "Twitter200M",
+      "domain": "twitter.com",
+      "date": "2021-01-01",
+      "accounts": 211524284,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Social media profiles",
+        "Usernames"
+      ],
+      "summary": "In January 2021, Twitter (200M) suffered a data breach that exposed about 211.5 million accounts, including email addresses, names, social media profiles and usernames."
+    },
+    {
+      "name": "Cit0day",
+      "slug": "cit0day",
+      "hibp": "Cit0day",
+      "domain": "cit0day.in",
+      "date": "2020-11-04",
+      "accounts": 226883414,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In November 2020, Cit0day suffered a data breach that exposed about 226.9 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "Gravatar",
+      "slug": "gravatar",
+      "hibp": "Gravatar",
+      "domain": "gravatar.com",
+      "date": "2020-10-03",
+      "accounts": 113990759,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Usernames"
+      ],
+      "summary": "In October 2020, Gravatar suffered a data breach that exposed about 114 million accounts, including email addresses, names and usernames."
+    },
+    {
+      "name": "Nitro",
+      "slug": "nitro",
+      "hibp": "Nitro",
+      "domain": "gonitro.com",
+      "date": "2020-09-28",
+      "accounts": 77159696,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Passwords"
+      ],
+      "summary": "In September 2020, Nitro suffered a data breach that exposed about 77.2 million accounts, including email addresses, names and passwords."
+    },
+    {
+      "name": "Wattpad",
+      "slug": "wattpad",
+      "hibp": "Wattpad",
+      "domain": "wattpad.com",
+      "date": "2020-06-29",
+      "accounts": 268765495,
+      "verified": true,
+      "dataClasses": [
+        "Bios",
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Geographic locations",
+        "IP addresses",
+        "Names",
+        "Passwords",
+        "Social media profiles",
+        "User website URLs",
+        "Usernames"
+      ],
+      "summary": "In June 2020, Wattpad suffered a data breach that exposed about 268.8 million accounts, including bios, dates of birth, email addresses and genders."
+    },
+    {
+      "name": "Not Acxiom",
+      "slug": "notacxiom",
+      "hibp": "NotAcxiom",
+      "domain": "",
+      "date": "2020-06-21",
+      "accounts": 51730831,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "IP addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In June 2020, Not Acxiom suffered a data breach that exposed about 51.7 million accounts, including email addresses, ip addresses, names and phone numbers. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "Tokopedia",
+      "slug": "tokopedia",
+      "hibp": "Tokopedia",
+      "domain": "tokopedia.com",
+      "date": "2020-04-17",
+      "accounts": 71443698,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Passwords"
+      ],
+      "summary": "In April 2020, Tokopedia suffered a data breach that exposed about 71.4 million accounts, including dates of birth, email addresses, genders and names."
+    },
+    {
+      "name": "Lead Hunter",
+      "slug": "leadhunter",
+      "hibp": "LeadHunter",
+      "domain": "",
+      "date": "2020-03-04",
+      "accounts": 68693853,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Genders",
+        "IP addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In March 2020, Lead Hunter suffered a data breach that exposed about 68.7 million accounts, including email addresses, genders, ip addresses and names."
+    },
+    {
+      "name": "Data Enrichment Exposure From PDL Customer",
+      "slug": "pdl",
+      "hibp": "PDL",
+      "domain": "",
+      "date": "2019-10-16",
+      "accounts": 622161052,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Employers",
+        "Geographic locations",
+        "Job titles",
+        "Names",
+        "Phone numbers",
+        "Social media profiles"
+      ],
+      "summary": "In October 2019, Data Enrichment Exposure From PDL Customer suffered a data breach that exposed about 622.2 million accounts, including email addresses, employers, geographic locations and job titles."
+    },
+    {
       "name": "Zynga",
       "slug": "zynga",
       "hibp": "Zynga",
@@ -18,6 +502,26 @@
         "Usernames"
       ],
       "summary": "Attackers took a database from the maker of Words With Friends in September 2019, exposing salted SHA-1 password hashes alongside email addresses, usernames and phone numbers for around 173 million accounts."
+    },
+    {
+      "name": "Facebook",
+      "slug": "facebook",
+      "hibp": "Facebook",
+      "domain": "facebook.com",
+      "date": "2019-08-01",
+      "accounts": 509458528,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Employers",
+        "Genders",
+        "Geographic locations",
+        "Names",
+        "Phone numbers",
+        "Relationship statuses"
+      ],
+      "summary": "In August 2019, Facebook suffered a data breach that exposed about 509.5 million accounts, including dates of birth, email addresses, employers and genders."
     },
     {
       "name": "Canva",
@@ -37,6 +541,48 @@
       "summary": "The design platform was breached in May 2019. Email addresses, usernames, names, city of residence and bcrypt password hashes were taken for about 137 million accounts; users who signed in through a social provider had no password in the set."
     },
     {
+      "name": "Deezer",
+      "slug": "deezer",
+      "hibp": "Deezer",
+      "domain": "deezer.com",
+      "date": "2019-04-22",
+      "accounts": 229037936,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Geographic locations",
+        "IP addresses",
+        "Names",
+        "Spoken languages",
+        "Usernames"
+      ],
+      "summary": "In April 2019, Deezer suffered a data breach that exposed about 229 million accounts, including dates of birth, email addresses, genders and geographic locations."
+    },
+    {
+      "name": "Verifications.io",
+      "slug": "verificationsio",
+      "hibp": "VerificationsIO",
+      "domain": "verifications.io",
+      "date": "2019-02-25",
+      "accounts": 763117241,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Employers",
+        "Genders",
+        "Geographic locations",
+        "IP addresses",
+        "Job titles",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In February 2019, Verifications.io suffered a data breach that exposed about 763.1 million accounts, including dates of birth, email addresses, employers and genders."
+    },
+    {
       "name": "Collection #1",
       "slug": "collection-1",
       "hibp": "Collection1",
@@ -51,20 +597,107 @@
       "summary": "A 87GB trove of email addresses and plain-text passwords assembled from thousands of earlier breaches, offered for sale on a hacking forum in January 2019. Because the passwords were never hashed, every pair in it is immediately usable for credential stuffing."
     },
     {
+      "name": "Collection #1",
+      "slug": "collection1",
+      "hibp": "Collection1",
+      "domain": "",
+      "date": "2019-01-07",
+      "accounts": 772904991,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In January 2019, Collection #1 suffered a data breach that exposed about 772.9 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
       "name": "Dubsmash",
       "slug": "dubsmash",
       "hibp": "Dubsmash",
       "domain": "dubsmash.com",
       "date": "2018-12-01",
-      "accounts": 161749108,
+      "accounts": 161749950,
       "verified": true,
       "dataClasses": [
         "Email addresses",
+        "Geographic locations",
         "Names",
         "Passwords",
+        "Phone numbers",
+        "Spoken languages",
         "Usernames"
       ],
       "summary": "A December 2018 breach of the short-video app exposed email addresses, names, usernames and passwords stored as PBKDF2 hashes. The data was offered for sale the following year."
+    },
+    {
+      "name": "You've Been Scraped",
+      "slug": "youvebeenscraped",
+      "hibp": "YouveBeenScraped",
+      "domain": "",
+      "date": "2018-10-05",
+      "accounts": 66147869,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Employers",
+        "Geographic locations",
+        "Job titles",
+        "Names",
+        "Social media profiles"
+      ],
+      "summary": "In October 2018, You've Been Scraped suffered a data breach that exposed about 66.1 million accounts, including email addresses, employers, geographic locations and job titles."
+    },
+    {
+      "name": "Apollo",
+      "slug": "apollo",
+      "hibp": "Apollo",
+      "domain": "apollo.io",
+      "date": "2018-07-23",
+      "accounts": 125929660,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Employers",
+        "Geographic locations",
+        "Job titles",
+        "Names",
+        "Phone numbers",
+        "Salutations",
+        "Social media profiles"
+      ],
+      "summary": "In July 2018, Apollo suffered a data breach that exposed about 125.9 million accounts, including email addresses, employers, geographic locations and job titles."
+    },
+    {
+      "name": "Exactis",
+      "slug": "exactis",
+      "hibp": "Exactis",
+      "domain": "exactis.com",
+      "date": "2018-06-01",
+      "accounts": 131577763,
+      "verified": true,
+      "dataClasses": [
+        "Credit status information",
+        "Dates of birth",
+        "Education levels",
+        "Email addresses",
+        "Ethnicities",
+        "Family structure",
+        "Financial investments",
+        "Genders",
+        "Home ownership statuses",
+        "Income levels",
+        "IP addresses",
+        "Marital statuses",
+        "Names",
+        "Net worths",
+        "Occupations",
+        "Personal interests",
+        "Phone numbers",
+        "Physical addresses",
+        "Religions",
+        "Spoken languages"
+      ],
+      "summary": "In June 2018, Exactis suffered a data breach that exposed about 131.6 million accounts, including credit status information, dates of birth, education levels and email addresses."
     },
     {
       "name": "Chegg",
@@ -82,6 +715,34 @@
       "summary": "The textbook rental service was breached in April 2018. Email addresses, usernames and hashed passwords for about 40 million accounts were later sold online, and the company reset affected passwords."
     },
     {
+      "name": "Pemiblanc",
+      "slug": "pemiblanc",
+      "hibp": "Pemiblanc",
+      "domain": "pemiblanc.com",
+      "date": "2018-04-02",
+      "accounts": 110964206,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In April 2018, Pemiblanc suffered a data breach that exposed about 111 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "2,844 Separate Data Breaches",
+      "slug": "2844breaches",
+      "hibp": "2844Breaches",
+      "domain": "",
+      "date": "2018-02-19",
+      "accounts": 80115532,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In February 2018, 2,844 Separate Data Breaches suffered a data breach that exposed about 80.1 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
       "name": "MyFitnessPal",
       "slug": "myfitnesspal",
       "hibp": "MyFitnessPal",
@@ -91,6 +752,7 @@
       "verified": true,
       "dataClasses": [
         "Email addresses",
+        "IP addresses",
         "Passwords",
         "Usernames"
       ],
@@ -101,14 +763,120 @@
       "slug": "myheritage",
       "hibp": "MyHeritage",
       "domain": "myheritage.com",
-      "date": "2017-10-01",
-      "accounts": 92219362,
+      "date": "2017-10-26",
+      "accounts": 91991358,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
       "summary": "A security researcher found a file holding 92 million MyHeritage accounts on a private server in 2017. The passwords were hashed with SHA-1 and a single shared salt, which makes the whole set cheap to attack at once."
+    },
+    {
+      "name": "Anti Public Combo List",
+      "slug": "antipublic",
+      "hibp": "AntiPublic",
+      "domain": "",
+      "date": "2016-12-16",
+      "accounts": 457962538,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In December 2016, Anti Public Combo List suffered a data breach that exposed about 458 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "Youku",
+      "slug": "youku",
+      "hibp": "Youku",
+      "domain": "youku.com",
+      "date": "2016-12-01",
+      "accounts": 91890110,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In December 2016, Youku suffered a data breach that exposed about 91.9 million accounts, including email addresses and passwords."
+    },
+    {
+      "name": "Dailymotion",
+      "slug": "dailymotion",
+      "hibp": "Dailymotion",
+      "domain": "dailymotion.com",
+      "date": "2016-10-20",
+      "accounts": 85176234,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In October 2016, Dailymotion suffered a data breach that exposed about 85.2 million accounts, including email addresses, passwords and usernames."
+    },
+    {
+      "name": "Exploit.In",
+      "slug": "exploitin",
+      "hibp": "ExploitIn",
+      "domain": "",
+      "date": "2016-10-13",
+      "accounts": 593427119,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In October 2016, Exploit.In suffered a data breach that exposed about 593.4 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "Modern Business Solutions",
+      "slug": "modernbusinesssolutions",
+      "hibp": "ModernBusinessSolutions",
+      "domain": "modbsolutions.com",
+      "date": "2016-10-08",
+      "accounts": 58843488,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "IP addresses",
+        "Job titles",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In October 2016, Modern Business Solutions suffered a data breach that exposed about 58.8 million accounts, including dates of birth, email addresses, genders and ip addresses."
+    },
+    {
+      "name": "NetEase",
+      "slug": "netease",
+      "hibp": "NetEase",
+      "domain": "163.com",
+      "date": "2015-10-19",
+      "accounts": 234842089,
+      "verified": false,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In October 2015, NetEase suffered a data breach that exposed about 234.8 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+    },
+    {
+      "name": "Rambler",
+      "slug": "rambler",
+      "hibp": "Rambler",
+      "domain": "rambler.ru",
+      "date": "2014-03-01",
+      "accounts": 91436280,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In March 2014, Rambler suffered a data breach that exposed about 91.4 million accounts, including email addresses, passwords and usernames."
     },
     {
       "name": "Adobe",
@@ -127,7 +895,42 @@
       "summary": "In October 2013 attackers took an internal customer database with email addresses, usernames, encrypted passwords and password hints stored in plain text. The encryption was weak enough that many passwords were recovered quickly, and the hints made the rest easier to guess."
     },
     {
-      "name": "Tumblr",
+      "name": "iMesh",
+      "slug": "imesh",
+      "hibp": "iMesh",
+      "domain": "imesh.com",
+      "date": "2013-09-22",
+      "accounts": 49467477,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "IP addresses",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In September 2013, iMesh suffered a data breach that exposed about 49.5 million accounts, including email addresses, ip addresses, passwords and usernames."
+    },
+    {
+      "name": "Evite",
+      "slug": "evite",
+      "hibp": "Evite",
+      "domain": "evite.com",
+      "date": "2013-08-11",
+      "accounts": 100985047,
+      "verified": true,
+      "dataClasses": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Passwords",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In August 2013, Evite suffered a data breach that exposed about 101 million accounts, including dates of birth, email addresses, genders and names."
+    },
+    {
+      "name": "tumblr",
       "slug": "tumblr",
       "hibp": "Tumblr",
       "domain": "tumblr.com",
@@ -139,6 +942,36 @@
         "Passwords"
       ],
       "summary": "A 2013 breach of Tumblr surfaced in 2016 with 65 million accounts: email addresses and salted SHA-1 password hashes. Tumblr reset passwords for affected users when the data appeared for sale."
+    },
+    {
+      "name": "JD",
+      "slug": "jd",
+      "hibp": "JD",
+      "domain": "jd.com",
+      "date": "2013-01-01",
+      "accounts": 77449341,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords",
+        "Phone numbers",
+        "Usernames"
+      ],
+      "summary": "In January 2013, JD suffered a data breach that exposed about 77.4 million accounts, including email addresses, passwords, phone numbers and usernames."
+    },
+    {
+      "name": "Netlog",
+      "slug": "netlog",
+      "hibp": "Netlog",
+      "domain": "netlog.com",
+      "date": "2012-11-01",
+      "accounts": 49038354,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords"
+      ],
+      "summary": "In November 2012, Netlog suffered a data breach that exposed about 49 million accounts, including email addresses and passwords."
     },
     {
       "name": "Dropbox",
@@ -167,6 +1000,37 @@
         "Passwords"
       ],
       "summary": "The 2012 theft of LinkedIn's password database only became fully visible in 2016, when the complete set of salted SHA-1 hashes went up for sale — four years after the company told users that just 6.5 million accounts were involved."
+    },
+    {
+      "name": "VK",
+      "slug": "vk",
+      "hibp": "VK",
+      "domain": "vk.com",
+      "date": "2012-01-01",
+      "accounts": 93338602,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Passwords",
+        "Phone numbers"
+      ],
+      "summary": "In January 2012, VK suffered a data breach that exposed about 93.3 million accounts, including email addresses, names, passwords and phone numbers."
+    },
+    {
+      "name": "MySpace",
+      "slug": "myspace",
+      "hibp": "MySpace",
+      "domain": "myspace.com",
+      "date": "2008-07-01",
+      "accounts": 359420698,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In July 2008, MySpace suffered a data breach that exposed about 359.4 million accounts, including email addresses, passwords and usernames."
     }
   ]
 }

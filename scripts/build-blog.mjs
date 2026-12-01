@@ -550,6 +550,15 @@ function adviceFor(breach) {
   if (classes.has('names') || classes.has('geographic locations')) {
     steps.push('Be wary of messages that already know your name, username or city — that combination is used to make a scam look verified.');
   }
+  if (classes.has('partial credit card data') || classes.has('credit cards') || classes.has('bank account numbers') || classes.has('purchases')) {
+    steps.push('Watch the card and bank statements for small test charges, and turn on transaction alerts. A partial card number with its expiry is enough for some card-not-present fraud.');
+  }
+  if (classes.has('physical addresses')) {
+    steps.push('Treat your address as known rather than private. Do not confirm it to anyone who calls you, and expect post and delivery scams that use it.');
+  }
+  if (classes.has('security questions and answers')) {
+    steps.push('Those answers are public now. Change them anywhere you reused the same one, and use a generated answer kept in your password manager instead of a real fact.');
+  }
   steps.push('Check the address itself against the full Have I Been Pwned index — one breach rarely travels alone.');
   return steps;
 }
