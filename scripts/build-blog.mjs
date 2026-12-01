@@ -41,7 +41,7 @@ const NAV = `    <header class="nav">
         <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
-          <a href="/blog">Blog</a>
+          <a href="/blog/">Blog</a>
           <a href="/security">Security</a>
           <a href="/contact">Contact</a>
         </nav>
@@ -68,7 +68,7 @@ const FOOTER = `    <footer class="footer">
         </div>
         <nav class="footer__nav" aria-label="Site">
           <a href="/password-generator">Generator</a>
-          <a href="/blog">Blog</a>
+          <a href="/blog/">Blog</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/security">Security</a>
@@ -245,14 +245,14 @@ function articlePage(post, all) {
         logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.svg` },
       },
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-      isPartOf: { '@type': 'Blog', name: 'Breachbeam notes', url: `${SITE}/blog` },
+      isPartOf: { '@type': 'Blog', name: 'Breachbeam notes', url: `${SITE}/blog/` },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog/` },
         { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
       ],
     },
@@ -274,7 +274,7 @@ ${NAV}
     <main class="article" id="main">
       <div class="wrap wrap--narrow">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${post.title}</span>
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${post.title}</span>
         </nav>
 
         <p class="article__tag">${post.tag}</p>
@@ -320,7 +320,7 @@ ${FOOTER}
 }
 
 function indexPage(posts) {
-  const canonical = `${SITE}/blog`;
+  const canonical = `${SITE}/blog/`;
   const json = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
@@ -398,7 +398,7 @@ function feed(posts) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Breachbeam notes</title>
-    <link>${SITE}/blog</link>
+    <link>${SITE}/blog/</link>
     <description>Practical writing about password hygiene, breach data and credential stuffing.</description>
     <language>en</language>
     <lastBuildDate>${rfc822(posts[0]?.date || '2026-12-01')}</lastBuildDate>
@@ -423,7 +423,7 @@ ${posts
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/password-generator', priority: '0.9', changefreq: 'monthly' },
-  { path: '/blog', priority: '0.8', changefreq: 'weekly' },
+  { path: '/blog/', priority: '0.8', changefreq: 'weekly' },
   { path: '/security', priority: '0.7', changefreq: 'monthly' },
   { path: '/contact', priority: '0.6', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.5', changefreq: 'yearly' },
