@@ -108,12 +108,17 @@ dashboard's output directory to `/`. The site is plain static files and needs no
 | Setting | Where | Value |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Pages → Settings → Environment variables → **Secret** | API key from [resend.com](https://resend.com) |
-| `CONTACT_TO` | Same | Inbox that should receive contact messages |
-| `CONTACT_FROM` | Same | Verified sender, e.g. `Breachbeam <noreply@breachbeam.com>` |
+| `CONTACT_TO` *(optional)* | Same | Inbox for contact messages — defaults to `hello@breachbeam.com` |
+| `CONTACT_FROM` *(optional)* | Same | Verified sender — defaults to `Breachbeam <contact@breachbeam.com>` |
 | `HIBP_API_KEY` | Same | Have I Been Pwned API v3 key — enables the email check |
 
 Add the variables to **both** Production and Preview so the form works on preview deployments too.
 Never commit these values; `wrangler.toml` deliberately contains no secrets.
+
+**Never answer a Pages Function with status 502.** Cloudflare replaces a function's 502 with its
+own `error code: 502` page, so the JSON body, the CORS headers and any explanation disappear at
+the edge. Upstream failures return 503 here for exactly that reason (see the probe note in
+`functions/api/contact.js`).
 
 ---
 
@@ -149,8 +154,11 @@ Cloudflare Turnstile to the form and verify the token in `functions/api/contact.
 An address cannot be checked with k-anonymity — the breach index is keyed by the address — so
 this check is server-side by necessity:
 
-1. Subscribe to the HIBP API at <https://haveibeenpwned.com/API/Key> (about $3.95/month, billed
-yearly) and copy the key.
+1. Subscribe to the HIBP API at <https://haveibeenpwned.com/API/Key> and copy the key. The
+   cheapest tier that includes direct email search is **Core 1**: $5.29/month, or $4.39/month
+   billed annually. Its “25 breached addresses / 1 domain” figures are the *domain monitoring*
+   allowance, not a cap on email lookups — direct searches are limited by rate (up to 1,000 a
+   minute), not by month.
 2. Store it as `HIBP_API_KEY` in **both** Production and Preview (secret).
 3. Redeploy. `POST /api/email` then returns breach records; without the key it stays a clean 503.
 
