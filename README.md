@@ -1,0 +1,165 @@
+# Breachbeam
+
+> Shine a light on leaked passwords.
+
+A privacy-first password breach checker. You drop a `.txt` or `.csv` of passwords, the browser
+hashes them locally, and only a five-character SHA-1 prefix per password is sent to the
+[Pwned Passwords](https://haveibeenpwned.com/Passwords) range API. Results show breach counts,
+reuse, common-password hits and a rough strength score. Nothing is uploaded, stored or logged.
+
+Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
+
+---
+
+## What is in here
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The scanner (hero, tool, explainer, FAQ) |
+| `privacy.html` · `terms.html` · `security.html` · `contact.html` | Legal, security and contact pages |
+| `404.html` | Custom not-found page |
+| `styles.css` | The whole design system, one file |
+| `app.js` | Parsing, SHA-1 hashing, k-anonymity lookups, results, redacted CSV export |
+| `contact.js` | Contact-form client (posts same-origin to the Pages Function) |
+| `functions/api/contact.js` | Cloudflare Pages Function that emails the contact form |
+| `_headers` | CSP, HSTS, COOP/CORP, Permissions-Policy and caching |
+| `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
+| `assets/` | Logo and favicon (SVG) |
+| `serve.mjs` | Local preview server that also applies `_headers` and clean URLs |
+| `wrangler.toml` | Optional config for `wrangler pages deploy` |
+
+No build step, no bundler, no npm runtime dependencies.
+
+---
+
+## Local development
+
+```bash
+node serve.mjs          # http://127.0.0.1:4517
+```
+
+`serve.mjs` resolves clean URLs (`/privacy` → `privacy.html`) and applies the security headers
+from `_headers`, so CSP problems show up locally instead of in production.
+
+To preview the contact function locally:
+
+```bash
+npx wrangler pages dev . --compatibility-date=2026-11-01
+```
+
+Create a `.dev.vars` file (git-ignored) for local secrets:
+
+```
+RESEND_API_KEY=re_...
+CONTACT_TO=you@example.com
+CONTACT_FROM=Breachbeam <noreply@breachbeam.com>
+```
+
+Without those variables `/api/contact` answers `503 email_not_configured` and the form tells the
+visitor to email directly — it never pretends a message was sent.
+
+---
+
+## Deploy on Cloudflare Pages
+
+The site is designed for Cloudflare Pages with a Git connection, so every push to `main` deploys.
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
+2. Pick this repository (`btwfrost/breachbeam`) and the `main` branch.
+3. Build settings:
+   - **Framework preset:** None
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `/`
+4. **Save and deploy.** `_headers`, `_redirects`, `404.html` and `functions/` are picked up
+   automatically — do not rename them.
+5. **Custom domains → Set up a domain →** `breachbeam.com` and `www.breachbeam.com`. If the zone is
+   on Cloudflare, DNS is created for you. Keep SSL/TLS mode on **Full (strict)** and enable
+   **Always Use HTTPS**.
+6. Optional: `npx wrangler pages deploy .` works too, but the Git connection is simpler.
+
+### Required production settings
+
+| Setting | Where | Value |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Pages → Settings → Environment variables → **Secret** | API key from [resend.com](https://resend.com) |
+| `CONTACT_TO` | Same | Inbox that should receive contact messages |
+| `CONTACT_FROM` | Same | Verified sender, e.g. `Breachbeam <noreply@breachbeam.com>` |
+
+Add the variables to **both** Production and Preview so the form works on preview deployments too.
+Never commit these values; `wrangler.toml` deliberately contains no secrets.
+
+---
+
+## Email setup
+
+Two separate things:
+
+### 1. The contact form (Resend)
+
+- Create a Resend account, add `breachbeam.com` as a domain, and add the DNS records it gives you
+  (SPF + DKIM; add DMARC too: `v=DMARC1; p=none; rua=mailto:hello@breachbeam.com`).
+- Create an API key with sending permission and store it as `RESEND_API_KEY`.
+- `CONTACT_FROM` must use the verified domain, otherwise Resend rejects the message.
+- The function sends to `CONTACT_TO` with `reply_to` set to the visitor's address.
+
+### 2. Addresses on the domain (`hello@`, `security@`, `privacy@`, `legal@`)
+
+Cloudflare **Email Routing** (free) forwards them to your real inbox:
+
+1. Cloudflare dashboard → your zone → **Email → Email Routing → Enable**.
+2. Add destination addresses and verify them.
+3. Add custom addresses: `hello@breachbeam.com`, `security@breachbeam.com`,
+   `privacy@breachbeam.com`, `legal@breachbeam.com` → forward to your inbox.
+4. Cloudflare adds the required MX and TXT records automatically.
+
+The contact page lists those addresses, so set them up before launch (or edit them out).
+
+Spam: the form has a honeypot and per-IP rate limiting. If it ever gets abused, add
+Cloudflare Turnstile to the form and verify the token in `functions/api/contact.js`.
+
+---
+
+## Security notes
+
+- **No passwords leave the browser.** Only 5-character SHA-1 prefixes go to the lookup API.
+- **No storage.** No cookies, localStorage, IndexedDB, database or blob store.
+- **Strict CSP** (`default-src 'none'`) with a single allowed outbound origin.
+- **HSTS** for two years with `includeSubDomains; preload`.
+- **No third-party scripts, fonts or analytics.**
+- Contact-form API key lives only as a Cloudflare secret.
+
+Full detail, including what a website cannot defend against: <https://breachbeam.com/security>.
+Report vulnerabilities to `security@breachbeam.com` (see `SECURITY.md`).
+
+---
+
+## Before you launch — legal checklist
+
+The legal pages are complete drafts, not legal advice. Replace every highlighted
+`[PLACEHOLDER]` and have a lawyer check them:
+
+- [ ] `[LEGAL ENTITY NAME]`, `[POSTAL ADDRESS]`, `[COUNTRY]` in `privacy.html` and `terms.html`
+- [ ] `[JURISDICTION]` for governing law in `terms.html`
+- [ ] Liability cap in `terms.html` §11
+- [ ] EU/UK representative or DPO, if your jurisdiction requires one (`privacy.html` §1)
+- [ ] Confirm each processor's current DPA and transfer mechanism (`privacy.html` §6–7)
+- [ ] Add a cookie/consent banner **only** if you later add analytics, Turnstile or embeds
+- [ ] Company details on the contact page, if you operate as a company
+- [ ] Check the "Breachbeam" name and logo for trade mark conflicts in your market
+
+Also worth doing before launch: set up `DMARC`, submit the domain to Google Search Console, and
+add an OG share image (`og:image`) if you want richer link previews.
+
+---
+
+## Browser support
+
+Chrome, Edge, Firefox and Safari, desktop and mobile. The scanner needs the Web Crypto API, which
+requires a secure context — `https://` in production, `localhost`/`127.0.0.1` in development. Opening
+`index.html` from `file://` will not work, by design.
+
+## Licence
+
+Source code: MIT (see `LICENSE`). The Breachbeam name, logo and site copy are not licensed for
+reuse. Breach data belongs to Have I Been Pwned; Breachbeam is independent and not affiliated with
+it.

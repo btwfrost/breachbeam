@@ -1,0 +1,18 @@
+{
+  "name": "Breachbeam",
+  "short_name": "Breachbeam",
+  "description": "Check a password list against known breaches without uploading it. Hashed in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

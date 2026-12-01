@@ -1,0 +1,1374 @@
+/* ==========================================================================
+   Breachbeam — client-only password breach scanner.
+   No passwords are uploaded, stored or logged. Ever.
+   ========================================================================== */
+'use strict';
+
+const RANGE_ENDPOINT = 'https://api.pwnedpasswords.com/range/';
+const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB of text
+const MAX_PASSWORDS = 1000; // per scan, keeps the API calls polite
+const CONCURRENCY = 6;
+const RISK_ORDER = { critical: 0, exposed: 1, unknown: 2, reused: 3, weak: 4, clear: 5 };
+
+/* A small offline list so the page is useful (and honest) when the API is
+   unreachable. HIBP remains the authority for breach counts. */
+const COMMON_PASSWORDS = new Set(
+  `
+123456
+password
+12345678
+qwerty
+123456789
+12345
+1234
+111111
+1234567
+dragon
+123123
+baseball
+abc123
+football
+monkey
+letmein
+696969
+shadow
+master
+666666
+qwertyuiop
+123321
+mustang
+1234567890
+michael
+654321
+superman
+1qaz2wsx
+7777777
+121212
+000000
+qazwsx
+123qwe
+killer
+trustno1
+jordan
+jennifer
+zxcvbnm
+asdfgh
+hunter
+buster
+soccer
+harley
+batman
+andrew
+tigger
+sunshine
+iloveyou
+2000
+charlie
+robert
+thomas
+hockey
+ranger
+daniel
+starwars
+112233
+george
+computer
+michelle
+jessica
+pepper
+1111
+zxcvbn
+555555
+11111111
+131313
+freedom
+777777
+pass
+maggie
+159753
+aaaaaa
+ginger
+princess
+joshua
+cheese
+amanda
+summer
+love
+ashley
+6969
+nicole
+chelsea
+biteme
+matthew
+access
+yankees
+987654321
+dallas
+austin
+thunder
+taylor
+matrix
+william
+corvette
+hello
+martin
+heather
+secret
+merlin
+diamond
+1234qwer
+gfhjkm
+hammer
+silver
+222222
+88888888
+anthony
+justin
+test
+bailey
+q1w2e3r4t5
+patrick
+internet
+scooter
+orange
+11111
+golfer
+cookie
+richard
+samantha
+bigdog
+guitar
+jackson
+whatever
+mickey
+chicken
+sparky
+snoopy
+maverick
+phoenix
+camaro
+peanut
+morgan
+welcome
+falcon
+cowboy
+ferrari
+samsung
+andrea
+smokey
+steelers
+joseph
+mercedes
+dakota
+arsenal
+eagles
+melissa
+boomer
+booboo
+spider
+nascar
+monster
+tigers
+yellow
+xxxxxx
+123123123
+gateway
+marina
+diablo
+bulldog
+qwer1234
+compaq
+purple
+hardcore
+banana
+junior
+hannah
+123654
+porsche
+lakers
+iceman
+money
+cowboys
+987654
+london
+tennis
+999999
+ncc1701
+coffee
+scooby
+0000
+miller
+boston
+q1w2e3r4
+brandon
+yamaha
+chester
+mother
+forever
+johnny
+edward
+333333
+oliver
+redsox
+player
+nikita
+knight
+fender
+barney
+midnight
+please
+brandy
+chicago
+badboy
+iwantu
+slayer
+rangers
+charles
+angel
+flower
+bigdaddy
+rabbit
+wizard
+jasper
+enter
+rachel
+chris
+steven
+winner
+adidas
+victoria
+natasha
+1q2w3e4r
+jasmine
+winter
+prince
+marine
+ghbdtn
+fishing
+cocacola
+casper
+james
+232323
+raiders
+888888
+marlboro
+gandalf
+asdfasdf
+crystal
+87654321
+12344321
+golden
+8675309
+panther
+lauren
+angela
+spanky
+thx1138
+angels
+madison
+winston
+shannon
+mike
+toyota
+jordan23
+canada
+sophie
+apples
+tiger
+razz
+123abc
+pokemon
+qazxsw
+55555
+qwaszx
+muffin
+johnson
+murphy
+cooper
+jonathan
+liverpoo
+david
+danielle
+159357
+jackie
+1990
+123456a
+789456
+turtle
+abcd1234
+scorpion
+qazwsxedc
+101010
+butter
+carlos
+password1
+dennis
+slipknot
+qwerty123
+booger
+asdf
+1991
+black
+startrek
+12341234
+cameron
+newyork
+rainbow
+nathan
+john
+1992
+rocket
+viking
+redskins
+asdfghjkl
+1212
+sierra
+peaches
+gemini
+doctor
+wilson
+sandra
+helpme
+qwertyui
+victor
+florida
+dolphin
+pookie
+captain
+tucker
+blue
+liverpool
+theman
+bandit
+dolphins
+myname
+admin
+welcome1
+password123
+qwerty1
+p@ssw0rd
+passw0rd
+zaq12wsx
+kangaroo
+whatever1
+sunshine1
+summer2019
+summer2020
+winter2020
+iloveyou1
+princess1
+football1
+baseball1
+hunter2
+test123
+admin123
+changeme
+default
+guest
+user
+login
+letmein1
+monkey123
+dragon123
+shadow1
+master1
+michael1
+superman1
+batman1
+starwars1
+computer1
+internet1
+q1w2e3
+1qazxsw2
+qazwsx123
+abc12345
+1234abcd
+a1b2c3d4
+qwerty1234
+p@ssword
+pass1234
+`.trim().split('\n')
+);
+
+const SAMPLE = `gmail — personal,you@gmail.com,hunter2
+netflix — family plan,family@proton.me,GreenFalcon!Nimbus42
+amazon.co.uk,k.marsh,summer2019
+GitHub,kirsten-m,Tr0ub4dor&3
+work VPN,kmarsh,correcthorsebatterystaple
+Steam,kraken42,qwerty123
+Spotify,kraken42,ILoveMyCat2018
+old forum (2009),kirsten,password123
+bank — main,kirsten.marsh,n7$Kq2!vLp9#Wm
+router admin,admin,letmein`;
+
+const EYE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.9A9.6 9.6 0 0 1 12 5.7c6 0 9.5 6.3 9.5 6.3a17 17 0 0 1-3 3.6"/><path d="M6.3 8.1A17.5 17.5 0 0 0 2.5 12s3.5 6.3 9.5 6.3a9.7 9.7 0 0 0 3.9-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+/* ==========================================================================
+   State
+   ========================================================================== */
+const state = {
+  phase: 'input', // input | scanning | results
+  entries: [],
+  results: [],
+  filter: 'all',
+  query: '',
+  revealed: new Set(),
+  progress: { stage: 'hash', done: 0, total: 0 },
+  abort: null,
+  duration: 0,
+  skipped: 0,
+  truncated: false,
+};
+
+const el = {};
+const encoder = new TextEncoder();
+const rangeCache = new Map();
+
+const FILTERS = [
+  { id: 'all', label: 'All', test: () => true },
+  { id: 'breached', label: 'In breaches', test: (r) => r.count > 0 },
+  { id: 'reused', label: 'Reused', test: (r) => r.reused },
+  { id: 'weak', label: 'Weak', test: (r) => r.strength.level === 'weak' },
+  { id: 'clear', label: 'Nothing found', test: (r) => r.risk === 'clear' },
+];
+
+/* ==========================================================================
+   Small helpers
+   ========================================================================== */
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function plural(count, one, many) {
+  return count === 1 ? one : many;
+}
+
+function stripQuotes(value) {
+  const trimmed = value.trim();
+  if (trimmed.length > 1) {
+    const first = trimmed[0];
+    const last = trimmed[trimmed.length - 1];
+    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+      return trimmed.slice(1, -1);
+    }
+  }
+  return trimmed;
+}
+
+/* ==========================================================================
+   Parsing — never leaves the tab
+   ========================================================================== */
+function pickDelimiter(line) {
+  for (const delimiter of ['\t', ',', ';', '|']) {
+    if (line.includes(delimiter)) return delimiter;
+  }
+  return null;
+}
+
+function parsePasswords(text) {
+  const map = new Map();
+  let skipped = 0;
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    let password = stripQuotes(line);
+    let label = '';
+
+    const delimiter = pickDelimiter(line);
+    if (delimiter) {
+      const parts = line.split(delimiter);
+      if (parts.length >= 2) {
+        const last = stripQuotes(parts[parts.length - 1]);
+        if (last) {
+          password = last;
+          label = parts
+            .slice(0, -1)
+            .map(stripQuotes)
+            .filter(Boolean)
+            .join(' · ');
+        }
+      }
+    }
+
+    if (!password || password.length > 256) {
+      skipped += 1;
+      continue;
+    }
+
+    const existing = map.get(password);
+    if (existing) {
+      existing.occurrences += 1;
+      if (label && existing.labels.length < 4 && !existing.labels.includes(label)) {
+        existing.labels.push(label);
+      }
+    } else {
+      map.set(password, { password, labels: label ? [label] : [], occurrences: 1 });
+    }
+  }
+
+  const all = Array.from(map.values());
+  return {
+    entries: all.slice(0, MAX_PASSWORDS),
+    skipped,
+    truncated: all.length > MAX_PASSWORDS,
+  };
+}
+
+/* ==========================================================================
+   SHA-1 in the browser
+   ========================================================================== */
+async function sha1Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-1', encoder.encode(text));
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+}
+
+/* ==========================================================================
+   Pwned Passwords range lookup (k-anonymity)
+   ========================================================================== */
+async function getRange(prefix, signal) {
+  if (rangeCache.has(prefix)) return rangeCache.get(prefix);
+
+  let lastError = new Error('Request failed');
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(`${RANGE_ENDPOINT}${prefix}`, {
+        headers: { 'Add-Padding': 'true' },
+        signal,
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+      });
+
+      if (response.status === 429 || response.status >= 500) {
+        throw new Error(`Pwned Passwords answered ${response.status}`);
+      }
+      if (!response.ok) {
+        throw new Error(`Pwned Passwords answered ${response.status}`);
+      }
+
+      const body = await response.text();
+      const suffixes = new Map();
+      for (const line of body.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const separator = trimmed.indexOf(':');
+        if (separator < 0) continue;
+        const suffix = trimmed.slice(0, separator).toUpperCase();
+        const count = Number.parseInt(trimmed.slice(separator + 1), 10);
+        if (suffix) suffixes.set(suffix, Number.isFinite(count) ? count : 0);
+      }
+
+      rangeCache.set(prefix, suffixes);
+      return suffixes;
+    } catch (error) {
+      if (signal && signal.aborted) throw error;
+      lastError = error;
+      if (attempt < 2) await sleep(500 * (attempt + 1));
+    }
+  }
+
+  throw lastError;
+}
+
+/* ==========================================================================
+   Scoring
+   ========================================================================== */
+function estimateStrength(password) {
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (password.length >= 12) score += 1;
+  if (password.length >= 16) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+  if (/[0-9]/.test(password) && /[A-Za-z]/.test(password)) score += 1;
+
+  if (password.length < 8) score = Math.min(score, 1);
+  if (COMMON_PASSWORDS.has(password.toLowerCase())) score = 0;
+  if (/^(.)\1+$/.test(password)) score = 0;
+
+  score = Math.max(0, Math.min(4, score));
+
+  let pool = 0;
+  if (/[a-z]/.test(password)) pool += 26;
+  if (/[A-Z]/.test(password)) pool += 26;
+  if (/[0-9]/.test(password)) pool += 10;
+  if (/[^A-Za-z0-9]/.test(password)) pool += 33;
+  const entropy = password.length && pool ? Math.round(password.length * Math.log2(pool)) : 0;
+
+  return {
+    score,
+    entropy,
+    level: score <= 1 ? 'weak' : score <= 2 ? 'fair' : 'strong',
+  };
+}
+
+function buildResult(entry, hash) {
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const range = rangeCache.get(prefix);
+  const count = range ? range.get(suffix) ?? 0 : null;
+  const common = COMMON_PASSWORDS.has(entry.password.toLowerCase());
+  const strength = estimateStrength(entry.password);
+  const reused = entry.occurrences > 1;
+
+  let risk = 'clear';
+  if (count === null) risk = 'unknown';
+  else if (count >= 50 || (common && count > 0)) risk = 'critical';
+  else if (count > 0 || common) risk = 'exposed';
+  else if (reused) risk = 'reused';
+  else if (strength.level === 'weak') risk = 'weak';
+
+  return {
+    id: 0,
+    password: entry.password,
+    labels: entry.labels,
+    labelText: entry.labels.join(' · '),
+    occurrences: entry.occurrences,
+    count,
+    common,
+    reused,
+    strength,
+    risk,
+  };
+}
+
+function compareResults(a, b) {
+  const riskDelta = (RISK_ORDER[a.risk] ?? 9) - (RISK_ORDER[b.risk] ?? 9);
+  if (riskDelta !== 0) return riskDelta;
+  const countDelta = (b.count ?? -1) - (a.count ?? -1);
+  if (countDelta !== 0) return countDelta;
+  return a.labelText.localeCompare(b.labelText);
+}
+
+/* ==========================================================================
+   Rendering
+   ========================================================================== */
+function renderPhase() {
+  el['input-state'].hidden = state.phase !== 'input';
+  el['scanning-state'].hidden = state.phase !== 'scanning';
+  el['results-state'].hidden = state.phase !== 'results';
+}
+
+function renderProgress() {
+  const { stage, done, total } = state.progress;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  el['progress-fill'].style.width = `${percent}%`;
+  el['progress-pct'].textContent = `${percent}%`;
+
+  if (stage === 'hash') {
+    el['progress-label'].textContent = `Hashing locally · ${fmt(done)} of ${fmt(total)}`;
+    el['progress-note'].textContent =
+      'Your passwords are hashed with SHA-1 inside this tab. Nothing has been sent yet.';
+  } else {
+    el['progress-label'].textContent = `Checking hash prefixes · ${fmt(done)} of ${fmt(total)}`;
+    el['progress-note'].textContent =
+      'Only the first 5 characters of each SHA-1 hash are requested from the Pwned Passwords API.';
+  }
+}
+
+function scheduleProgress() {
+  // Direct paint: the DOM work is tiny, and requestAnimationFrame is throttled
+  // to nothing in background tabs, which used to freeze the bar mid-scan.
+  renderProgress();
+}
+
+function renderGauge(breached, total) {
+  const percent = total ? Math.round((breached / total) * 100) : 0;
+  const circumference = 2 * Math.PI * 52;
+  const arc = el['gauge-arc'];
+  arc.style.strokeDasharray = String(circumference);
+  arc.style.strokeDashoffset = String(circumference * (1 - percent / 100));
+  el['gauge-value'].textContent = `${percent}%`;
+  const wrap = el['gauge-wrap'];
+  wrap.classList.toggle('is-danger', percent >= 25);
+  wrap.classList.toggle('is-warn', percent > 0 && percent < 25);
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute(
+    'aria-label',
+    `${percent}% of the passwords in this list appear in known breaches`
+  );
+}
+
+function paintStat(node, value, tone) {
+  const cell = node.closest('.stat');
+  if (!cell) return;
+  cell.classList.toggle(`stat--${tone}`, value > 0);
+  cell.classList.toggle('stat--ok', value === 0);
+}
+
+function maskPassword(password, revealed) {
+  if (revealed) return password;
+  return '•'.repeat(Math.min(Math.max(password.length, 6), 28));
+}
+
+function makeBadge(text, variant) {
+  const span = document.createElement('span');
+  span.className = `badge badge--${variant}`;
+  span.textContent = text;
+  return span;
+}
+
+function renderRow(result) {
+  const tr = document.createElement('tr');
+  tr.className = `row row--${result.risk}`;
+  tr.dataset.row = String(result.id);
+
+  /* --- password --- */
+  const tdPassword = document.createElement('td');
+  tdPassword.dataset.label = 'Password';
+
+  const pw = document.createElement('div');
+  pw.className = 'pw';
+
+  const revealed = state.revealed.has(result.id);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'icon-btn';
+  toggle.dataset.reveal = String(result.id);
+  toggle.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+  toggle.setAttribute('aria-label', revealed ? 'Hide password' : 'Reveal password');
+  toggle.title = revealed ? 'Hide password' : 'Reveal password';
+  toggle.innerHTML = revealed ? EYE_OFF : EYE;
+
+  const value = document.createElement('span');
+  value.className = revealed ? 'pw__value is-revealed' : 'pw__value';
+  value.textContent = maskPassword(result.password, revealed);
+
+  const length = document.createElement('span');
+  length.className = 'pw__len';
+  length.textContent = String(result.password.length);
+
+  pw.append(toggle, value, length);
+  tdPassword.appendChild(pw);
+
+  if (result.labelText) {
+    const labels = document.createElement('div');
+    labels.className = 'labels';
+    labels.textContent = result.labelText;
+    labels.title = result.labelText;
+    tdPassword.appendChild(labels);
+  }
+
+  /* --- signals --- */
+  const tdSignals = document.createElement('td');
+  tdSignals.dataset.label = 'Signals';
+  const badges = document.createElement('div');
+  badges.className = 'badges';
+
+  if (result.count === null) {
+    badges.appendChild(makeBadge('not checked', 'warn'));
+  } else if (result.count > 0) {
+    badges.appendChild(makeBadge(result.count >= 50 ? 'widely leaked' : 'leaked', 'danger'));
+  } else {
+    badges.appendChild(makeBadge('not in breaches', 'ok'));
+  }
+  if (result.common) badges.appendChild(makeBadge('common', 'warn'));
+  if (result.reused) badges.appendChild(makeBadge(`reused ×${result.occurrences}`, 'warn'));
+  if (result.strength.level === 'weak') badges.appendChild(makeBadge('weak', 'muted'));
+  if (
+    result.count === 0 &&
+    !result.common &&
+    !result.reused &&
+    result.strength.level !== 'weak'
+  ) {
+    badges.appendChild(makeBadge('no flags', 'muted'));
+  }
+
+  tdSignals.appendChild(badges);
+
+  /* --- breach count --- */
+  const tdCount = document.createElement('td');
+  tdCount.dataset.label = 'Breaches';
+  const count = document.createElement('span');
+  if (result.count === null) {
+    count.className = 'count count--warn';
+    count.textContent = '—';
+    count.title = 'This prefix could not be checked';
+  } else {
+    count.className =
+      result.count > 0
+        ? `count ${result.count >= 50 ? 'count--danger' : 'count--warn'}`
+        : 'count count--zero';
+    count.textContent = result.count > 0 ? fmt(result.count) : '0';
+  }
+  tdCount.appendChild(count);
+
+  /* --- strength --- */
+  const tdStrength = document.createElement('td');
+  tdStrength.dataset.label = 'Strength';
+  const strength = document.createElement('div');
+  strength.className = `strength strength--${result.strength.level}`;
+
+  const bars = document.createElement('div');
+  bars.className = 'bars';
+  for (let i = 0; i < 4; i += 1) {
+    const bar = document.createElement('i');
+    if (i < Math.max(1, result.strength.score)) bar.className = 'on';
+    bars.appendChild(bar);
+  }
+
+  const strengthLabel = document.createElement('span');
+  strengthLabel.className = 'strength__label';
+  strengthLabel.textContent = result.strength.level;
+
+  strength.append(bars, strengthLabel);
+  tdStrength.appendChild(strength);
+
+  tr.append(tdPassword, tdSignals, tdCount, tdStrength);
+  return tr;
+}
+
+function visibleResults() {
+  const query = state.query.trim().toLowerCase();
+  const filter = FILTERS.find((entry) => entry.id === state.filter) ?? FILTERS[0];
+
+  return state.results
+    .filter((result) => filter.test(result))
+    .filter((result) => {
+      if (!query) return true;
+      if (result.labelText.toLowerCase().includes(query)) return true;
+      if (result.common && 'common'.includes(query)) return true;
+      if (result.reused && 'reused'.includes(query)) return true;
+      return false;
+    })
+    .sort(compareResults);
+}
+
+function renderChips() {
+  const container = el['filter-chips'];
+  container.replaceChildren();
+
+  for (const filter of FILTERS) {
+    const count = state.results.filter((result) => filter.test(result)).length;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = filter.id === state.filter ? 'chip is-active' : 'chip';
+    button.dataset.filter = filter.id;
+    button.setAttribute('aria-pressed', filter.id === state.filter ? 'true' : 'false');
+
+    const label = document.createElement('span');
+    label.textContent = filter.label;
+
+    const badge = document.createElement('span');
+    badge.className = 'chip__count';
+    badge.textContent = String(count);
+
+    button.append(label, badge);
+    container.appendChild(button);
+  }
+}
+
+function renderTable() {
+  const list = visibleResults();
+  const fragment = document.createDocumentFragment();
+  for (const result of list) fragment.appendChild(renderRow(result));
+  el['results-body'].replaceChildren(fragment);
+
+  el['results-empty'].hidden = list.length > 0;
+  el['table-count'].textContent = `Showing ${fmt(list.length)} of ${fmt(state.results.length)} ${plural(
+    state.results.length,
+    'password',
+    'passwords'
+  )}`;
+}
+
+function renderResults() {
+  const total = state.results.length;
+  const breached = state.results.filter((result) => result.count > 0).length;
+  const commonOnly = state.results.filter(
+    (result) => result.count === 0 && result.common
+  ).length;
+  const reused = state.results.filter((result) => result.reused).length;
+  const weak = state.results.filter((result) => result.strength.level === 'weak').length;
+  const failed = state.results.filter((result) => result.count === null).length;
+  const flagged = state.results.filter(
+    (result) => result.count > 0 || result.common || result.count === null
+  ).length;
+
+  renderGauge(breached, total);
+
+  el['stat-scanned'].textContent = fmt(total);
+  el['stat-breached'].textContent = fmt(breached);
+  el['stat-reused'].textContent = fmt(reused);
+  el['stat-weak'].textContent = fmt(weak);
+
+  paintStat(el['stat-breached'], breached, 'danger');
+  paintStat(el['stat-reused'], reused, 'warn');
+  paintStat(el['stat-weak'], weak, 'warn');
+
+  let headline;
+  if (flagged === 0) {
+    headline = 'None of these passwords appear in known breaches.';
+  } else if (failed === total) {
+    headline = `None of the ${fmt(total)} passwords could be checked.`;
+  } else {
+    headline = `${fmt(flagged)} of ${fmt(total)} ${plural(
+      total,
+      'password appears',
+      'passwords appear'
+    )} in known breaches.`;
+  }
+
+  const notes = [];
+  notes.push(`${fmt(total)} checked in ${(state.duration / 1000).toFixed(1)}s`);
+  if (reused > 0) notes.push(`${fmt(reused)} reused across entries`);
+  if (weak > 0) notes.push(`${fmt(weak)} too weak`);
+  if (commonOnly > 0) notes.push(`${fmt(commonOnly)} on the common-password list`);
+  if (failed > 0) notes.push(`${fmt(failed)} could not be checked`);
+  if (failed === 0) notes.push('only 5-character hash prefixes were requested');
+
+  el['verdict'].textContent = headline;
+  el['verdict-sub'].textContent = notes.join(' · ');
+
+  if (failed > 0) {
+    el['api-banner-text'].textContent =
+      'The Pwned Passwords API did not answer for every prefix. Those rows are marked “not checked” — they are not cleared. Retry when the connection recovers.';
+    el['api-banner'].hidden = false;
+  } else {
+    el['api-banner'].hidden = true;
+  }
+
+  renderChips();
+  renderTable();
+}
+
+/* ==========================================================================
+   Scan
+   ========================================================================== */
+async function runScan() {
+  if (!state.entries.length) return;
+
+  if (!window.crypto || !window.crypto.subtle) {
+    showError(
+      'This page needs the Web Crypto API to hash passwords locally. Open it over https:// or on localhost.'
+    );
+    return;
+  }
+
+  showError('');
+  state.phase = 'scanning';
+  state.revealed.clear();
+  state.progress = { stage: 'hash', done: 0, total: state.entries.length };
+  renderPhase();
+  renderProgress();
+
+  const controller = new AbortController();
+  state.abort = controller;
+  const started = performance.now();
+
+  try {
+    const hashed = [];
+    for (let index = 0; index < state.entries.length; index += 1) {
+      if (controller.signal.aborted) return;
+      const entry = state.entries[index];
+      hashed.push({ entry, hash: await sha1Hex(entry.password) });
+      if (index % 25 === 0) {
+        state.progress.done = index + 1;
+        scheduleProgress();
+        await tick();
+      }
+    }
+
+    if (controller.signal.aborted) return;
+
+    state.progress = { stage: 'hash', done: hashed.length, total: hashed.length };
+    renderProgress();
+
+    const prefixes = Array.from(new Set(hashed.map((item) => item.hash.slice(0, 5))));
+    state.progress = { stage: 'check', done: 0, total: prefixes.length };
+    renderProgress();
+
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(CONCURRENCY, prefixes.length) }, () =>
+      (async () => {
+        while (true) {
+          if (controller.signal.aborted) return;
+          const index = cursor;
+          cursor += 1;
+          if (index >= prefixes.length) return;
+          try {
+            await getRange(prefixes[index], controller.signal);
+          } catch {
+            /* recorded as a null count below */
+          }
+          state.progress.done += 1;
+          scheduleProgress();
+        }
+      })()
+    );
+
+    await Promise.all(workers);
+
+    if (controller.signal.aborted) return;
+
+    state.results = hashed.map(({ entry, hash }) => buildResult(entry, hash));
+    state.results.forEach((result, index) => {
+      result.id = index;
+    });
+    state.duration = performance.now() - started;
+    state.phase = 'results';
+    renderPhase();
+    renderResults();
+  } catch (error) {
+    if (error && error.name === 'AbortError') return;
+    state.phase = 'input';
+    renderPhase();
+    showError('Something went wrong while checking. Nothing was uploaded — try again.');
+  } finally {
+    state.abort = null;
+  }
+}
+
+/* ==========================================================================
+   UI state transitions
+   ========================================================================== */
+function showError(message, tone) {
+  const node = el['input-error'];
+  node.textContent = message || '';
+  node.classList.toggle('alert--info', tone === 'info');
+  node.hidden = !message;
+}
+
+function resetAll() {
+  state.phase = 'input';
+  state.entries = [];
+  state.results = [];
+  state.revealed.clear();
+  state.filter = 'all';
+  state.query = '';
+  state.skipped = 0;
+  state.truncated = false;
+
+  el['paste-area'].value = '';
+  el['paste-count'].textContent = '0 lines';
+  el['file-input'].value = '';
+  el['search-input'].value = '';
+
+  showError('');
+  renderPhase();
+}
+
+async function startFromText(text) {
+  const parsed = parsePasswords(text);
+
+  if (!parsed.entries.length) {
+    showError(
+      'No passwords found. Put one password per line, or use a CSV where the last column is the password.'
+    );
+    return;
+  }
+
+  if (parsed.skipped > 0) {
+    showError(
+      `${fmt(parsed.skipped)} ${plural(parsed.skipped, 'line was', 'lines were')} skipped (blank, a comment, or longer than 256 characters).`,
+      'info'
+    );
+  } else if (parsed.truncated) {
+    showError(
+      `This list was capped at ${fmt(MAX_PASSWORDS)} passwords. Split larger files into a few scans.`,
+      'info'
+    );
+  } else {
+    showError('');
+  }
+
+  state.entries = parsed.entries;
+  state.skipped = parsed.skipped;
+  state.truncated = parsed.truncated;
+  await runScan();
+}
+
+async function handleFile(file) {
+  if (!file) return;
+
+  if (file.size > MAX_FILE_BYTES) {
+    showError(
+      `That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. Keep password lists under 2 MB.`
+    );
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    await startFromText(text);
+  } catch {
+    showError('Could not read that file. Try a plain .txt or .csv export.');
+  }
+}
+
+/* ==========================================================================
+   Export — redacted by design
+   ========================================================================== */
+function csvCell(value) {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function downloadReport() {
+  const header = [
+    'label',
+    'length',
+    'in_breach',
+    'breach_count',
+    'common_password',
+    'times_used',
+    'strength',
+    'status',
+  ];
+
+  const rows = [...state.results].sort(compareResults).map((result) => [
+    result.labelText || '(unlabelled)',
+    result.password.length,
+    result.count === null ? 'unknown' : result.count > 0 ? 'yes' : 'no',
+    result.count === null ? '' : result.count,
+    result.common ? 'yes' : 'no',
+    result.occurrences,
+    result.strength.level,
+    result.count === null ? 'not checked' : result.risk,
+  ]);
+
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+
+  link.href = url;
+  link.download = `breachbeam-report-${stamp}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ==========================================================================
+   Wiring
+   ========================================================================== */
+function cacheElements() {
+  const ids = [
+    'input-state',
+    'scanning-state',
+    'results-state',
+    'dropzone',
+    'file-input',
+    'paste-area',
+    'paste-count',
+    'paste-scan',
+    'sample-btn',
+    'input-error',
+    'progress-label',
+    'progress-pct',
+    'progress-fill',
+    'progress-note',
+    'cancel-scan',
+    'gauge-wrap',
+    'gauge-arc',
+    'gauge-value',
+    'verdict',
+    'verdict-sub',
+    'stat-scanned',
+    'stat-breached',
+    'stat-reused',
+    'stat-weak',
+    'api-banner',
+    'api-banner-text',
+    'retry-scan',
+    'filter-chips',
+    'search-input',
+    'results-body',
+    'results-empty',
+    'table-count',
+    'export-btn',
+    'reset-btn',
+  ];
+  for (const id of ids) el[id] = document.getElementById(id);
+}
+
+function activateTab(name) {
+  document.querySelectorAll('[data-tab]').forEach((button) => {
+    const active = button.dataset.tab === name;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', active ? 'true' : 'false');
+    button.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll('[data-panel]').forEach((panel) => {
+    panel.hidden = panel.dataset.panel !== name;
+  });
+}
+
+function wireTabs() {
+  const tabs = Array.from(document.querySelectorAll('[data-tab]'));
+
+  tabs.forEach((button, index) => {
+    button.addEventListener('click', () => activateTab(button.dataset.tab));
+    button.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      activateTab(next.dataset.tab);
+    });
+  });
+}
+
+function wireDropzone() {
+  const dropzone = el['dropzone'];
+  const input = el['file-input'];
+
+  dropzone.addEventListener('click', () => input.click());
+  dropzone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      input.click();
+    }
+  });
+
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (file) handleFile(file);
+  });
+
+  ['dragenter', 'dragover'].forEach((type) => {
+    dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      dropzone.classList.add('is-dragging');
+    });
+  });
+
+  ['dragleave', 'dragend'].forEach((type) => {
+    dropzone.addEventListener(type, () => dropzone.classList.remove('is-dragging'));
+  });
+
+  dropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('is-dragging');
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  window.addEventListener('dragover', (event) => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) {
+      event.preventDefault();
+    }
+  });
+
+  window.addEventListener('drop', (event) => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) {
+      event.preventDefault();
+    }
+  });
+}
+
+function wirePaste() {
+  const area = el['paste-area'];
+
+  area.addEventListener('input', () => {
+    const lines = area.value.split(/\r?\n/).filter((line) => line.trim()).length;
+    el['paste-count'].textContent = `${fmt(lines)} ${plural(lines, 'line', 'lines')}`;
+  });
+
+  area.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+      event.preventDefault();
+      startFromText(area.value);
+    }
+  });
+
+  el['paste-scan'].addEventListener('click', () => startFromText(area.value));
+}
+
+function wireResults() {
+  el['results-body'].addEventListener('click', (event) => {
+    const button = event.target.closest('[data-reveal]');
+    if (!button) return;
+
+    const id = Number(button.dataset.reveal);
+    if (state.revealed.has(id)) state.revealed.delete(id);
+    else state.revealed.add(id);
+
+    const row = button.closest('tr');
+    const result = state.results[id];
+    if (!row || !result) return;
+
+    const revealed = state.revealed.has(id);
+    const value = row.querySelector('.pw__value');
+    if (value) {
+      value.textContent = maskPassword(result.password, revealed);
+      value.classList.toggle('is-revealed', revealed);
+    }
+    button.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+    button.setAttribute('aria-label', revealed ? 'Hide password' : 'Reveal password');
+    button.title = revealed ? 'Hide password' : 'Reveal password';
+    button.innerHTML = revealed ? EYE_OFF : EYE;
+  });
+
+  el['filter-chips'].addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-filter]');
+    if (!chip) return;
+    state.filter = chip.dataset.filter;
+    renderChips();
+    renderTable();
+  });
+
+  el['search-input'].addEventListener('input', () => {
+    state.query = el['search-input'].value;
+    renderTable();
+  });
+
+  el['export-btn'].addEventListener('click', downloadReport);
+
+  el['reset-btn'].addEventListener('click', () => {
+    resetAll();
+    document.getElementById('scan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  el['retry-scan'].addEventListener('click', () => {
+    if (state.phase === 'scanning' || !state.entries.length) return;
+    rangeCache.clear();
+    runScan();
+  });
+
+  el['cancel-scan'].addEventListener('click', () => {
+    if (state.abort) state.abort.abort();
+    state.abort = null;
+    state.phase = 'input';
+    renderPhase();
+    showError('Scan cancelled. Nothing was kept.', 'info');
+  });
+
+  el['sample-btn'].addEventListener('click', () => startFromText(SAMPLE));
+}
+
+function init() {
+  cacheElements();
+  wireTabs();
+  wireDropzone();
+  wirePaste();
+  wireResults();
+
+  if (!window.crypto || !window.crypto.subtle) {
+    showError(
+      'This browser cannot hash passwords locally on this connection. Open Breachbeam over https:// or from localhost.'
+    );
+    el['paste-scan'].disabled = true;
+    el['sample-btn'].disabled = true;
+    el['dropzone'].setAttribute('aria-disabled', 'true');
+  }
+
+  renderPhase();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}

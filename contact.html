@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Contact — Breachbeam</title>
+    <meta
+      name="description"
+      content="Get in touch with Breachbeam about privacy requests, security reports, bugs or anything else. Messages are handled under our privacy policy."
+    />
+    <link rel="canonical" href="https://breachbeam.com/contact" />
+    <meta name="theme-color" content="#07080a" />
+    <meta name="robots" content="index,follow" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/contact.js" defer></script>
+  </head>
+  <body class="page-doc">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="bmg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
+              </linearGradient>
+            </defs>
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bmg)" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bmg)" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+        <nav class="nav__links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/security">Security</a>
+          <a href="/#next">Next steps</a>
+          <a href="/contact" aria-current="page">Contact</a>
+        </nav>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="doc" id="main">
+      <div class="wrap wrap--narrow">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> contact</p>
+        <h1 class="doc__title">Say hello</h1>
+        <p class="doc__meta">A real person reads these. Usually a reply within two working days.</p>
+
+        <div class="prose">
+          <p class="lead">
+            Questions about the tool, a privacy request, a security report, or a bug you spotted —
+            this form reaches the inbox that handles all of them. Please don't send passwords or
+            recovery codes.
+          </p>
+        </div>
+
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="field-name">Your name</label>
+              <input
+                id="field-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="100"
+                placeholder="Alex Marsh"
+              />
+            </div>
+            <div class="field">
+              <label for="field-email">Email address</label>
+              <input
+                id="field-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="254"
+                placeholder="you@example.com"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="field-topic">What is this about?</label>
+            <select id="field-topic" name="topic">
+              <option value="general">General question</option>
+              <option value="privacy">Privacy or data request</option>
+              <option value="security">Security report</option>
+              <option value="bug">Bug or broken page</option>
+              <option value="other">Something else</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="field-message">Message</label>
+            <textarea
+              id="field-message"
+              name="message"
+              required
+              minlength="10"
+              maxlength="5000"
+              rows="7"
+              placeholder="Tell me what you need. For a security report, include the steps to reproduce."
+            ></textarea>
+            <p class="field__hint">Please don't include passwords, keys or recovery codes.</p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="field-website">Website</label>
+            <input id="field-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <label class="check">
+            <input id="field-consent" name="consent" type="checkbox" required />
+            <span>
+              I understand this message is delivered by email and handled under the
+              <a href="/privacy">privacy policy</a>. It may be kept for up to 12 months.
+            </span>
+          </label>
+
+          <div class="contact-form__foot">
+            <button class="btn btn--primary" id="form-submit" type="submit">Send message</button>
+            <p class="micro">
+              No newsletter, no marketing. Your address is used to reply to this message only.
+            </p>
+          </div>
+
+          <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <div class="contact-direct">
+          <h2>Or email directly</h2>
+          <ul class="contact-list">
+            <li>
+              <span>Anything at all</span>
+              <a href="mailto:hello@breachbeam.com">hello@breachbeam.com</a>
+            </li>
+            <li>
+              <span>Vulnerability reports</span>
+              <a href="mailto:security@breachbeam.com">security@breachbeam.com</a>
+            </li>
+            <li>
+              <span>Data protection requests</span>
+              <a href="mailto:privacy@breachbeam.com">privacy@breachbeam.com</a>
+            </li>
+            <li>
+              <span>Terms and licensing</span>
+              <a href="mailto:legal@breachbeam.com">legal@breachbeam.com</a>
+            </li>
+          </ul>
+          <p class="micro">
+            These addresses need Cloudflare Email Routing (or a mailbox) set up on the domain before
+            they receive mail — see the repository README.
+          </p>
+        </div>
+
+        <div class="prose">
+          <h2 id="cannot">What I can't help with</h2>
+          <ul>
+            <li>Recovering an account or resetting a password for you.</li>
+            <li>Removing your details from a breach dataset — that data is not ours.</li>
+            <li>Monitoring your accounts or alerting you when a new breach appears.</li>
+            <li>Checking a password over email. Use the scanner; it is the whole point.</li>
+          </ul>
+          <p>
+            If an account is at risk, go to the service's own website directly — never through a
+            link in an email — change the password, and turn on two-factor authentication.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="bfg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
+              </linearGradient>
+            </defs>
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bfg)" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bfg)" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact" aria-current="page">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">GitHub</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

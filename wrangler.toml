@@ -1,0 +1,13 @@
+name = "breachbeam"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "."
+
+# Deploy with:
+#   npx wrangler pages deploy .
+#
+# Secrets (set in the Cloudflare dashboard, never in this file):
+#   RESEND_API_KEY   transactional email key used by /api/contact
+#   CONTACT_TO       inbox that receives contact-form messages
+#   CONTACT_FROM     verified sender, e.g. "Breachbeam <noreply@breachbeam.com>"
+#
+# Optional local file for `npx wrangler pages dev .`: .dev.vars (git-ignored)

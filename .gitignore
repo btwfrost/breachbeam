@@ -1,0 +1,16 @@
+# Local development
+node_modules/
+.env
+.env.*
+.dev.vars
+.wrangler/
+dist/
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/

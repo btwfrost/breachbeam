@@ -1,0 +1,10 @@
+# Cloudflare Pages redirects.
+# HTML pages already resolve without the .html suffix (clean URLs).
+
+/.well-known/security.txt  /security.txt  200
+/privacy-policy            /privacy      301
+/terms-of-service          /terms        301
+/tos                       /terms        301
+/security-policy           /security     301
+/support                   /contact      301
+/home                      /             301

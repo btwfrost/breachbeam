@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy policy — Breachbeam</title>
+    <meta
+      name="description"
+      content="What Breachbeam does with data: your passwords never leave the browser, we set no cookies, and the only personal data we hold is what you send through the contact form."
+    />
+    <link rel="canonical" href="https://breachbeam.com/privacy" />
+    <meta name="theme-color" content="#07080a" />
+    <meta name="robots" content="index,follow" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="page-doc">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="bmg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
+              </linearGradient>
+            </defs>
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bmg)" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bmg)" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+        <nav class="nav__links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/security">Security</a>
+          <a href="/#next">Next steps</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="doc" id="main">
+      <div class="wrap wrap--narrow">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> legal</p>
+        <h1 class="doc__title">Privacy policy</h1>
+        <p class="doc__meta">Effective 1 December 2026 · Last reviewed 1 December 2026</p>
+
+        <div class="doc__notice">
+          <strong>Before you publish:</strong> replace every
+          <mark class="ph">[highlighted placeholder]</mark> with your real details, then have a
+          qualified lawyer in your jurisdiction review this page. It is a carefully written
+          template, not legal advice.
+        </div>
+
+        <div class="prose">
+          <p class="lead">
+            Breachbeam is a free password-breach checker at breachbeam.com. This page explains, in
+            plain English, what happens to data when you use it. Short version: your passwords are
+            never sent to us, and we hold almost nothing about you.
+          </p>
+
+          <h2 id="short">The short version</h2>
+          <ul>
+            <li>
+              The passwords you check are <strong>never uploaded</strong>. Parsing and hashing
+              happen inside your browser.
+            </li>
+            <li>There are no accounts, no analytics, no advertising and no tracking pixels.</li>
+            <li>
+              The only personal data we might hold is what you choose to send us through the
+              contact form.
+            </li>
+            <li>Breachbeam sets no cookies and writes nothing to your device's storage.</li>
+          </ul>
+
+          <h2 id="controller">1. Who is responsible for your data</h2>
+          <p>
+            Breachbeam is operated by <mark class="ph">[LEGAL ENTITY NAME]</mark>, of
+            <mark class="ph">[POSTAL ADDRESS]</mark>, <mark class="ph">[COUNTRY]</mark> ("we", "us").
+            For the purposes of the UK GDPR, the EU GDPR and similar laws, we are the data
+            controller for the limited data described below.
+          </p>
+          <p>
+            Privacy contact: <a href="mailto:privacy@breachbeam.com">privacy@breachbeam.com</a>.
+            <mark class="ph">[If your jurisdiction requires an EU or UK representative, or a data protection officer, add their name and address here.]</mark>
+          </p>
+
+          <h2 id="passwords">2. The passwords you check are not collected</h2>
+          <p>
+            When you drop a file or paste a list, it is read with your browser's own File and Text
+            APIs. Each password is hashed locally with SHA-1 through the Web Crypto API, and only
+            the <strong>first five characters</strong> of each hash are sent to the Pwned Passwords
+            API to be matched. The full hash, the password and the original file stay in your
+            device's memory and disappear when you close the tab. Nothing is written to disk,
+            cookies, localStorage, sessionStorage or IndexedDB.
+          </p>
+          <p>
+            Because the prefix lookup does go over the network, the Pwned Passwords service (and
+            anyone able to observe your connection) can see those five-character prefixes and your
+            IP address. That is the trade-off that makes the check possible without revealing a
+            password; <a href="/security#limits">Security</a> explains exactly what it does and does
+            not reveal.
+          </p>
+
+          <h2 id="collected">3. What we do collect</h2>
+          <h3>a. Contact form messages</h3>
+          <p>
+            If you use the contact form, we receive your name, email address, the topic you chose,
+            your message and the time it was sent. The message is delivered to us by email through
+            our email provider. We use it only to read and answer your message, and we do not add
+            you to a mailing list.
+          </p>
+          <h3>b. Technical request data</h3>
+          <p>
+            Our host, Cloudflare, processes standard request information (IP address, user agent,
+            requested URL, timestamp) to deliver the site, keep it online and defend it against
+            abuse. We do not build analytics profiles from it, do not sell it and do not combine it
+            with anything else.
+          </p>
+          <h3>c. What we do not collect</h3>
+          <p>
+            No accounts or passwords. No newsletter list. No advertising identifiers. No
+            cross-site tracking. No fingerprinting. No third-party scripts, fonts or CDNs.
+          </p>
+
+          <h2 id="cookies">4. Cookies and local storage</h2>
+          <p>
+            Breachbeam itself sets no cookies and stores nothing in your browser. Cloudflare may set
+            strictly necessary security cookies when serving the site — for example
+            <code>__cf_bm</code>, which helps distinguish people from bots — and these are set by
+            Cloudflare as our hosting provider, not by our code. Strictly necessary cookies do not
+            require consent under the ePrivacy Directive.
+          </p>
+          <p>
+            You can block or delete cookies in your browser settings without affecting the scanner.
+            <mark class="ph">[If you later add Cloudflare Web Analytics, Turnstile or any other tool that sets cookies or uses storage, update this section and add a consent banner where required.]</mark>
+          </p>
+
+          <h2 id="bases">5. Legal bases (UK GDPR and EU GDPR)</h2>
+          <ul>
+            <li>
+              <strong>Contact messages:</strong> Article 6(1)(b) where your message relates to a
+              contract, otherwise Article 6(1)(f) — our legitimate interest in answering enquiries
+              about the service.
+            </li>
+            <li>
+              <strong>Security and request data:</strong> Article 6(1)(f) — our legitimate interest
+              in keeping the service available and secure, and Article 6(1)(c) where we are required
+              by law to keep records.
+            </li>
+            <li>
+              We do not rely on consent for any processing at the moment, because we do not carry
+              out any processing that requires it.
+            </li>
+          </ul>
+
+          <h2 id="processors">6. Who processes data for us</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">Provider</th><th scope="col">What it does</th><th scope="col">What it can see</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cloudflare</td>
+                  <td>Hosting, CDN, TLS, DDoS protection</td>
+                  <td>Request metadata for every visitor</td>
+                </tr>
+                <tr>
+                  <td>Resend</td>
+                  <td>Delivers contact-form email</td>
+                  <td>Name, email address and message you submit</td>
+                </tr>
+                <tr>
+                  <td>Have I Been Pwned (Pwned Passwords)</td>
+                  <td>Breach lookup</td>
+                  <td>5-character SHA-1 prefixes and your IP address</td>
+                </tr>
+                <tr>
+                  <td>GitHub</td>
+                  <td>Hosts the source code</td>
+                  <td>Nothing about site visitors</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            These providers act on our instructions under their data processing terms. We do not
+            sell personal data or share it for advertising.
+            <mark class="ph">[Confirm each provider's current DPA and transfer mechanism before launch.]</mark>
+          </p>
+
+          <h2 id="transfers">7. International transfers</h2>
+          <p>
+            Cloudflare, Resend and GitHub are based in the United States. Where personal data leaves
+            the UK or EEA, transfers rely on the UK International Data Transfer Addendum, the EU
+            Standard Contractual Clauses, and the EU–US Data Privacy Framework where the provider is
+            certified. Pwned Passwords receives only hash prefixes, which are not personal data
+            about you.
+          </p>
+
+          <h2 id="retention">8. How long we keep things</h2>
+          <ul>
+            <li><strong>Contact messages:</strong> up to 12 months after the last reply, then deleted.</li>
+            <li><strong>Security logs:</strong> held by Cloudflare under its own retention settings, normally no more than about 30 days.</li>
+            <li><strong>Passwords and scan results:</strong> never stored, so there is nothing to delete.</li>
+          </ul>
+
+          <h2 id="rights">9. Your rights</h2>
+          <p>
+            Depending on where you live, you may have the right to access, correct, delete, restrict
+            or object to our processing of your personal data, to receive it in a portable format,
+            to withdraw consent, and to complain to a supervisory authority. In the UK that is the
+            Information Commissioner's Office; in the EU it is your national data protection
+            authority; <mark class="ph">[add others as applicable]</mark>.
+          </p>
+          <p>
+            To exercise any right, email
+            <a href="mailto:privacy@breachbeam.com">privacy@breachbeam.com</a>. We respond within one
+            month and may ask you to verify your identity first. You will not be charged for a
+            reasonable request.
+          </p>
+
+          <h2 id="security">10. Security</h2>
+          <p>
+            Traffic is encrypted with TLS 1.2 or newer and protected by HSTS. The site has no
+            database of user data to breach, and the browser code is a few small static files with
+            no third-party dependencies. The technical details, and the threats we do not claim to
+            defend against, are on the <a href="/security">Security page</a>.
+          </p>
+
+          <h2 id="children">11. Children</h2>
+          <p>
+            Breachbeam is not directed at children under 16 and we do not knowingly collect their
+            personal data. If you believe a child has sent us a message, contact us and we will
+            delete it.
+          </p>
+
+          <h2 id="changes">12. Changes to this policy</h2>
+          <p>
+            We may update this policy as the service changes. The effective date at the top always
+            reflects the current version, and material changes will be flagged on the site. If you
+            keep using Breachbeam after a change takes effect, the updated policy applies.
+          </p>
+
+          <h2 id="contact">13. Contact and complaints</h2>
+          <p>
+            Questions or requests:
+            <a href="mailto:privacy@breachbeam.com">privacy@breachbeam.com</a> or
+            <mark class="ph">[POSTAL ADDRESS]</mark>. If we cannot resolve a concern, you can
+            complain to your local data protection authority.
+          </p>
+        </div>
+
+        <p class="doc__foot">
+          This document is a template prepared for Breachbeam. It is not legal advice and does not
+          create a lawyer–client relationship. Have it reviewed before you rely on it.
+        </p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="bfg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
+              </linearGradient>
+            </defs>
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bfg)" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bfg)" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/privacy" aria-current="page">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">GitHub</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
