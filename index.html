@@ -1,33 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Breachbeam — check passwords against known breaches</title>
     <meta
       name="description"
-      content="Drop a password list and see which passwords already appear in public breaches. Hashed in your browser, checked against 900M+ pwned passwords — nothing uploaded."
-    />
-    <meta name="theme-color" content="#08090b" />
-    <meta property="og:title" content="Breachbeam — what's already leaked in your password list?" />
+      content="Drop a password list and see which passwords already appear in public breaches. Hashed in your browser, checked against 900M+ pwned passwords — nothing uploaded.">
+    <meta name="theme-color" content="#08090b">
+    <meta property="og:title" content="Breachbeam — what's already leaked in your password list?">
     <meta
       property="og:description"
-      content="A private password breach scanner. Your list is parsed and hashed in your browser; only 5-character SHA-1 prefixes are ever sent."
-    />
-    <meta property="og:type" content="website" />
-    <link rel="canonical" href="https://breachbeam.com/" />
-    <meta property="og:url" content="https://breachbeam.com/" />
-    <meta property="og:site_name" content="Breachbeam" />
-    <meta property="og:image" content="https://breachbeam.com/assets/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png" />
-    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
-    <link rel="alternate" type="application/rss+xml" title="Breachbeam notes" href="/feed.xml" />
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
+      content="A private password breach scanner. Your list is parsed and hashed in your browser; only 5-character SHA-1 prefixes are ever sent.">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://breachbeam.com/">
+    <meta property="og:url" content="https://breachbeam.com/">
+    <meta property="og:site_name" content="Breachbeam">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam notes" href="/feed.xml">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -100,8 +98,8 @@
         ]
       }
     </script>
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="stylesheet" href="/styles.css?v=__V__" />
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">
   </head>
   <body>
     <a class="skip" href="#scan">Skip to the scanner</a>
@@ -153,7 +151,7 @@
             k-anonymity · SHA-1 prefix lookup · zero upload
           </p>
           <h1 class="hero__title reveal">
-            Which of your passwords<br />
+            Which of your passwords<br>
             are <span class="grad">already in the wild?</span>
           </h1>
           <p class="hero__lede reveal">
@@ -211,7 +209,7 @@
               </span>
             </div>
 
-            <!-- ---- input state ---- -->
+            <!-- input state -->
             <div id="input-state">
               <div class="tabs" role="tablist" aria-label="How to add passwords">
                 <button
@@ -261,7 +259,7 @@
                     Format: one password per line, or <code>site, username, password</code>
                   </p>
                 </div>
-                <input type="file" id="file-input" accept=".txt,.csv,text/plain,text/csv" hidden />
+                <input type="file" id="file-input" accept=".txt,.csv,text/plain,text/csv" hidden>
               </div>
 
               <div
@@ -299,7 +297,7 @@
               <p class="alert" id="input-error" role="alert" hidden></p>
             </div>
 
-            <!-- ---- scanning state ---- -->
+            <!-- scanning state -->
             <div id="scanning-state" hidden>
               <div class="progress">
                 <div class="progress__top">
@@ -319,7 +317,7 @@
               </div>
             </div>
 
-            <!-- ---- results state ---- -->
+            <!-- results state -->
             <div id="results-state" hidden>
               <p class="alert alert--info" id="results-note" role="status" hidden></p>
               <div class="verdict">
@@ -380,7 +378,7 @@
                 <div class="search">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
                   <label class="sr-only" for="search-input">Filter by label or site</label>
-                  <input id="search-input" type="search" placeholder="Filter by label or site" autocomplete="off" />
+                  <input id="search-input" type="search" placeholder="Filter by label or site" autocomplete="off">
                 </div>
               </div>
 
@@ -442,8 +440,7 @@
                   spellcheck="false"
                   maxlength="254"
                   placeholder="you@example.com"
-                  required
-                />
+                  required>
                 <button class="btn btn--primary" id="email-submit" type="submit">Check address</button>
               </div>
               <div

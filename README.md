@@ -155,6 +155,22 @@ GitHub Actions watch them:
   and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
   owner, which is the only alerting this site needs.
 
+### Accessibility and HTML validation (manual)
+
+Both need a browser or a network service, so they are not in CI. Re-run them after UI changes:
+
+- **HTML** — every page validates with zero errors and zero warnings at the W3C Nu checker:
+  `curl -H 'Content-Type: text/html' --data-binary @index.html 'https://validator.w3.org/nu/?out=json'`.
+  Keep void elements closed as `>` not ` />`, and never put `--` inside a comment; both are flagged.
+- **Accessibility** — every page passes axe-core at WCAG 2.1 AA. Serve the site without the CSP
+  header, inject `axe.min.js`, then run
+  `axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})`.
+  Check the results view too, not just the empty scanner.
+
+Contrast is the trap in this palette: `--muted-2` is tuned for the page background, and the
+tinted panels (`--acid-soft` and friends) pull it back under 4.5:1, which is why the demo labels
+get an explicit `--muted` override.
+
 Run the same checks locally before pushing:
 
 ```

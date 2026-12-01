@@ -97,29 +97,29 @@ const jsonScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const HEAD = ({ title, description, canonical, type = 'website', extra = '', json }) => `<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${attr(title)}</title>
-    <meta name="description" content="${attr(description)}" />
-    <meta name="theme-color" content="#08090b" />
-    <link rel="canonical" href="${canonical}" />
-    <meta property="og:site_name" content="${SITE_NAME}" />
-    <meta property="og:title" content="${attr(title)}" />
-    <meta property="og:description" content="${attr(description)}" />
-    <meta property="og:type" content="${type}" />
-    <meta property="og:url" content="${canonical}" />
-    <meta property="og:image" content="https://breachbeam.com/assets/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png" />
-    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
-    <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml" />
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="stylesheet" href="/styles.css?v=__V__" />${extra}
+    <meta name="description" content="${attr(description)}">
+    <meta name="theme-color" content="#08090b">
+    <link rel="canonical" href="${canonical}">
+    <meta property="og:site_name" content="${SITE_NAME}">
+    <meta property="og:title" content="${attr(title)}">
+    <meta property="og:description" content="${attr(description)}">
+    <meta property="og:type" content="${type}">
+    <meta property="og:url" content="${canonical}">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">${extra}
     <script type="application/ld+json">${jsonScript(json)}</script>
   </head>`;
 
@@ -283,7 +283,7 @@ function articlePage(post, all) {
     description: post.description,
     canonical,
     type: 'article',
-    extra: `\n    <meta property="article:published_time" content="${post.date}" />`,
+    extra: `\n    <meta property="article:published_time" content="${post.date}">`,
     json,
   })}
   <body>

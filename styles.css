@@ -1678,6 +1678,13 @@ main {
   font-size: 9.5px;
 }
 
+/* The "sent" column sits on a acid-tinted panel (#192011), where --muted-2
+   drops to 3.95:1. Lift those two labels back over 4.5:1. */
+.demo-col--sent .demo-tag,
+.demo-col--sent .demo-sub {
+  color: var(--muted);
+}
+
 /* ---------------------------------------------------------- privacy duo -- */
 .duo {
   display: grid;
