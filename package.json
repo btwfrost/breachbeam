@@ -1,0 +1,19 @@
+{
+  "name": "breachbeam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Privacy-first password breach checker. Static site plus Cloudflare Pages Functions; the site itself has no build step and no runtime dependencies.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "blog": "node scripts/build-blog.mjs",
+    "og": "node scripts/build-og.mjs",
+    "links": "node scripts/check-links.mjs",
+    "a11y": "node scripts/check-a11y.mjs",
+    "check": "npm run blog && npm run links && npm run a11y"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^23.11.1"
+  }
+}

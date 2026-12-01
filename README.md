@@ -150,22 +150,35 @@ GitHub Actions watch them:
   if `blog/`, `feed.xml`, `sitemap.xml` or the homepage's latest-notes strip changed, run
   `scripts/check-links.mjs`, and assert every page still carries a canonical, a description, an
   `og:image` and one `<title>`.
+- **`ci.yml`, `accessibility` job** — axe-core at WCAG 2.1 AA in headless Chrome on seven pages,
+  a keyboard-only walk through the scan and share flow, and Nu validation of every HTML file (see
+  below).
 - **`uptime.yml`** (every six hours) — probes production: homepage marker, security headers,
   `/api/contact` returning a validation `422`, `/api/email` refusing a cross-origin `403`, assets
   and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
   owner, which is the only alerting this site needs.
 
-### Accessibility and HTML validation (manual)
+### Accessibility and HTML validation (CI)
 
-Both need a browser or a network service, so they are not in CI. Re-run them after UI changes:
+Both run on every push and PR in the `accessibility` job, because valid HTML is not the same as
+usable HTML and a contrast regression never shows up in a diff.
 
-- **HTML** — every page validates with zero errors and zero warnings at the W3C Nu checker:
-  `curl -H 'Content-Type: text/html' --data-binary @index.html 'https://validator.w3.org/nu/?out=json'`.
-  Keep void elements closed as `>` not ` />`, and never put `--` inside a comment; both are flagged.
-- **Accessibility** — every page passes axe-core at WCAG 2.1 AA. Serve the site without the CSP
-  header, inject `axe.min.js`, then run
-  `axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})`.
-  Check the results view too, not just the empty scanner.
+- **HTML** — the Nu checker (`vnu-jar`, the same engine behind validator.w3.org) validates every
+  page with zero errors and zero warnings. Keep void elements closed as `>` not ` />`, and never
+  put `--` inside a comment; both are flagged.
+- **Accessibility** — `scripts/check-a11y.mjs` loads each page in headless Chrome, runs axe-core at
+  WCAG 2.1 AA, then drives the scanner with nothing but Tab and Enter: sample list → scan → the
+  results controls → a reveal toggle → share → start over. It fails on an axe violation, on a
+  focus stop with no visible indicator, and on focus falling back to `<body>` when a panel swaps.
+
+Run it locally before pushing (Chrome/Edge installed; `CHROME_PATH` overrides the lookup):
+
+```
+npm install            # axe-core + puppeteer-core, check-only: the site ships zero dependencies
+npm run a11y           # axe on 7 pages, plus the keyboard walk
+npm run a11y -- --axe-only
+npx -p vnu-jar vnu --skip-non-html $(find . -name '*.html' -not -path './node_modules/*')
+```
 
 Contrast is the trap in this palette: `--muted-2` is tuned for the page background, and the
 tinted panels (`--acid-soft` and friends) pull it back under 4.5:1, which is why the demo labels

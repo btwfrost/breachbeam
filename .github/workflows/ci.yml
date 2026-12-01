@@ -65,3 +65,34 @@ jobs:
           grep -q "scripts/" functions/_middleware.js
           grep -q "blog/posts/" functions/_middleware.js
           echo "middleware still blocks scripts/ and blog/posts/"
+
+  # Valid HTML can still be unusable from a keyboard, and a contrast regression
+  # is invisible in a diff. Both need a real browser, so they get their own job.
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # devDependencies only: axe-core and puppeteer-core for the checks. The
+      # site itself still ships no dependencies and has no build step.
+      - name: Install check tooling
+        run: npm install --no-audit --no-fund
+
+      - name: axe-core and keyboard walk
+        run: node scripts/check-a11y.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      # The same engine behind validator.w3.org, so the clean state is verified
+      # offline instead of depending on someone remembering to run the API.
+      - name: HTML validation
+        run: |
+          set -euo pipefail
+          files=$(find . -name '*.html' \
+            -not -path './node_modules/*' -not -path './.git/*' -not -path './blog/posts/*')
+          echo "validating $(echo "$files" | wc -l) files"
+          npx --yes -p vnu-jar vnu --skip-non-html $files

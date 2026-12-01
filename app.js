@@ -1105,6 +1105,10 @@ async function runScan() {
     state.phase = 'results';
     renderPhase();
     renderResults();
+
+    // The scan button lives in the panel that just disappeared, so without this
+    // focus falls back to <body> and a keyboard user loses their place entirely.
+    el['verdict'].focus();
   } catch (error) {
     if (error && error.name === 'AbortError') return;
     state.phase = 'input';
@@ -1414,8 +1418,14 @@ async function shareResult() {
 
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Breachbeam result', text });
-      return;
+      // Some environments expose share() without ever settling it (headless
+      // browsers, unsupported platforms), which used to swallow the click and
+      // show nothing at all. Give it a window, then fall back to a download.
+      const outcome = await Promise.race([
+        navigator.share({ files: [file], title: 'Breachbeam result', text }).then(() => 'shared'),
+        sleep(4000).then(() => 'timeout'),
+      ]);
+      if (outcome === 'shared') return;
     } catch (error) {
       // A cancelled share sheet is not a failure worth reporting.
       if (error && error.name === 'AbortError') return;
@@ -1653,6 +1663,12 @@ function wireResults() {
   el['reset-btn'].addEventListener('click', () => {
     resetAll();
     document.getElementById('scan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // The button that was pressed is now inside a hidden panel. Focus the
+    // section heading rather than the paste box: the box may still be inside an
+    // inactive tab, where focus() silently does nothing and the user is left on
+    // <body> with no idea where they are.
+    const title = document.getElementById('scanner-title');
+    if (title) title.focus({ preventScroll: true });
   });
 
   el['retry-scan'].addEventListener('click', () => {
