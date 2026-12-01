@@ -15,8 +15,9 @@
  */
 
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -36,17 +37,25 @@ try {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const axeOnly = process.argv.includes('--axe-only');
 
-const PAGES = [
-  '/',
-  '/blog/',
-  '/blog/check-a-password-list-in-bulk',
-  '/contact',
-  '/password-generator',
-  '/privacy',
-  '/404.html',
-];
-
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+// Directories that hold sources rather than pages: scripts/ has the share-card
+// template, and blog/posts/ holds the Markdown the blog is built from.
+const SKIP = new Set(['node_modules', '.git', 'scripts', 'posts']);
+
+async function findPages(dir = ROOT, prefix = '', found = []) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      await findPages(join(dir, entry.name), rel, found);
+    } else if (entry.name.endsWith('.html')) {
+      // index.html is served at its directory, everything else at its own path.
+      found.push(entry.name === 'index.html' ? `/${rel.replace(/index\.html$/, '')}` : `/${rel}`);
+    }
+  }
+  return found;
+}
 
 /* ------------------------------------------------------------------ chrome */
 
@@ -136,10 +145,28 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'],
 });
 
+const pages = (await findPages()).sort();
+if (!pages.length) {
+  server.close();
+  console.error('No HTML pages found to check.');
+  process.exit(1);
+}
+
+async function waitForDownload(dir, timeout) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const files = (await readdir(dir)).filter((name) => !name.endsWith('.crdownload'));
+    if (files.length) return files[0];
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return null;
+}
+
 try {
   /* ---------------------------------------------------------------- axe */
 
-  for (const path of PAGES) {
+  console.log(`checking ${pages.length} pages: ${pages.join(' ')}`);
+  for (const path of pages) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
     await page.goto(base + path, { waitUntil: 'load' });
@@ -230,29 +257,50 @@ try {
       }
     }
 
-    // 2. Keyboard-only scan: activate the sample list, then the scan button.
-    const activate = async (selector, key = 'Enter') => {
-      await page.evaluate((sel) => {
-        const el = document.querySelector(sel);
-        el.scrollIntoView({ block: 'center' });
-        el.focus();
-      }, selector);
-      await page.keyboard.press(key);
-    };
+    // 2. The paste tab is the path a keyboard user takes: arrow to the tab, tab
+    // into the textarea, type a list, tab to the scan button and press Enter.
+    await page.evaluate(() => document.getElementById('tab-upload').focus());
+    await page.keyboard.press('ArrowRight');
+    const tabState = await page.evaluate(() => {
+      const tab = document.getElementById('tab-paste');
+      return {
+        focused: document.activeElement === tab,
+        selected: tab.getAttribute('aria-selected') === 'true',
+        panelVisible: !document.getElementById('panel-paste').hidden,
+      };
+    });
+    if (!tabState.focused) failures.push('Keyboard: ArrowRight on the Upload tab did not move focus to the Paste tab');
+    if (!tabState.selected || !tabState.panelVisible) failures.push('Keyboard: ArrowRight did not switch to the Paste panel');
 
-    const sampleEnabled = await page.evaluate(() => !document.getElementById('sample-btn').disabled);
-    if (!sampleEnabled) failures.push('Keyboard: the sample button is disabled, so the scan cannot be started without a pointer');
+    await page.keyboard.press('Tab');
+    const intoField = await page.evaluate(() => window.__focusInfo());
+    notes.push(`tab from the Paste tab lands on: ${intoField.tag}${intoField.id ? '#' + intoField.id : ''}`);
+    if (intoField.id !== 'paste-area') {
+      failures.push(`Keyboard: Tab from the Paste tab should reach the textarea, got ${intoField.tag}#${intoField.id}`);
+    }
 
-    // This button starts a scan directly — it does not fill the textarea first.
-    await activate('#sample-btn');
-    const started = await page
-      .waitForFunction(
-        () => !document.getElementById('scanning-state').hidden || !document.getElementById('results-state').hidden,
-        { timeout: 10000 }
-      )
-      .then(() => true)
-      .catch(() => false);
-    if (!started) failures.push('Keyboard: Enter on the sample button did not start a scan');
+    await page.keyboard.type('password123\nletmein\ncorrect horse battery');
+
+    let reachedScan = false;
+    for (let i = 0; i < 6 && !reachedScan; i += 1) {
+      await page.keyboard.press('Tab');
+      reachedScan = await page.evaluate(() => Boolean(document.activeElement) && document.activeElement.id === 'paste-scan');
+    }
+    if (!reachedScan) failures.push('Keyboard: the Scan list button is not reachable by tabbing from the textarea');
+    const started = reachedScan
+      ? await page
+          .keyboard.press('Enter')
+          .then(() =>
+            page
+              .waitForFunction(
+                () => !document.getElementById('scanning-state').hidden || !document.getElementById('results-state').hidden,
+                { timeout: 10000 }
+              )
+              .then(() => true)
+              .catch(() => false)
+          )
+      : false;
+    if (reachedScan && !started) failures.push('Keyboard: Enter on the Scan list button did not start a scan');
     const reachedResults = await page
       .waitForFunction(() => !document.getElementById('results-state').hidden, { timeout: 30000 })
       .then(() => true)
@@ -295,7 +343,24 @@ try {
       if (!shareNote) failures.push('Keyboard: Enter on Share result produced no confirmation');
       else notes.push(`share result via keyboard: "${shareNote}"`);
 
-      // 6. Start over returns to the input state with focus somewhere sensible.
+      // 6. Download report must run from the keyboard and actually write a file.
+      const downloadDir = await mkdtemp(join(tmpdir(), 'breachbeam-download-'));
+      const cdp = await page.createCDPSession();
+      await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir });
+      await page.evaluate(() => document.getElementById('export-btn').focus());
+      await page.keyboard.press('Enter');
+      const downloaded = await waitForDownload(downloadDir, 15000);
+      if (!downloaded) {
+        failures.push('Keyboard: Enter on Download report wrote no file');
+      } else {
+        const { size } = await stat(join(downloadDir, downloaded));
+        notes.push(`download report via keyboard: ${downloaded} (${size} bytes)`);
+        if (size < 50) failures.push(`Keyboard: the exported report is only ${size} bytes`);
+      }
+      await cdp.detach();
+      await rm(downloadDir, { recursive: true, force: true });
+
+      // 7. Start over returns to the input state with focus somewhere sensible.
       await page.evaluate(() => document.getElementById('reset-btn').focus());
       await page.keyboard.press('Enter');
       await new Promise((r) => setTimeout(r, 300));

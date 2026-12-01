@@ -150,9 +150,9 @@ GitHub Actions watch them:
   if `blog/`, `feed.xml`, `sitemap.xml` or the homepage's latest-notes strip changed, run
   `scripts/check-links.mjs`, and assert every page still carries a canonical, a description, an
   `og:image` and one `<title>`.
-- **`ci.yml`, `accessibility` job** — axe-core at WCAG 2.1 AA in headless Chrome on seven pages,
-  a keyboard-only walk through the scan and share flow, and Nu validation of every HTML file (see
-  below).
+- **`ci.yml`, `accessibility` job** — axe-core at WCAG 2.1 AA in headless Chrome on every HTML page
+  on disk, a keyboard-only walk through the paste tab, the scan, share and download, and Nu
+  validation of every HTML file (see below).
 - **`uptime.yml`** (every six hours) — probes production: homepage marker, security headers,
   `/api/contact` returning a validation `422`, `/api/email` refusing a cross-origin `403`, assets
   and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
@@ -166,16 +166,19 @@ usable HTML and a contrast regression never shows up in a diff.
 - **HTML** — the Nu checker (`vnu-jar`, the same engine behind validator.w3.org) validates every
   page with zero errors and zero warnings. Keep void elements closed as `>` not ` />`, and never
   put `--` inside a comment; both are flagged.
-- **Accessibility** — `scripts/check-a11y.mjs` loads each page in headless Chrome, runs axe-core at
-  WCAG 2.1 AA, then drives the scanner with nothing but Tab and Enter: sample list → scan → the
-  results controls → a reveal toggle → share → start over. It fails on an axe violation, on a
-  focus stop with no visible indicator, and on focus falling back to `<body>` when a panel swaps.
+- **Accessibility** — `scripts/check-a11y.mjs` discovers every `*.html` file on disk (skipping
+  `scripts/` and the Markdown in `blog/posts/`), loads each in headless Chrome and runs axe-core at
+  WCAG 2.1 AA. It then drives the scanner with nothing but keys: ArrowRight onto the paste tab, Tab
+  into the textarea, a typed list, Tab to Scan list and Enter → the results controls → a reveal
+  toggle → share → download report → start over. It fails on an axe violation, on a focus stop with
+  no visible indicator, on a control that cannot be reached by tabbing, and on focus falling back
+  to `<body>` when a panel swaps.
 
 Run it locally before pushing (Chrome/Edge installed; `CHROME_PATH` overrides the lookup):
 
 ```
 npm install            # axe-core + puppeteer-core, check-only: the site ships zero dependencies
-npm run a11y           # axe on 7 pages, plus the keyboard walk
+npm run a11y           # axe on every HTML page, plus the keyboard walk
 npm run a11y -- --axe-only
 npx -p vnu-jar vnu --skip-non-html $(find . -name '*.html' -not -path './node_modules/*')
 ```
