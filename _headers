@@ -13,13 +13,14 @@
   Cache-Control: public, max-age=604800
   X-Content-Type-Options: nosniff
 
-# Filenames are not content-hashed, so these must revalidate on every load:
-# a cached copy would otherwise outlive a deploy. The 304 is cheap.
+# Filenames are not content-hashed, so these revalidate almost immediately:
+# a long max-age would let a cached copy outlive a deploy. Pages normalises
+# max-age=0 back to four hours, so 60 seconds is the practical floor.
 /styles.css
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=60, must-revalidate
 
 /app.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=60, must-revalidate
 
 /email.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=60, must-revalidate
