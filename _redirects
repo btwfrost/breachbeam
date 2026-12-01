@@ -9,9 +9,6 @@
 /support                   /contact      301
 /home                      /             301
 
-# Keep development files out of the deployed site
-/serve.mjs                 /404          404
-/wrangler.toml             /404          404
-
-# One canonical host
-https://www.breachbeam.com/*  https://breachbeam.com/:splat  301
+# www -> apex and the blocking of development files (wrangler.toml, serve.mjs,
+# README, license) are handled in functions/_middleware.js: Pages resolves a
+# matching static file before it evaluates a redirect rule.
