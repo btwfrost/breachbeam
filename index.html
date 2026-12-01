@@ -8,7 +8,7 @@
       name="description"
       content="Drop a password list and Breachbeam shows which passwords have appeared in public breaches. Hashed in your browser, checked with k-anonymity against 900M+ pwned passwords. Nothing is uploaded."
     />
-    <meta name="theme-color" content="#07080a" />
+    <meta name="theme-color" content="#08090b" />
     <meta property="og:title" content="Breachbeam — what's already leaked in your password list?" />
     <meta
       property="og:description"
@@ -69,7 +69,8 @@
     <main id="top">
       <!-- ============ HERO ============ -->
       <section class="hero">
-        <div class="wrap">
+        <div class="wrap hero__grid">
+          <div class="hero__main">
           <p class="eyebrow reveal">
             <span class="eyebrow__dot" aria-hidden="true"></span>
             k-anonymity · SHA-1 prefix lookup · zero upload
@@ -102,6 +103,19 @@
               <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Open source, MIT</a>
             </li>
           </ul>
+          </div>
+
+          <aside class="hero__spec" aria-label="Technical summary">
+            <p class="spec__title">// operation summary</p>
+            <dl class="spec">
+              <div><dt>hashing</dt><dd>SHA-1 · local</dd></div>
+              <div><dt>sent</dt><dd>5-char prefix</dd></div>
+              <div><dt>dataset</dt><dd>900M+ passwords</dd></div>
+              <div><dt>storage</dt><dd><b>none</b></dd></div>
+              <div><dt>cookies</dt><dd>none</dd></div>
+              <div><dt>source</dt><dd>MIT · GitHub</dd></div>
+            </dl>
+          </aside>
         </div>
       </section>
 

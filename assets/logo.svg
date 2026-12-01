@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Breachbeam mark">
-  <defs>
-    <linearGradient id="beam" x1="80" y1="60" x2="440" y2="470" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#a8ffd4"/>
-      <stop offset=".55" stop-color="#7ef0c0"/>
-      <stop offset="1" stop-color="#63cdff"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="#0a0c10"/>
-  <rect x="1" y="1" width="510" height="510" rx="111" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
-  <g transform="translate(76 68) scale(7.5)">
-    <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#beam)" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#beam)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <path
+    d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z"
+    fill="none"
+    stroke="#b6f24a"
+    stroke-width="2.8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z"
+    fill="#b6f24a"
+  />
 </svg>
