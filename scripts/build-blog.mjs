@@ -20,6 +20,7 @@ import { join } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const POSTS = join(ROOT, 'blog', 'posts');
+const BREACHES_FILE = join(ROOT, 'data', 'breaches.json');
 const SITE = 'https://breachbeam.com';
 const SITE_NAME = 'Breachbeam';
 const TAGLINE = 'shine a light on leaked passwords';
@@ -42,6 +43,7 @@ const NAV = `    <header class="nav">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
           <a href="/blog/">Blog</a>
+          <a href="/breaches">Breaches</a>
           <a href="/security">Security</a>
           <a href="/contact">Contact</a>
         </nav>
@@ -450,8 +452,16 @@ const STATIC_PAGES = [
   { path: '/terms', priority: '0.5', changefreq: 'yearly' },
 ];
 
-function sitemap(posts) {
+function sitemap(posts, breaches = []) {
   const today = new Date().toISOString().slice(0, 10);
+  const directory = breaches.length
+    ? [`  <url>
+    <loc>${SITE}/breaches/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`]
+    : [];
   const urls = [
     ...STATIC_PAGES.map(
       (page) => `  <url>
@@ -464,9 +474,18 @@ function sitemap(posts) {
     ...posts.map(
       (post) => `  <url>
     <loc>${SITE}/blog/${post.slug}</loc>
-    <lastmod>${post.date}</lastmod>
+          <lastmod>${post.date}</lastmod>
+      <changefreq>yearly</changefreq>
+      <priority>0.6</priority>
+    </url>`
+    ),
+    ...directory,
+    ...breaches.map(
+      (breach) => `  <url>
+    <loc>${SITE}/breaches/${breach.slug}</loc>
+    <lastmod>${breach.date}</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
   </url>`
     ),
   ];
@@ -475,6 +494,263 @@ function sitemap(posts) {
 ${urls.join('\n')}
 </urlset>
 `;
+}
+
+/* ------------------------------------------------------------------ *
+ * Breach directory
+ *
+ * data/breaches.json is the only source. scripts/update-breaches.mjs
+ * refreshes it from Have I Been Pwned; this section turns it into pages.
+ * ------------------------------------------------------------------ */
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const monthYear = (iso) => {
+  const [year, month] = iso.split('-');
+  return `${MONTHS[Number(month) - 1]} ${year}`;
+};
+
+/** Rounded on purpose: the exact number is in the data file, but a reader only
+    needs the scale, and rounding keeps us honest about source drift. */
+const humanCount = (count) => {
+  if (count >= 1e9) return `${(count / 1e9).toFixed(1).replace(/\.0$/, '')} billion`;
+  if (count >= 1e6) return `${(count / 1e6).toFixed(1).replace(/\.0$/, '')} million`;
+  if (count >= 1e3) return `${Math.round(count / 1e3)} thousand`;
+  return String(count);
+};
+
+async function readBreaches() {
+  const raw = JSON.parse(await readFile(BREACHES_FILE, 'utf8'));
+  const breaches = (raw.breaches || []).filter((breach) => breach && breach.slug && breach.name && breach.date);
+  breaches.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return { ...raw, breaches };
+}
+
+/** Generic advice, narrowed by what the breach actually exposed. */
+function adviceFor(breach) {
+  const classes = new Set(breach.dataClasses.map((c) => c.toLowerCase()));
+  const steps = [
+    'Change the password on this account if you have not already, then change it anywhere else you reused it. The reuse is the part that turns one breach into many.',
+  ];
+  if (classes.has('passwords')) {
+    steps.push('Replace it with something a password manager generates rather than an edit of the old one — a number on the end of a leaked password is still a leaked password.');
+  }
+  if (classes.has('email addresses')) {
+    steps.push(`Expect convincing phishing that references ${breach.name}. A leaked address plus the name of the breached service is all an attacker needs to sound like them.`);
+  }
+  if (classes.has('phone numbers')) {
+    steps.push('Move two-factor authentication off SMS where you can. A known number makes SIM-swap and interception attacks easier.');
+  }
+  if (classes.has('password hints')) {
+    steps.push('Treat the hint as public information. If it described how you build passwords, stop using that pattern anywhere.');
+  }
+  if (classes.has('names') || classes.has('geographic locations')) {
+    steps.push('Be wary of messages that already know your name, username or city — that combination is used to make a scam look verified.');
+  }
+  steps.push('Check the address itself against the full Have I Been Pwned index — one breach rarely travels alone.');
+  return steps;
+}
+
+/** "a, b and c" — a comma list reads badly in a meta description. */
+const sentenceList = (items) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+function breachPage(breach) {
+  const canonical = `${SITE}/breaches/${breach.slug}`;
+  const title = `${breach.name} data breach — what leaked and what to do`;
+  const exposed = sentenceList(breach.dataClasses.slice(0, 3).map((item) => item.toLowerCase()));
+  const description = `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and the steps that actually help.`;
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Breaches', item: `${SITE}/breaches/` },
+      { '@type': 'ListItem', position: 3, name: breach.name, item: canonical },
+    ],
+  };
+
+  return `${HEAD({ title, description, canonical, type: 'article', json })}
+  <body>
+${NAV}
+
+    <main class="article" id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(breach.name)}</span>
+        </nav>
+
+        <p class="article__tag">Breach record</p>
+        <h1 class="article__title">${escapeHtml(breach.name)} data breach</h1>
+        <p class="article__meta">
+          <time datetime="${breach.date}">${monthYear(breach.date)}</time>
+          <span aria-hidden="true">·</span> about ${humanCount(breach.accounts)} accounts${
+            breach.domain ? `\n          <span aria-hidden="true">·</span> ${escapeHtml(breach.domain)}` : ''
+          }
+        </p>
+
+        <div class="prose article__body">
+          <p class="lead">${escapeHtml(breach.summary)}</p>
+
+          <h2 id="exposed">What was exposed</h2>
+          <ul class="data-tags">
+${breach.dataClasses.map((item) => `            <li>${escapeHtml(item)}</li>`).join('\n')}
+          </ul>
+          <p>Roughly <strong>${humanCount(breach.accounts)}</strong> accounts are in this set.${
+            breach.verified === false
+              ? ' Have I Been Pwned lists it as unverified: the data is real, but where it came from could not be established beyond reasonable doubt.'
+              : ''
+          }</p>
+
+          <h2 id="what-to-do">What to do</h2>
+          <ol>
+${adviceFor(breach).map((step) => `            <li>${step}</li>`).join('\n')}
+          </ol>
+
+          <h2 id="check">Check whether yours is in it</h2>
+          <p>
+            The scanner above checks passwords without sending them anywhere: it hashes each one in your
+            browser and asks only for the first five characters of the hash. If a password from this
+            breach is still in use, it shows up there in seconds.
+          </p>
+
+          <p class="micro">
+            Dates and account counts follow
+            <a href="https://haveibeenpwned.com/Breach/${encodeURIComponent(breach.hibp || breach.name)}" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
+            Breachbeam is independent and not affiliated with HIBP.
+          </p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Next</p>
+          <p>Scan the passwords you still use, or read what to do after a breach notification.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan a password list</a>
+            <a class="btn btn--ghost" href="/breaches">All breaches</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+${FOOTER}
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>
+`;
+}
+
+function breachIndexPage(directory) {
+  const { breaches, updated } = directory;
+  const total = breaches.reduce((sum, breach) => sum + breach.accounts, 0);
+  const title = 'Data breach directory — every major breach, in one place';
+  const description = `A directory of ${breaches.length} major data breaches with dates, account counts and what was exposed — the record behind the passwords in Have I Been Pwned, updated automatically.`;
+  const canonical = `${SITE}/breaches/`;
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    url: canonical,
+    description,
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE },
+  };
+
+  return `${HEAD({ title, description, canonical, json })}
+  <body>
+${NAV}
+
+    <main id="main">
+      <div class="wrap">
+        <header class="page-head">
+          <p class="eyebrow">Breach directory</p>
+          <h1 class="page-head__title">The breaches behind the passwords</h1>
+          <p class="page-head__lede">
+            ${breaches.length} breaches, ${humanCount(total)} accounts, one page each: when it happened,
+            what was taken and what is worth doing about it. Dates and counts follow Have I Been Pwned,
+            and this list refreshes itself — no one edits it by hand.
+          </p>
+        </header>
+
+        <ul class="posts">
+${breaches
+  .map(
+    (breach) => `          <li class="post-card">
+            <a class="post-card__link" href="/breaches/${breach.slug}">
+              <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="${breach.date}">${monthYear(breach.date)}</time><span>about ${humanCount(breach.accounts)} accounts</span></p>
+              <h2 class="post-card__title">${escapeHtml(breach.name)}</h2>
+              <p class="post-card__desc">${escapeHtml(breach.summary)}</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>`
+  )
+  .join('\n')}
+        </ul>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Check yours</p>
+          <p>
+            A breach only matters to you if a password you still use is in it. The scanner checks that
+            without uploading anything.
+          </p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan a password list</a>
+            <a class="btn btn--ghost" href="/blog/how-to-read-a-breach-notification-email">Reading a breach notice</a>
+          </p>
+        </aside>
+
+        <p class="micro">
+          Last refreshed ${updated}. Source:
+          <a href="https://haveibeenpwned.com/PwnedWebsites" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
+          Breachbeam is independent and not affiliated with HIBP.
+        </p>
+      </div>
+    </main>
+
+${FOOTER}
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>
+`;
+}
+
+/** Same contract as injectLatest: the region between the markers is owned by
+    this script, and index.html only supplies the surrounding section. */
+async function injectBreaches(breaches) {
+  const file = join(ROOT, 'index.html');
+  const html = await readFile(file, 'utf8');
+  const START = '<!-- breaches:start -->';
+  const END = '<!-- breaches:end -->';
+  const from = html.indexOf(START);
+  const to = html.indexOf(END);
+  if (from < 0 || to < 0 || to < from) return false;
+
+  const items = breaches
+    .slice(0, 3)
+    .map(
+      (breach) => `          <li>
+            <a href="/breaches/${breach.slug}">
+              <span class="latest__tag">Breach</span>
+              <span class="latest__title">${escapeHtml(breach.name)} — about ${humanCount(breach.accounts)} accounts</span>
+              <span class="latest__date">${breach.date.slice(0, 7)}</span>
+            </a>
+          </li>`
+    )
+    .join('\n');
+
+  const block = `${START}
+          <ul class="latest" aria-label="Recent breaches">
+${items}
+            <li class="latest__all"><a href="/breaches">Breach directory →</a></li>
+          </ul>
+          ${END}`;
+
+  const next = html.slice(0, from) + block + html.slice(to + END.length);
+  await writeFile(file, next, 'utf8');
+  return true;
 }
 
 /* ------------------------------------------------------------------ *
@@ -537,12 +813,23 @@ async function main() {
     await writeFile(join(ROOT, 'blog', `${post.slug}.html`), articlePage(post, posts), 'utf8');
   }
   await writeFile(join(ROOT, 'blog', 'index.html'), indexPage(posts), 'utf8');
+
+  const directory = await readBreaches();
+  await mkdir(join(ROOT, 'breaches'), { recursive: true });
+  for (const breach of directory.breaches) {
+    await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach), 'utf8');
+  }
+  await writeFile(join(ROOT, 'breaches', 'index.html'), breachIndexPage(directory), 'utf8');
+
   await writeFile(join(ROOT, 'feed.xml'), feed(posts), 'utf8');
-  await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts), 'utf8');
+  await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts, directory.breaches), 'utf8');
   const latest = await injectLatest(posts);
+  const breachStrip = await injectBreaches(directory.breaches);
 
   console.log(`built ${posts.length} posts → blog/*.html, blog/index.html, feed.xml, sitemap.xml`);
+  console.log(`built ${directory.breaches.length} breach pages → breaches/*.html`);
   if (latest) console.log('  refreshed the homepage “Latest notes” strip');
+  if (breachStrip) console.log('  refreshed the homepage “Recent breaches” strip');
   for (const post of posts) console.log(`  /blog/${post.slug}  (${post.words} words)`);
 }
 

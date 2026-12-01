@@ -1,0 +1,55 @@
+name: Breach directory
+
+# Keeps data/breaches.json (and the pages built from it) in step with Have I Been
+# Pwned. The catalogue comes from breachbeam.com/api/breaches, a Pages Function
+# that holds the HIBP key, so no secret is required here — but a repository
+# secret named HIBP_API_KEY is used instead when one exists.
+#
+# A commit from this job is pushed to main, which is what puts the refreshed
+# pages live: Cloudflare Pages builds on every push, and CI re-runs against the
+# new commit like any other.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: breach-directory
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Refresh the catalogue
+        env:
+          HIBP_API_KEY: ${{ secrets.HIBP_API_KEY }}
+        run: node scripts/update-breaches.mjs
+
+      - name: Rebuild the pages
+        run: node scripts/build-blog.mjs
+
+      - name: Commit and push if anything changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data breaches sitemap.xml index.html; then
+            echo "catalogue unchanged since the last run"
+            exit 0
+          fi
+          git config user.name "breachbeam-bot"
+          git config user.email "bot@breachbeam.com"
+          git add data/breaches.json breaches sitemap.xml index.html
+          git commit -m "chore: refresh the breach directory from Have I Been Pwned"
+          git push

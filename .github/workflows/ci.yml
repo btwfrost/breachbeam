@@ -34,13 +34,14 @@ jobs:
           set -euo pipefail
           node scripts/build-blog.mjs
           # index.html is in this list because the builder owns the homepage's
-          # "Latest notes" strip, so a stale strip is a stale build too.
-          if ! git diff --quiet -- blog feed.xml sitemap.xml index.html; then
+          # "Latest notes" and "Recent breaches" strips, so a stale strip is a
+          # stale build too.
+          if ! git diff --quiet -- blog breaches feed.xml sitemap.xml index.html; then
             echo "::error::Generated files were stale — run 'node scripts/build-blog.mjs' and commit the result."
-            git diff --stat -- blog feed.xml sitemap.xml index.html
+            git diff --stat -- blog breaches feed.xml sitemap.xml index.html
             exit 1
           fi
-          echo "blog, feed, sitemap and the homepage strip match their sources"
+          echo "blog, breach directory, feed, sitemap and the homepage strips match their sources"
 
       - name: Internal links resolve
         run: node scripts/check-links.mjs

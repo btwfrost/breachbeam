@@ -143,8 +143,8 @@ it off under Analytics → Web Analytics, has no effect on any feature. The priv
 
 ## Automated checks
 
-Nothing here needs a build, but the generated blog and the link graph are easy to desync, so two
-GitHub Actions watch them:
+Nothing here needs a build, but the generated blog, the breach directory and the link graph are easy
+to desync, so three GitHub Actions watch them:
 
 - **`ci.yml`** (every push and PR) — `node --check` on every JS/MJS file, rebuild the blog and fail
   if `blog/`, `feed.xml`, `sitemap.xml` or the homepage's latest-notes strip changed, run
@@ -153,6 +153,9 @@ GitHub Actions watch them:
 - **`ci.yml`, `accessibility` job** — axe-core at WCAG 2.1 AA in headless Chrome on every HTML page
   on disk, a keyboard-only walk through the paste tab, the scan, share and download, a 390px phone
   pass on every page, and Nu validation of every HTML file (see below).
+- **`breaches.yml`** (daily, and on demand) — refreshes `data/breaches.json` from the HIBP breach
+  catalogue, rebuilds the directory pages and commits the result, which is what deploys them.
+  Details under [Breach directory](#breach-directory).
 - **`uptime.yml`** (every six hours) — probes production: homepage marker, security headers,
   `/api/contact` returning a validation `422`, `/api/email` refusing a cross-origin `403`, assets
   and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
@@ -188,6 +191,31 @@ npm run a11y           # axe on every page, the keyboard walk and the 390px phon
 npm run a11y -- --axe-only
 npx -p vnu-jar vnu --skip-non-html $(find . -name '*.html' -not -path './node_modules/*')
 ```
+
+### Breach directory
+
+`/breaches/` is the directory, and every entry has its own page: when it happened, how many accounts,
+what was exposed and what to do about it. `data/breaches.json` is the only source; `npm run blog`
+(which is the only generator, blog included) rebuilds the pages, the homepage's “Recent breaches”
+strip, the sitemap and the link graph.
+
+It keeps itself current:
+
+- **`GET /api/breaches`** (`functions/api/breaches.js`) returns the HIBP breach catalogue. The API key
+  stays in the Pages environment, the upstream call is cached at the edge for six hours, and the
+  route is rate limited per IP, so it cannot be used as a free HIBP proxy.
+- **`.github/workflows/breaches.yml`** runs every morning: it calls that endpoint, rewrites the JSON,
+  rebuilds the pages and commits. Cloudflare Pages deploys the commit, so the site updates without
+  anyone touching it. A repository secret named `HIBP_API_KEY` is used instead of the endpoint when
+  one exists; without it, the workflow simply finds the endpoint unconfigured and changes nothing.
+- **What gets published** is bounded on purpose: the 60 largest breaches, at least a million accounts,
+  and nothing HIBP flags as sensitive, fabricated, retired, spam or malware. An entry already in the
+  file is never dropped by that cap, and a hand-written `summary` always wins over the imported one
+  — the updater only refreshes facts.
+
+Account counts and dates are HIBP's, rounded in the prose (“about 173 million”) and linked to the
+full record on haveibeenpwned.com. To add an entry by hand, edit `data/breaches.json` and run
+`npm run blog`; CI fails if a page is missing from that rebuild.
 
 Contrast is the trap in this palette: `--muted-2` is tuned for the page background, and the
 tinted panels (`--acid-soft` and friends) pull it back under 4.5:1, which is why the demo labels

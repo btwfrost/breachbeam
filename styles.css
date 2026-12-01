@@ -3172,7 +3172,28 @@ main {
   }
 }
 
-/* Latest notes on the homepage — filled in by scripts/build-blog.mjs */
+/* Breach directory: the exposed-data list on a breach page. */
+.data-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.data-tags li {
+  padding: 4px 9px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Latest notes and recent breaches on the homepage — both are filled in by
+   scripts/build-blog.mjs between marker comments. */
 .latest {
   list-style: none;
   margin: 22px 0 0;
