@@ -66,6 +66,12 @@
             password appears in known breaches, whether you have reused it, and a rough strength
             estimate.
           </p>
+          <p>
+            The optional email check is different: an address cannot be checked without sending it
+            somewhere, so an address you submit is sent from your browser to our server and on to Have
+            I Been Pwned, which returns the public breaches recorded for it. We do not store it. Use it
+            only for addresses you are entitled to check.
+          </p>
           <p>Breachbeam is <strong>not</strong>:</p>
           <ul>
             <li>a password manager, vault, backup or sync service;</li>
@@ -98,6 +104,10 @@
               service's own official website, never through a link in an email.
             </li>
             <li>
+              Only look up email addresses you own or are authorised to check. The email check is a
+              tool for your own accounts, not a way to investigate other people.
+            </li>
+            <li>
               Understand that nothing is stored for you. If you want a record, download the report
               before closing the tab.
             </li>
@@ -119,6 +129,7 @@
               Pwned Passwords API;
             </li>
             <li>extract data from the service for the purpose of building a competing dataset;</li>
+            <li>use the email check to look up addresses you have no right to check, or to build a list of breached addresses;</li>
             <li>
               misrepresent an affiliation with Breachbeam, or use the name or logo in a way that
               suggests endorsement;
@@ -263,7 +274,7 @@
           <a href="/terms" aria-current="page">Terms</a>
           <a href="/security">Security</a>
           <a href="/contact">Contact</a>
-          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">GitHub</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
         </nav>
         <p class="footer__note">
           Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.

@@ -18,7 +18,6 @@
     <link rel="canonical" href="https://breachbeam.com/" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preconnect" href="https://api.pwnedpasswords.com" crossorigin />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -55,6 +54,7 @@
           <a href="#privacy">Privacy</a>
           <a href="/security">Security</a>
           <a href="#faq">FAQ</a>
+          <a href="#opensource">Open source</a>
         </nav>
 
         <div class="nav__right">
@@ -96,6 +96,10 @@
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6" /></svg>
               Breach data by Pwned Passwords
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5 4 20l1.5-5A7.5 7.5 0 1 1 9 18.5Z" /><path d="M9.2 12.4l2 2 4-4.2" /></svg>
+              <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Open source, MIT</a>
             </li>
           </ul>
         </div>
@@ -312,6 +316,49 @@
             Best practice: run this on your own device, on a network you trust. Breachbeam needs no
             account and sets no cookies.
           </p>
+        </div>
+      </section>
+
+      <!-- ============ EMAIL CHECK ============ -->
+      <section class="section section--tight" id="email-check">
+        <div class="wrap wrap--narrow">
+          <div class="section__head">
+            <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> email check</p>
+            <h2>What about the address itself?</h2>
+            <p class="section__lede">
+              A password can be checked without leaving this tab. An address can't — the breach
+              index is keyed by the address, so this one lookup goes through our server and on to
+              Have I Been Pwned. It is rate limited, never stored, and never used for anything else.
+            </p>
+          </div>
+
+          <div class="card email-card">
+            <form id="email-form" class="email-form" novalidate>
+              <label class="sr-only" for="email-input">Email address</label>
+              <div class="email-form__field">
+                <input
+                  id="email-input"
+                  name="email"
+                  class="email-input"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  maxlength="254"
+                  placeholder="you@example.com"
+                  required
+                />
+                <button class="btn btn--primary" id="email-submit" type="submit">Check address</button>
+              </div>
+              <p class="micro">
+                Sent to Have I Been Pwned through our server · not stored · five checks per ten
+                minutes · <a href="/privacy#email">how this works</a>
+              </p>
+            </form>
+
+            <p class="alert" id="email-status" role="status" aria-live="polite" hidden></p>
+            <ul class="breaches" id="email-results" hidden></ul>
+          </div>
         </div>
       </section>
 
@@ -559,6 +606,31 @@
           </div>
         </div>
       </section>
+      <!-- ============ OPEN SOURCE ============ -->
+      <section class="section section--tight" id="opensource">
+        <div class="wrap">
+          <div class="card oss">
+            <div class="oss__copy">
+              <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> open source · MIT</p>
+              <h2>Don't take our word for it</h2>
+              <p>
+                Every line of Breachbeam — the scanner, the edge functions, these pages — is public
+                on GitHub under the MIT licence. Read it, audit it, fork it, or run your own copy
+                against the offline breach ranges. The privacy claim is checkable, not a promise.
+              </p>
+            </div>
+            <a
+              class="btn btn--primary"
+              href="https://github.com/btwfrost/breachbeam"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.9c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.3.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2Z" /></svg>
+              View the source
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -585,7 +657,7 @@
           <a href="/terms">Terms</a>
           <a href="/security">Security</a>
           <a href="/contact">Contact</a>
-          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">GitHub</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
         </nav>
         <p class="footer__note">
           Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
@@ -600,5 +672,6 @@
     </noscript>
 
     <script src="app.js" defer></script>
+    <script src="email.js" defer></script>
   </body>
 </html>

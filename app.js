@@ -427,6 +427,19 @@ const el = {};
 const encoder = new TextEncoder();
 const rangeCache = new Map();
 
+/* Open the Pwned Passwords connection when someone starts using the scanner,
+   not on page load: a visitor who never scans never touches a third party. */
+let preconnected = false;
+function preconnectForScan() {
+  if (preconnected) return;
+  preconnected = true;
+  const link = document.createElement('link');
+  link.rel = 'preconnect';
+  link.href = 'https://api.pwnedpasswords.com';
+  link.crossOrigin = 'anonymous';
+  document.head.appendChild(link);
+}
+
 const FILTERS = [
   { id: 'all', label: 'All', test: () => true },
   { id: 'breached', label: 'In breaches', test: (r) => r.count > 0 },
@@ -945,6 +958,7 @@ function renderResults() {
    ========================================================================== */
 async function runScan() {
   if (!state.entries.length) return;
+  preconnectForScan();
 
   if (!window.crypto || !window.crypto.subtle) {
     showError(
@@ -1357,6 +1371,12 @@ function init() {
   wireDropzone();
   wirePaste();
   wireResults();
+
+  const scanner = document.getElementById('scan');
+  if (scanner) {
+    scanner.addEventListener('pointerdown', preconnectForScan, { once: true, passive: true });
+    scanner.addEventListener('focusin', preconnectForScan, { once: true });
+  }
 
   if (!window.crypto || !window.crypto.subtle) {
     showError(

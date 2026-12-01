@@ -21,7 +21,10 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `styles.css` | The whole design system, one file |
 | `app.js` | Parsing, SHA-1 hashing, k-anonymity lookups, results, redacted CSV export |
 | `contact.js` | Contact-form client (posts same-origin to the Pages Function) |
+| `email.js` | Email-check client (posts an address to `/api/email`) |
 | `functions/api/contact.js` | Cloudflare Pages Function that emails the contact form |
+| `functions/api/email.js` | Cloudflare Pages Function that looks an address up in HIBP |
+| `functions/_middleware.js` | www → apex redirect, blocks dev files from being served |
 | `_headers` | CSP, HSTS, COOP/CORP, Permissions-Policy and caching |
 | `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
 | `assets/` | Logo and favicon (SVG) |
@@ -53,10 +56,13 @@ Create a `.dev.vars` file (git-ignored) for local secrets:
 RESEND_API_KEY=re_...
 CONTACT_TO=you@example.com
 CONTACT_FROM=Breachbeam <noreply@breachbeam.com>
+HIBP_API_KEY=...            # optional: enables the email breach check
 ```
 
 Without those variables `/api/contact` answers `503 email_not_configured` and the form tells the
-visitor to email directly — it never pretends a message was sent.
+visitor to email directly — it never pretends a message was sent. `/api/email` behaves the same
+way: without `HIBP_API_KEY` it answers `503 email_check_not_configured` and the page says the
+email check is switched off.
 
 ---
 
@@ -93,6 +99,7 @@ dashboard's output directory to `/`. The site is plain static files and needs no
 | `RESEND_API_KEY` | Pages → Settings → Environment variables → **Secret** | API key from [resend.com](https://resend.com) |
 | `CONTACT_TO` | Same | Inbox that should receive contact messages |
 | `CONTACT_FROM` | Same | Verified sender, e.g. `Breachbeam <noreply@breachbeam.com>` |
+| `HIBP_API_KEY` | Same | Have I Been Pwned API v3 key — enables the email check |
 
 Add the variables to **both** Production and Preview so the form works on preview deployments too.
 Never commit these values; `wrangler.toml` deliberately contains no secrets.
@@ -126,6 +133,21 @@ The contact page lists those addresses, so set them up before launch (or edit th
 Spam: the form has a honeypot and per-IP rate limiting. If it ever gets abused, add
 Cloudflare Turnstile to the form and verify the token in `functions/api/contact.js`.
 
+### 3. The email breach check (Have I Been Pwned API)
+
+An address cannot be checked with k-anonymity — the breach index is keyed by the address — so
+this check is server-side by necessity:
+
+1. Subscribe to the HIBP API at <https://haveibeenpwned.com/API/Key> (about $3.95/month, billed
+yearly) and copy the key.
+2. Store it as `HIBP_API_KEY` in **both** Production and Preview (secret).
+3. Redeploy. `POST /api/email` then returns breach records; without the key it stays a clean 503.
+
+The key never reaches the browser. Requests are limited to five lookups per IP per ten minutes,
+addresses are validated and length-capped, and nothing is stored. If you would rather not run
+this feature at all, delete `functions/api/email.js`, `email.js` and the `#email-check` section
+of `index.html` — the password scanner is unaffected.
+
 ---
 
 ## Security notes
@@ -135,7 +157,9 @@ Cloudflare Turnstile to the form and verify the token in `functions/api/contact.
 - **Strict CSP** (`default-src 'none'`) with a single allowed outbound origin.
 - **HSTS** for two years with `includeSubDomains; preload`.
 - **No third-party scripts, fonts or analytics.**
-- Contact-form API key lives only as a Cloudflare secret.
+- Contact-form and HIBP API keys live only as Cloudflare secrets.
+- The email check is opt-in, rate limited, and stores nothing; it is the only feature that sends a
+  visitor-supplied identifier off-device, and the page and privacy policy say so plainly.
 
 Full detail, including what a website cannot defend against: <https://breachbeam.com/security>.
 Report vulnerabilities to `security@breachbeam.com` (see `SECURITY.md`).

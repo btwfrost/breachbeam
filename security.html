@@ -73,9 +73,9 @@
               password store to misconfigure.
             </li>
             <li>
-              <strong>Few moving parts.</strong> Static files plus one small function for the
-              contact form. No framework runtime, no npm dependency shipped to the browser, no
-              third-party script or font.
+              <strong>Few moving parts.</strong> Static files plus two small functions — the contact
+              form and the email check. No framework runtime, no npm dependency shipped to the
+              browser, no third-party script or font.
             </li>
           </ul>
 
@@ -87,6 +87,22 @@
             decides whether one of them is yours. The API never receives your password, your email
             or an identifier that links one lookup to the next.
           </p>
+
+          <h2 id="email-check">The email check, and why it is different</h2>
+          <p>
+            An address cannot be checked with k-anonymity: the breach index is keyed by the address
+            itself, so a prefix trick does not apply. The email check therefore makes an honest
+            trade — the address is sent from your browser to our Pages Function, which forwards it
+            to Have I Been Pwned using a key held only on the server. What comes back is a list of
+            public breach records, the same information the breach notification services publish.
+          </p>
+          <ul>
+            <li>Nothing is sent until you press the button; simply loading the page sends nothing.</li>
+            <li>The address is not written to a database, a cache or a log by our code.</li>
+            <li>Our function is rate limited to five lookups per IP address per ten minutes, held in memory and discarded.</li>
+            <li>The API key never reaches the browser; the only key in the page is public information.</li>
+            <li>If you would rather not send an address to a third party, the password scanner works without it.</li>
+          </ul>
 
           <h2 id="controls">Technical controls</h2>
           <div class="table-scroll">
@@ -168,7 +184,18 @@
             Nothing about your scan. No database, no blob store, no logs containing passwords,
             hashes or results. Cloudflare keeps ordinary request metadata under its own retention
             settings. Contact messages exist only as email in our inbox and are deleted after at
-            most twelve months.
+            most twelve months. An address you run through the email check is passed on and
+            forgotten — there is no row to delete because there is no row.
+          </p>
+
+          <h2 id="verify">Verify it yourself</h2>
+          <p>
+            The whole site — every page, the scanner, both server functions and the security headers
+            — is public at
+            <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">github.com/btwfrost/breachbeam</a>
+            under the MIT licence. None of the claims on this page have to be taken on trust: read
+            the code, watch the network tab, or clone it and run it offline against the downloaded
+            Pwned Passwords ranges.
           </p>
 
           <h2 id="limits">Threats this cannot defend against</h2>
@@ -264,7 +291,7 @@
           <a href="/terms">Terms</a>
           <a href="/security" aria-current="page">Security</a>
           <a href="/contact">Contact</a>
-          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">GitHub</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
         </nav>
         <p class="footer__note">
           Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
