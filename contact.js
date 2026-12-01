@@ -20,6 +20,22 @@
     status.className = tone ? `form-status form-status--${tone}` : 'form-status';
   };
 
+  /* Cloudflare Turnstile puts the token in a hidden field inside the form. */
+  const challengeToken = () => {
+    const field = form.querySelector('input[name="cf-turnstile-response"]');
+    return field && field.value ? field.value : '';
+  };
+
+  const resetChallenge = () => {
+    if (window.turnstile && typeof window.turnstile.reset === 'function') {
+      try {
+        window.turnstile.reset();
+      } catch {
+        /* widget not rendered yet */
+      }
+    }
+  };
+
   const clearInvalid = () => {
     form.querySelectorAll('[aria-invalid="true"]').forEach((node) => {
       node.removeAttribute('aria-invalid');
@@ -55,11 +71,21 @@
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'cf-turnstile-response': challengeToken(),
+        },
         body: JSON.stringify(payload),
       });
 
+      if (response.status === 403) {
+        resetChallenge();
+        setStatus('Verification failed. Reload the page and try once more.', 'error');
+        return;
+      }
+
       if (response.ok) {
+        resetChallenge();
         form.reset();
         setStatus(
           'Message sent. You will get a reply at the address you gave, usually within two working days.',

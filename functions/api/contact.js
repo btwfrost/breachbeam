@@ -6,6 +6,8 @@
  * talks to the email provider directly.
  */
 
+import { verifyChallenge, challengeFailed } from '../_turnstile.js';
+
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -90,6 +92,10 @@ async function handle({ request, env }) {
     return json(415, { error: 'unsupported_media_type' });
   }
 
+  // Refuse oversized bodies before parsing them.
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > 16384) return json(413, { error: 'payload_too_large' });
+
   let payload;
   try {
     payload = await request.json();
@@ -117,6 +123,13 @@ async function handle({ request, env }) {
 
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (rateLimited(ip)) return json(429, { error: 'rate_limited' });
+
+  // Bots stop here, before Resend is charged for a send.
+  const challenge = await verifyChallenge(request, env);
+  if (!challenge.ok) {
+    console.warn('contact_challenge_failed', challenge.reason);
+    return challengeFailed();
+  }
 
   const apiKey = env.RESEND_API_KEY;
   if (!apiKey) return json(503, { error: 'email_not_configured' });

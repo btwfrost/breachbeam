@@ -3110,3 +3110,13 @@ main {
   color: var(--text-2);
   white-space: pre;
 }
+
+/* Cloudflare Turnstile widget */
+.cf-turnstile {
+  margin: 18px 0 6px;
+  max-width: 100%;
+}
+
+.cf-turnstile iframe {
+  max-width: 100%;
+}

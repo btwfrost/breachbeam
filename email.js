@@ -18,6 +18,22 @@
 
   const fmt = (n) => Number(n).toLocaleString('en-US');
 
+  /* Cloudflare Turnstile puts the token in a hidden field inside the form. */
+  const challengeToken = () => {
+    const field = form.querySelector('input[name="cf-turnstile-response"]');
+    return field && field.value ? field.value : '';
+  };
+
+  const resetChallenge = () => {
+    if (window.turnstile && typeof window.turnstile.reset === 'function') {
+      try {
+        window.turnstile.reset();
+      } catch {
+        /* widget not rendered yet */
+      }
+    }
+  };
+
   function setStatus(message, tone) {
     status.textContent = message || '';
     status.classList.toggle('alert--info', tone === 'info');
@@ -146,7 +162,10 @@
     try {
       const response = await fetch('/api/email', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'cf-turnstile-response': challengeToken(),
+        },
         cache: 'no-store',
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -162,6 +181,12 @@
 
       if (response.ok) {
         renderResult(data);
+        return;
+      }
+
+      if (response.status === 403) {
+        resetChallenge();
+        setStatus('Verification failed. Reload the page and try once more.', '');
         return;
       }
 

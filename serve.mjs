@@ -73,8 +73,9 @@ createServer(async (req, res) => {
     }
 
     let body = await readFile(filePath);
-    // Production stamps asset URLs with the deploy hash (functions/_middleware.js).
-    if (filePath.endsWith('.html')) body = Buffer.from(body.toString('utf8').replaceAll('__V__', 'dev'), 'utf8');
+    // Production stamps asset URLs with the deploy hash and injects the Turnstile
+    // site key (functions/_middleware.js); the test key always passes locally.
+    if (filePath.endsWith('.html')) body = Buffer.from(body.toString('utf8').replaceAll('__V__', 'dev').replaceAll('__TURNSTILE_SITE_KEY__', '1x00000000000000000000AA'), 'utf8');
     const isMissing = filePath.endsWith('404.html') && !pathname.startsWith('/404');
     res.writeHead(isMissing ? 404 : 200, {
       ...baseHeaders,

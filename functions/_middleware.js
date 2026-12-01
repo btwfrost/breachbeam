@@ -20,6 +20,7 @@
 
 const APEX = 'breachbeam.com';
 const PLACEHOLDER = '__V__';
+const SITE_KEY = '__TURNSTILE_SITE_KEY__';
 
 const HIDDEN = new Set([
   '/.gitattributes',
@@ -78,14 +79,18 @@ export async function onRequest(context) {
   const type = response.headers.get('content-type') || '';
   if (!type.includes('text/html')) return response;
 
-  const body = await response.text();
-  if (!body.includes(PLACEHOLDER)) return response;
+  let body = await response.text();
+  if (!body.includes(PLACEHOLDER) && !body.includes(SITE_KEY)) return response;
+
+  body = body.replaceAll(PLACEHOLDER, assetVersion(context.env));
+  // The Turnstile site key is public by design; the secret never leaves Functions.
+  body = body.replaceAll(SITE_KEY, (context.env && context.env.site_key_turn) || '');
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('etag');
 
-  return new Response(body.replaceAll(PLACEHOLDER, assetVersion(context.env)), {
+  return new Response(body, {
     status: response.status,
     statusText: response.statusText,
     headers,

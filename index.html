@@ -398,6 +398,13 @@
                 />
                 <button class="btn btn--primary" id="email-submit" type="submit">Check address</button>
               </div>
+              <div
+                class="cf-turnstile"
+                data-sitekey="__TURNSTILE_SITE_KEY__"
+                data-theme="dark"
+                data-size="flexible"
+                data-action="email-check"
+              ></div>
               <p class="micro">
                 Sent to Have I Been Pwned through our server · not stored · five checks per ten
                 minutes · <a href="/privacy#email">how this works</a>
@@ -752,6 +759,7 @@
       <div class="noscript">Breachbeam needs JavaScript to hash passwords locally. Nothing would work — or be private — without it.</div>
     </noscript>
 
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script src="app.js?v=__V__" defer></script>
     <script src="email.js?v=__V__" defer></script>
       <script src="/nav.js?v=__V__" defer></script>

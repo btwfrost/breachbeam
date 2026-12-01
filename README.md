@@ -66,6 +66,25 @@ spam policies call scaled content abuse, and it reliably demotes a site rather t
 The automation here is in the plumbing — markup, sitemap, feed, internal links — not in inventing
 words. Each post still needs a human who knows the subject.
 
+## Bot protection (Turnstile)
+
+Both public endpoints spend something real — a Resend send, a Have I Been Pwned lookup — so they
+are gated by Cloudflare Turnstile:
+
+1. The HTML contains `<div class="cf-turnstile" data-sitekey="__TURNSTILE_SITE_KEY__">`.
+2. `functions/_middleware.js` replaces that placeholder with `env.site_key_turn` on the way out.
+   The site key is public by design; the secret never leaves the Functions.
+3. The browser renders the widget, and `contact.js` / `email.js` send the token in a
+   `cf-turnstile-response` header.
+4. `functions/_turnstile.js` verifies it with `siteverify` **before** the rate limit is spent and
+   before Resend or HIBP is called. A failure is a flat `403 {error:"challenge_failed"}`.
+
+The check is skipped, not failed, when `site_key_sec` is unset — that keeps `wrangler pages dev`
+and preview deployments working. Local development uses Turnstile's always-pass test keys:
+`serve.mjs` injects the test site key, and `--binding site_key_sec=1x0000000000000000000000000000000AA`
+makes the verifier accept anything. Besides Turnstile, both endpoints keep the origin check, the
+honeypot, the per-IP rate limit and a 16 KB body cap.
+
 ## Analytics
 
 Cloudflare Web Analytics is enabled on the zone and auto-injected into HTML at the edge. It is
@@ -139,6 +158,8 @@ dashboard's output directory to `/`. The site is plain static files and needs no
 | `CONTACT_TO` *(optional)* | Same | Inbox for contact messages — defaults to `hello@breachbeam.com` |
 | `CONTACT_FROM` *(optional)* | Same | Verified sender — defaults to `Breachbeam <contact@breachbeam.com>` |
 | `HIBP_API_KEY` | Same | Have I Been Pwned API v3 key — enables the email check |
+| `site_key_turn` | Same | Turnstile **site key** (public — injected into the HTML at the edge) |
+| `site_key_sec` | Same (secret) | Turnstile **secret key** — checked by both Functions |
 
 Add the variables to **both** Production and Preview so the form works on preview deployments too.
 Never commit these values; `wrangler.toml` deliberately contains no secrets.
