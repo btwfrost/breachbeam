@@ -108,7 +108,13 @@ const HEAD = ({ title, description, canonical, type = 'website', extra = '', jso
     <meta property="og:description" content="${attr(description)}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:url" content="${canonical}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png" />
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />

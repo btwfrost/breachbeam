@@ -18,7 +18,13 @@
     <link rel="canonical" href="https://breachbeam.com/" />
     <meta property="og:url" content="https://breachbeam.com/" />
     <meta property="og:site_name" content="Breachbeam" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png" />
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild" />
     <link rel="alternate" type="application/rss+xml" title="Breachbeam notes" href="/feed.xml" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
@@ -315,6 +321,7 @@
 
             <!-- ---- results state ---- -->
             <div id="results-state" hidden>
+              <p class="alert alert--info" id="results-note" role="status" hidden></p>
               <div class="verdict">
                 <div class="gauge-wrap" id="gauge-wrap">
                   <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">

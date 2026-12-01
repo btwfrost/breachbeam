@@ -421,6 +421,7 @@ const state = {
   duration: 0,
   skipped: 0,
   truncated: false,
+  note: '',
 };
 
 const el = {};
@@ -593,6 +594,7 @@ function parsePasswords(text) {
     entries: all.slice(0, MAX_PASSWORDS),
     skipped,
     truncated: all.length > MAX_PASSWORDS,
+    dropped: Math.max(0, all.length - MAX_PASSWORDS),
   };
 }
 
@@ -731,6 +733,14 @@ function renderPhase() {
   el['input-state'].hidden = state.phase !== 'input';
   el['scanning-state'].hidden = state.phase !== 'scanning';
   el['results-state'].hidden = state.phase !== 'results';
+
+  // The input panel's alert disappears with the panel, so repeat any cap or
+  // skip notice beside the results — otherwise the list silently shrinks.
+  const note = el['results-note'];
+  if (note) {
+    note.textContent = state.note || '';
+    note.hidden = !state.note;
+  }
 }
 
 function renderProgress() {
@@ -1124,6 +1134,7 @@ function resetAll() {
   state.query = '';
   state.skipped = 0;
   state.truncated = false;
+  state.note = '';
 
   el['paste-area'].value = '';
   el['paste-count'].textContent = '0 lines';
@@ -1144,19 +1155,21 @@ async function startFromText(text) {
     return;
   }
 
+  // Both notes can apply at once — an export with a few bad lines and more
+  // than MAX_PASSWORDS rows used to hide the cap behind the skip message.
+  const notes = [];
   if (parsed.skipped > 0) {
-    showError(
-      `${fmt(parsed.skipped)} ${plural(parsed.skipped, 'line was', 'lines were')} skipped (blank, a comment, or longer than 256 characters).`,
-      'info'
+    notes.push(
+      `${fmt(parsed.skipped)} ${plural(parsed.skipped, 'line was', 'lines were')} skipped (blank, a comment, or longer than 256 characters).`
     );
-  } else if (parsed.truncated) {
-    showError(
-      `This list was capped at ${fmt(MAX_PASSWORDS)} passwords. Split larger files into a few scans.`,
-      'info'
-    );
-  } else {
-    showError('');
   }
+  if (parsed.truncated) {
+    notes.push(
+      `This list was capped at ${fmt(MAX_PASSWORDS)} passwords, so ${fmt(parsed.dropped)} ${plural(parsed.dropped, 'entry was', 'entries were')} not checked. Split larger lists into a few scans.`
+    );
+  }
+  state.note = notes.join(' ');
+  showError(state.note, 'info');
 
   state.entries = parsed.entries;
   state.skipped = parsed.skipped;
@@ -1267,6 +1280,7 @@ function cacheElements() {
     'results-body',
     'results-empty',
     'table-count',
+    'results-note',
     'export-btn',
     'reset-btn',
   ];
