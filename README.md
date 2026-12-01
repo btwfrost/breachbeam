@@ -31,7 +31,8 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `functions/_middleware.js` | www → apex redirect, blocks dev files from being served |
 | `_headers` | CSP, HSTS, COOP/CORP, Permissions-Policy and caching |
 | `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
-| `assets/` | Logo and favicon (SVG) |
+| `assets/` | Logo and favicon (SVG), plus `og.png` (the generated share card) |
+| `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
 | `serve.mjs` | Local preview server that also applies `_headers` and clean URLs |
 | `wrangler.toml` | Optional config for `wrangler pages deploy` |
 
@@ -65,6 +66,23 @@ serves them like any other static page, with no build step at deploy time.
 spam policies call scaled content abuse, and it reliably demotes a site rather than promoting it.
 The automation here is in the plumbing — markup, sitemap, feed, internal links — not in inventing
 words. Each post still needs a human who knows the subject.
+
+## The share card
+
+`assets/og.png` is the 1200×630 image every page points at with `og:image` and `twitter:image`.
+It is generated from `scripts/og-card.html` so the design stays editable rather than binary:
+
+```
+scripts/og-card.html        ← the card: HTML, CSS, copy, colours, layout
+node scripts/build-og.mjs   ← renders it headlessly and overwrites assets/og.png
+```
+
+The renderer needs a Chromium-based browser (Chrome, Edge, Chromium or Brave) and nothing else;
+set `CHROME_PATH` if it cannot find one. It serves the card on a loopback port, screenshots it at
+exactly 1200×630, checks the PNG header and the dimensions, and only then writes the file. To
+tweak the design in a real browser instead, run `node scripts/build-og.mjs --serve` and open the
+printed URL. After regenerating, commit both files and deploy — social platforms cache the old
+image, so previously shared links may need re-scraping.
 
 ## Bot protection (Turnstile)
 

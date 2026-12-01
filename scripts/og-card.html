@@ -1,0 +1,270 @@
+<!doctype html>
+<!--
+  The Breachbeam share card: the source for assets/og.png.
+
+  Edit the copy, colours or layout here, then run:
+
+      node scripts/build-og.mjs
+
+  The script renders this file at exactly 1200x630 with headless Chromium and
+  overwrites assets/og.png. Nothing else on the site reads this file, and it is
+  never deployed (the middleware blocks /scripts/).
+
+  Coordinates mirror the original 1200x630 canvas: the frame sits 34px in, body
+  copy starts at x=84, and the spec panel occupies x=760..1116.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Breachbeam — share card</title>
+    <style>
+      :root {
+        --bg: #08090b;
+        --panel: #0d0f13;
+        --line: #22262e;
+        --line-soft: #191d23;
+        --grid: #1b2028;
+        --text: #e7eaee;
+        --muted: #8b94a2;
+        --muted-2: #69717d;
+        --acid: #b6f24a;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+      }
+
+      /* Blueprint grid, masked away from the top-left corner. */
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 56px 56px;
+        opacity: 0.5;
+        -webkit-mask-image: radial-gradient(110% 90% at 10% 6%, #000 10%, transparent 72%);
+        mask-image: radial-gradient(110% 90% at 10% 6%, #000 10%, transparent 72%);
+      }
+
+      .bloom {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(52% 82% at 12% 6%, rgba(182, 242, 74, 0.14), transparent 68%);
+      }
+
+      .frame {
+        position: absolute;
+        inset: 34px;
+        border: 1px solid var(--line);
+      }
+
+      .tick {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border: 1px solid var(--acid);
+      }
+      .tick--tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+      .tick--tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+      .tick--bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+      .tick--br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+      .brand {
+        position: absolute;
+        top: 76px;
+        left: 84px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .brand svg { width: 40px; height: 40px; display: block; }
+      .brand span {
+        font-family: var(--mono);
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        position: absolute;
+        top: 160px;
+        left: 84px;
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      h1 {
+        position: absolute;
+        top: 196px;
+        left: 82px;
+        margin: 0;
+        font-size: 74px;
+        line-height: 76px;
+        letter-spacing: -2.5px;
+        font-weight: 680;
+      }
+
+      .kicker {
+        position: absolute;
+        top: 382px;
+        left: 84px;
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 2.4px;
+        color: var(--acid);
+        white-space: nowrap;
+      }
+
+      .lede {
+        position: absolute;
+        top: 440px;
+        left: 84px;
+        margin: 0;
+        width: 600px;
+        font-size: 21px;
+        line-height: 31px;
+        color: var(--muted);
+      }
+
+      .spec {
+        position: absolute;
+        top: 214px;
+        left: 760px;
+        width: 356px;
+        padding: 26px 26px 22px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .spec__head {
+        margin: 0 0 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+      .spec dl { margin: 0; }
+      .spec div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .spec div:last-child { border-bottom: 0; padding-bottom: 0; }
+      .spec dt, .spec dd {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .spec dt { color: var(--muted-2); }
+      .spec dd { color: var(--text); }
+      .spec dd.acid { color: var(--acid); }
+
+      .chips {
+        position: absolute;
+        top: 534px;
+        left: 84px;
+        display: flex;
+        gap: 12px;
+      }
+      .chip {
+        padding: 8px 13px;
+        border: 1px solid #333a45;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #c3c9d2;
+      }
+      .chip--acid { border-color: rgba(182, 242, 74, 0.4); color: var(--acid); }
+
+      .url {
+        position: absolute;
+        top: 546px;
+        right: 84px;
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 2px;
+        color: var(--muted-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="bloom"></div>
+
+    <div class="frame">
+      <span class="tick tick--tl"></span>
+      <span class="tick tick--tr"></span>
+      <span class="tick tick--bl"></span>
+      <span class="tick tick--br"></span>
+    </div>
+
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+        <circle cx="24" cy="19" r="4.7" fill="#b6f24a" />
+        <path d="M25.9 23.6h-3.8L22.1 33.4h3.8l-1.2-9.8Z" fill="#b6f24a" />
+      </svg>
+      <span>Breachbeam</span>
+    </div>
+
+    <p class="eyebrow">// k-anonymity · sha-1 prefix lookup</p>
+
+    <h1>Which of your<br />passwords</h1>
+
+    <p class="kicker">ARE ALREADY IN THE WILD?</p>
+
+    <p class="lede">
+      Drop a password list. It is hashed in your browser and checked against 900 million leaked
+      passwords. Nothing is uploaded.
+    </p>
+
+    <aside class="spec">
+      <p class="spec__head">// operation summary</p>
+      <dl>
+        <div><dt>hashing</dt><dd class="acid">sha-1 · local</dd></div>
+        <div><dt>sent</dt><dd>5-char prefix</dd></div>
+        <div><dt>dataset</dt><dd>900m passwords</dd></div>
+        <div><dt>storage</dt><dd class="acid">none</dd></div>
+        <div><dt>cookies</dt><dd class="acid">none</dd></div>
+        <div><dt>source</dt><dd>mit · github</dd></div>
+      </dl>
+    </aside>
+
+    <div class="chips">
+      <span class="chip chip--acid">local-only</span>
+      <span class="chip">no upload</span>
+      <span class="chip">no account</span>
+    </div>
+
+    <p class="url">BREACHBEAM.COM</p>
+  </body>
+</html>
