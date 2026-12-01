@@ -109,8 +109,12 @@ export async function onRequestPost({ request, env }) {
   if (rateLimited(ip)) return json(429, { error: 'rate_limited' });
 
   const apiKey = env.RESEND_API_KEY;
-  const to = env.CONTACT_TO;
-  if (!apiKey || !to) return json(503, { error: 'email_not_configured' });
+  if (!apiKey) return json(503, { error: 'email_not_configured' });
+
+  // Defaults mean the form works with only the API key configured; both are
+  // overridable with CONTACT_TO / CONTACT_FROM in the Pages environment.
+  const to = env.CONTACT_TO || 'hello@breachbeam.com';
+  const from = env.CONTACT_FROM || 'Breachbeam <contact@breachbeam.com>';
 
   const safe = {
     name: escapeHtml(name),
@@ -148,7 +152,7 @@ export async function onRequestPost({ request, env }) {
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        from: env.CONTACT_FROM || 'Breachbeam <noreply@breachbeam.com>',
+        from,
         to: [to],
         reply_to: email,
         subject,
