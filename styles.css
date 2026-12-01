@@ -2779,3 +2779,19 @@ mark {
   fill: currentColor;
   stroke: none;
 }
+
+@media (max-width: 520px) {
+  .email-form__field {
+    flex-direction: column;
+  }
+
+  .email-input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .email-form__field .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
