@@ -196,6 +196,110 @@ try {
     await page.close();
   }
 
+  /* ------------------------------------------------------------- mobile */
+
+  // Phone checks: iOS zooms the page on any focused control below 16px, keeps
+  // it zoomed afterwards, and a stray row of content past the right edge makes
+  // the whole page pan sideways. Buttons and tabs get the 44px touch height.
+  if (!axeOnly) {
+    const phone = await browser.newPage();
+    await phone.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+
+    const mobileAudit = () => {
+      const vw = document.documentElement.clientWidth;
+      const skip = (el) => {
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') return true;
+        if (el.closest('[hidden]') || el.closest('[aria-hidden="true"]')) return true;
+        const rect = el.getBoundingClientRect();
+        return rect.width === 0 || rect.height === 0;
+      };
+      const skipType = new Set(['checkbox', 'radio', 'range', 'file', 'hidden', 'submit', 'button', 'reset', 'color']);
+
+      const smallFont = [];
+      for (const el of document.querySelectorAll('input, textarea, select')) {
+        // Controls a user cannot reach (the contact form honeypot) cannot focus
+        // and so cannot trigger the zoom.
+        if (skipType.has(el.type) || el.tabIndex < 0 || skip(el)) continue;
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        if (size < 16) smallFont.push(`${el.id || el.name || el.tagName.toLowerCase()} ${size}px`);
+      }
+
+      const short = [];
+      for (const el of document.querySelectorAll('button, [role="tab"], a.btn')) {
+        if (skip(el)) continue;
+        const height = Math.round(el.getBoundingClientRect().height);
+        if (height < 44) {
+          const label = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20) || el.id || el.tagName.toLowerCase();
+          short.push(`${el.tagName.toLowerCase()} "${label}" ${height}px`);
+        }
+      }
+
+      const wide = [];
+      for (const el of document.querySelectorAll('body *')) {
+        if (skip(el) || getComputedStyle(el).position === 'fixed') continue;
+        if (el.getBoundingClientRect().right <= vw + 1) continue;
+        // A scrollable ancestor (the <pre> in a post) is deliberate.
+        let scroller = false;
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          const overflowX = getComputedStyle(p).overflowX;
+          if (overflowX === 'auto' || overflowX === 'scroll') { scroller = true; break; }
+        }
+        if (!scroller) wide.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} right=${Math.round(el.getBoundingClientRect().right)}`);
+      }
+
+      return {
+        vw,
+        docScroll: document.documentElement.scrollWidth,
+        smallFont,
+        short,
+        wide: wide.slice(0, 5),
+      };
+    };
+
+    const checkMobile = async (label) => {
+      const r = await phone.evaluate(mobileAudit);
+      const problems = [];
+      if (r.docScroll > r.vw + 1) problems.push(`page scrolls sideways: ${r.docScroll}px of content in a ${r.vw}px viewport`);
+      if (r.wide.length) problems.push(`past the right edge: ${r.wide.join(', ')}`);
+      if (r.smallFont.length) problems.push(`input below the 16px zoom floor: ${r.smallFont.join(', ')}`);
+      if (r.short.length) problems.push(`control under 44px tall: ${r.short.join(', ')}`);
+      if (problems.length) {
+        for (const problem of problems) {
+          failures.push(`Mobile ${label}: ${problem}`);
+          console.log(`FAIL ${label}  ${problem}`);
+        }
+      } else {
+        console.log(`ok   ${(label + ' (390px)').padEnd(46)} mobile clean`);
+      }
+    };
+
+    for (const path of pages) {
+      await phone.goto(base + path, { waitUntil: 'load' });
+      await checkMobile(path);
+    }
+
+    // The paste box lives behind a tab, so it only renders once that tab is
+    // open. It is the control the iOS zoom was reported on, so it is measured
+    // rather than skipped.
+    await phone.goto(`${base}/`, { waitUntil: 'load' });
+    await phone.evaluate(() => document.getElementById('tab-paste').click());
+    await checkMobile('/ (paste tab)');
+
+    // The results view — chips, reveal toggles, action buttons — only exists
+    // after a scan, so it gets its own pass.
+    await phone.goto(`${base}/`, { waitUntil: 'load' });
+    await phone.evaluate(() => document.getElementById('sample-btn').click());
+    const mobileResults = await phone
+      .waitForFunction(() => !document.getElementById('results-state').hidden, { timeout: 30000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!mobileResults) failures.push('Mobile / (results): the scan never reached the results state');
+    else await checkMobile('/ (results)');
+
+    await phone.close();
+  }
+
   /* ----------------------------------------------------------- keyboard */
 
   if (!axeOnly) {

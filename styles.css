@@ -241,8 +241,8 @@ svg {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--line-2);
   border-radius: 2px;
@@ -3233,7 +3233,7 @@ main {
   }
   .filter-chips button,
   .chip {
-    min-height: 40px;
+    min-height: 44px;
   }
   .tab {
     display: inline-flex;
@@ -3245,12 +3245,12 @@ main {
     min-height: 44px;
   }
   .icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
   .icon-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
   }
   .verdict__actions {
     flex-wrap: wrap;

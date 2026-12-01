@@ -151,8 +151,8 @@ GitHub Actions watch them:
   `scripts/check-links.mjs`, and assert every page still carries a canonical, a description, an
   `og:image` and one `<title>`.
 - **`ci.yml`, `accessibility` job** — axe-core at WCAG 2.1 AA in headless Chrome on every HTML page
-  on disk, a keyboard-only walk through the paste tab, the scan, share and download, and Nu
-  validation of every HTML file (see below).
+  on disk, a keyboard-only walk through the paste tab, the scan, share and download, a 390px phone
+  pass on every page, and Nu validation of every HTML file (see below).
 - **`uptime.yml`** (every six hours) — probes production: homepage marker, security headers,
   `/api/contact` returning a validation `422`, `/api/email` refusing a cross-origin `403`, assets
   and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
@@ -173,12 +173,18 @@ usable HTML and a contrast regression never shows up in a diff.
   toggle → share → download report → start over. It fails on an axe violation, on a focus stop with
   no visible indicator, on a control that cannot be reached by tabbing, and on focus falling back
   to `<body>` when a panel swaps.
+- **Phone** — the same script reloads every page at 390×844 with touch emulation (plus the paste tab
+  and a populated results view) and fails on three things: a visible text control rendering under
+  16px, which makes iOS Safari zoom on focus and stay zoomed; page content past the right edge, or
+  a `scrollWidth` wider than the viewport; and any button, tab or `.btn` under 44px tall. Controls a
+  user cannot reach — the contact form honeypot — are skipped, as are `<pre>` blocks, which scroll
+  on purpose.
 
 Run it locally before pushing (Chrome/Edge installed; `CHROME_PATH` overrides the lookup):
 
 ```
 npm install            # axe-core + puppeteer-core, check-only: the site ships zero dependencies
-npm run a11y           # axe on every HTML page, plus the keyboard walk
+npm run a11y           # axe on every page, the keyboard walk and the 390px phone pass
 npm run a11y -- --axe-only
 npx -p vnu-jar vnu --skip-non-html $(find . -name '*.html' -not -path './node_modules/*')
 ```

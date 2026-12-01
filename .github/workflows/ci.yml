@@ -85,7 +85,7 @@ jobs:
       - name: Install check tooling
         run: npm install --no-audit --no-fund
 
-      - name: axe-core and keyboard walk
+      - name: axe-core, keyboard walk and 390px phone pass
         run: node scripts/check-a11y.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
