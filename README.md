@@ -77,6 +77,15 @@ The site is designed for Cloudflare Pages with a Git connection, so every push t
    **Always Use HTTPS**.
 6. Optional: `npx wrangler pages deploy .` works too, but the Git connection is simpler.
 
+If a deploy complains about the build output directory, delete `wrangler.toml` and set the
+dashboard's output directory to `/`. The site is plain static files and needs no build step.
+
+> Connecting a brand-new private repository can fail with Cloudflare error `8000012`
+> ("linked to a repository that no longer exists"). That means the Cloudflare GitHub App has not
+> been granted access to the repo yet. Fix it at
+> <https://github.com/settings/installations> → Cloudflare Pages → **Configure** → add
+> `breachbeam`, then connect the project again.
+
 ### Required production settings
 
 | Setting | Where | Value |
