@@ -9,19 +9,30 @@
  * owner's API key, and is never written to a database, a log or a cache. The
  * response is a list of public breach records — nothing about the visitor.
  *
+ * Every lookup costs quota, and the endpoint answers "is this address in a
+ * breach?" for anyone who can reach it, so it is the most abuse-prone route on
+ * the site. It is gated by: same-origin, JSON only, an 8 KB body cap, a
+ * per-IP and per-isolate rate limit, Turnstile, and the zone rate-limiting rule
+ * in front of /api/.
+ *
  * Required secret: HIBP_API_KEY (Have I Been Pwned API v3 key).
  */
 
 import { verifyChallenge, challengeFailed } from '../_turnstile.js';
+import { createLimiter, clientKey } from '../_ratelimit.js';
 
 const HIBP_ENDPOINT = 'https://haveibeenpwned.com/api/v3/breachedaccount/';
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
 const MAX_BREACHES = 40;
+const MAX_BODY_BYTES = 8192;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Best-effort, per-isolate rate limiting. Cloudflare may run several isolates. */
-const recent = new Map();
+/** 5 per IP per 10 minutes; 300 per isolate per hour as a spend ceiling. */
+const take = createLimiter({
+  maxPerKey: 5,
+  windowMs: 10 * 60 * 1000,
+  maxGlobal: 300,
+  globalWindowMs: 60 * 60 * 1000,
+});
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -32,19 +43,6 @@ function json(status, body) {
       'x-content-type-options': 'nosniff',
     },
   });
-}
-
-function rateLimited(key) {
-  const now = Date.now();
-  const hits = (recent.get(key) || []).filter((time) => now - time < WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    recent.set(key, hits);
-    return true;
-  }
-  hits.push(now);
-  recent.set(key, hits);
-  if (recent.size > 5000) recent.clear();
-  return false;
 }
 
 function normalise(email) {
@@ -68,10 +66,42 @@ function shape(breach) {
 }
 
 export async function onRequestPost(context) {
-  const { request, env } = context;
+  try {
+    return await handle(context);
+  } catch (error) {
+    // A thrown error here would become a platform error page, which is both
+    // ugly and a leak of internals. Answer in JSON instead.
+    console.error('email_unhandled', error && error.name, error && error.message);
+    return json(500, { error: 'internal_error' });
+  }
+}
 
+async function handle({ request, env }) {
   const key = env && env.HIBP_API_KEY;
   if (!key) return json(503, { error: 'email_check_not_configured' });
+
+  const url = new URL(request.url);
+
+  // Same-origin only: another site must not be able to spend this quota with
+  // its visitors' addresses, or use the endpoint as a silent oracle.
+  const origin = request.headers.get('origin');
+  if (origin) {
+    let host = '';
+    try {
+      host = new URL(origin).host;
+    } catch {
+      return json(403, { error: 'forbidden_origin' });
+    }
+    if (host !== url.host) return json(403, { error: 'forbidden_origin' });
+  }
+
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    return json(415, { error: 'unsupported_media_type' });
+  }
+
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > MAX_BODY_BYTES) return json(413, { error: 'payload_too_large' });
 
   let payload;
   try {
@@ -85,8 +115,10 @@ export async function onRequestPost(context) {
     return json(422, { error: 'invalid_email' });
   }
 
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  if (rateLimited(ip)) return json(429, { error: 'rate_limited' });
+  const limit = take(clientKey(request));
+  if (!limit.ok) {
+    return json(429, { error: limit.reason === 'global' ? 'quota_exhausted' : 'rate_limited' });
+  }
 
   // Bots stop here, before a Have I Been Pwned lookup is spent.
   const challenge = await verifyChallenge(request, env);
@@ -95,12 +127,12 @@ export async function onRequestPost(context) {
     return challengeFailed();
   }
 
-  const url = new URL(HIBP_ENDPOINT + encodeURIComponent(email));
-  url.searchParams.set('truncateResponse', 'false');
+  const target = new URL(HIBP_ENDPOINT + encodeURIComponent(email));
+  target.searchParams.set('truncateResponse', 'false');
 
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(target, {
       headers: {
         'hibp-api-key': key,
         'user-agent': 'Breachbeam-EmailCheck/1.0 (+https://breachbeam.com)',

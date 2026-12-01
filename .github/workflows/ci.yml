@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The site has no build step, but every JS file is shipped as-is.
+      - name: Syntax check
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in $(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*') \
+                   $(find . -name '*.mjs' -not -path './node_modules/*' -not -path './.git/*'); do
+            node --check "$f" || { echo "syntax error: $f"; fail=1; }
+          done
+          exit $fail
+
+      # A post edited without running the builder silently desyncs the sitemap,
+      # the feed, the JSON-LD and every breadcrumb. Fail loudly instead.
+      - name: Generated files are up to date
+        run: |
+          set -euo pipefail
+          node scripts/build-blog.mjs
+          if ! git diff --quiet -- blog feed.xml sitemap.xml; then
+            echo "::error::Generated files were stale — run 'node scripts/build-blog.mjs' and commit the result."
+            git diff --stat -- blog feed.xml sitemap.xml
+            exit 1
+          fi
+          echo "blog, feed and sitemap match their sources"
+
+      - name: Internal links resolve
+        run: node scripts/check-links.mjs
+
+      - name: Metadata present on every page
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in $(find . -maxdepth 2 -name '*.html' -not -path './node_modules/*' -not -name '404.html'); do
+            for tag in 'rel="canonical"' 'name="description"' 'property="og:image"' 'name="twitter:card"'; do
+              grep -q "$tag" "$f" || { echo "::error file=$f::missing $tag"; fail=1; }
+            done
+            lines=$(grep -c '<title>' "$f" || true)
+            [ "$lines" = "1" ] || { echo "::error file=$f::expected one <title>, found $lines"; fail=1; }
+          done
+          exit $fail
+
+      # Nothing that is not a public asset should be reachable once deployed.
+      - name: Dev files are not public
+        run: |
+          set -euo pipefail
+          grep -q "scripts/" functions/_middleware.js
+          grep -q "blog/posts/" functions/_middleware.js
+          echo "middleware still blocks scripts/ and blog/posts/"

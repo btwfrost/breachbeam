@@ -33,6 +33,10 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
 | `assets/` | Logo and favicon (SVG), plus `og.png` (the generated share card) |
 | `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
+| `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
+| `functions/_ratelimit.js` | Two-layer rate limiter shared by both API Functions |
+| `.github/workflows/ci.yml` · `uptime.yml` | Syntax, generated-file, link and metadata checks; six-hourly production probe |
+| `docs/launch-kit.md` | Outreach material for earning links (not deployed; `/docs/` is blocked) |
 | `serve.mjs` | Local preview server that also applies `_headers` and clean URLs |
 | `wrangler.toml` | Optional config for `wrangler pages deploy` |
 
@@ -94,14 +98,40 @@ are gated by Cloudflare Turnstile:
    The site key is public by design; the secret never leaves the Functions.
 3. The browser renders the widget, and `contact.js` / `email.js` send the token in a
    `cf-turnstile-response` header.
-4. `functions/_turnstile.js` verifies it with `siteverify` **before** the rate limit is spent and
-   before Resend or HIBP is called. A failure is a flat `403 {error:"challenge_failed"}`.
+4. `functions/_turnstile.js` verifies it with `siteverify` **before** Resend or HIBP is called.
+   A failure is a flat `403 {error:"challenge_failed"}`. The local rate limiter runs first, so a
+   flood is rejected without spending a verification round-trip.
 
 The check is skipped, not failed, when `site_key_sec` is unset — that keeps `wrangler pages dev`
 and preview deployments working. Local development uses Turnstile's always-pass test keys:
 `serve.mjs` injects the test site key, and `--binding site_key_sec=1x0000000000000000000000000000000AA`
-makes the verifier accept anything. Besides Turnstile, both endpoints keep the origin check, the
-honeypot, the per-IP rate limit and a 16 KB body cap.
+makes the verifier accept anything.
+
+## Rate limiting
+
+Three layers, only the first of which is authoritative:
+
+1. **Zone rate-limiting rule (the real limit).** Cloudflare counts every request to `/api/*` per
+   IP across all isolates. Create it once in the dashboard → Security → WAF → Rate limiting rules:
+
+   | Field | Value |
+   | --- | --- |
+   | Expression | `(http.request.uri.path matches "^/api/")` |
+   | Characteristic | IP |
+   | Requests | `20` per `1 minute` |
+   | Action | Block, `60` seconds |
+
+   The deploy API token used for this repository has Pages permissions but not Zone:WAF, so this
+   rule has to be created by hand. Until it exists, limits 2 and 3 apply.
+
+2. **Per-IP, per isolate** — 5 requests per 10 minutes for each endpoint
+   (`functions/_ratelimit.js`). The browser gets a `429 {error:"rate_limited"}`.
+3. **Per isolate ceiling** — 200 contact sends and 300 email lookups per hour per isolate, so one
+   isolate cannot drain the Resend plan or the HIBP quota. Exceeding it answers
+   `429 {error:"quota_exhausted"}`, which is deliberately distinguishable from a client limit.
+
+Both API Functions also require same-origin, `content-type: application/json`, a body cap
+(16 KB contact, 8 KB email) and a Turnstile token. `/api/email` additionally never logs the address.
 
 ## Analytics
 
@@ -110,6 +140,28 @@ cookieless and aggregate-only; `_headers` allows `static.cloudflareinsights.com`
 and `cloudflareinsights.com` in `connect-src` so the beacon actually loads. Blocking it, or turning
 it off under Analytics → Web Analytics, has no effect on any feature. The privacy policy has a
 "page views" section describing exactly what it records.
+
+## Automated checks
+
+Nothing here needs a build, but the generated blog and the link graph are easy to desync, so two
+GitHub Actions watch them:
+
+- **`ci.yml`** (every push and PR) — `node --check` on every JS/MJS file, rebuild the blog and fail
+  if `blog/`, `feed.xml`, `sitemap.xml` or the homepage's latest-notes strip changed, run
+  `scripts/check-links.mjs`, and assert every page still carries a canonical, a description, an
+  `og:image` and one `<title>`.
+- **`uptime.yml`** (every six hours) — probes production: homepage marker, security headers,
+  `/api/contact` returning a validation `422`, `/api/email` refusing a cross-origin `403`, assets
+  and sitemap `200`, dev files `404`, and the www → apex redirect. A failed run emails the repo
+  owner, which is the only alerting this site needs.
+
+Run the same checks locally before pushing:
+
+```
+node scripts/build-blog.mjs && git diff --exit-code -- blog feed.xml sitemap.xml index.html
+node scripts/check-links.mjs
+node scripts/check-links.mjs --external   # slower: HEADs every outbound URL
+```
 
 ## Local development
 

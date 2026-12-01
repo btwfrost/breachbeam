@@ -7,14 +7,18 @@
  */
 
 import { verifyChallenge, challengeFailed } from '../_turnstile.js';
+import { createLimiter, clientKey } from '../_ratelimit.js';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
 const LIMITS = { name: 100, email: 254, message: 5000, topic: 40 };
 
-/** Best-effort, per-isolate rate limiting. Cloudflare may run several isolates. */
-const recent = new Map();
+/** 5 per IP per 10 minutes; 200 per isolate per hour as a spend ceiling. */
+const take = createLimiter({
+  maxPerKey: 5,
+  windowMs: 10 * 60 * 1000,
+  maxGlobal: 200,
+  globalWindowMs: 60 * 60 * 1000,
+});
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -49,18 +53,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function rateLimited(key) {
-  const now = Date.now();
-  const hits = (recent.get(key) || []).filter((time) => now - time < WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    recent.set(key, hits);
-    return true;
-  }
-  hits.push(now);
-  recent.set(key, hits);
-  if (recent.size > 5000) recent.clear();
-  return false;
-}
 
 export async function onRequestPost(context) {
   try {
@@ -121,8 +113,10 @@ async function handle({ request, env }) {
   if (message.length < 10) return json(422, { error: 'invalid_message', field: 'message' });
   if (!consent) return json(422, { error: 'consent_required', field: 'consent' });
 
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  if (rateLimited(ip)) return json(429, { error: 'rate_limited' });
+  const limit = take(clientKey(request));
+  if (!limit.ok) {
+    return json(429, { error: limit.reason === 'global' ? 'quota_exhausted' : 'rate_limited' });
+  }
 
   // Bots stop here, before Resend is charged for a send.
   const challenge = await verifyChallenge(request, env);

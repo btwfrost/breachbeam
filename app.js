@@ -1118,6 +1118,14 @@ async function runScan() {
 /* ==========================================================================
    UI state transitions
    ========================================================================== */
+/** Notices that must stay visible after the input panel goes away. */
+function showResultsNote(message) {
+  const note = el['results-note'];
+  if (!note) return;
+  note.textContent = message;
+  note.hidden = !message;
+}
+
 function showError(message, tone) {
   const node = el['input-error'];
   node.textContent = message || '';
@@ -1206,6 +1214,225 @@ function csvCell(value) {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+/* ==========================================================================
+   Share card — an image of the aggregate result, never of a password
+   ========================================================================== */
+function shareCard() {
+  const total = state.results.length;
+  const breached = state.results.filter((result) => (result.count ?? 0) > 0).length;
+  const percent = total ? Math.round((breached / total) * 100) : 0;
+  const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#08090b';
+  ctx.fillRect(0, 0, 1200, 630);
+
+  // Blueprint grid, fading from the top-left like the site.
+  for (let x = 0; x <= 1200; x += 60) {
+    const alpha = Math.max(0.04, 0.4 * (1 - Math.hypot(x - 140, 0) / 1100));
+    ctx.strokeStyle = `rgba(27,32,40,${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, 630);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 630; y += 60) {
+    const alpha = Math.max(0.04, 0.4 * (1 - Math.hypot(0, y - 60) / 900));
+    ctx.strokeStyle = `rgba(27,32,40,${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(1200, y + 0.5);
+    ctx.stroke();
+  }
+
+  const bloom = ctx.createRadialGradient(160, 40, 0, 160, 40, 620);
+  bloom.addColorStop(0, 'rgba(182,242,74,0.13)');
+  bloom.addColorStop(1, 'rgba(182,242,74,0)');
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, 1200, 630);
+
+  // Frame and corner ticks.
+  ctx.strokeStyle = '#22262e';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40.5, 40.5, 1119, 549);
+  ctx.strokeStyle = '#b6f24a';
+  const corner = (x, y, dx, dy) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y + dy);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + dx, y);
+    ctx.stroke();
+  };
+  corner(40.5, 40.5, 12, 12);
+  corner(1159.5, 40.5, -12, 12);
+  corner(40.5, 589.5, 12, -12);
+  corner(1159.5, 589.5, -12, -12);
+
+  // Brand mark.
+  ctx.save();
+  ctx.translate(96, 92);
+  ctx.scale(0.78, 0.78);
+  ctx.strokeStyle = '#b6f24a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(24, 4.5);
+  ctx.lineTo(39.5, 10.6);
+  ctx.lineTo(39.5, 23.3);
+  ctx.bezierCurveTo(39.5, 33.6, 33.1, 40.9, 24, 43.5);
+  ctx.bezierCurveTo(14.9, 40.9, 8.5, 33.6, 8.5, 23.3);
+  ctx.lineTo(8.5, 10.6);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fillStyle = '#b6f24a';
+  ctx.beginPath();
+  ctx.arc(24, 19, 4.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#e7eaee';
+  ctx.font = '600 20px ' + MONO;
+  ctx.letterSpacing = '4px';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BREACHBEAM', 150, 118);
+  ctx.letterSpacing = '0px';
+
+  // Left column: the number is the whole point of the card.
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#b6f24a';
+  ctx.font = '700 176px ' + SANS;
+  ctx.letterSpacing = '-8px';
+  ctx.fillText(`${percent}%`, 90, 318);
+  ctx.letterSpacing = '0px';
+
+  ctx.fillStyle = '#e7eaee';
+  ctx.font = '600 28px ' + SANS;
+  ctx.fillText('of this password list', 94, 372);
+  ctx.fillText('appears in known breaches', 94, 408);
+
+  ctx.fillStyle = '#8b94a2';
+  ctx.font = '20px ' + SANS;
+  ctx.fillText(`${fmt(breached)} of ${fmt(total)} ${plural(total, 'password', 'passwords')}`, 94, 452);
+
+  // Right column: the same operation-summary panel the site uses.
+  const px = 712;
+  const py = 232;
+  const pw = 392;
+  const ph = 250;
+  ctx.fillStyle = '#0d0f13';
+  ctx.fillRect(px, py, pw, ph);
+  ctx.strokeStyle = '#22262e';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(px + 0.5, py + 0.5, pw, ph);
+
+  ctx.fillStyle = '#737c88';
+  ctx.font = '12px ' + MONO;
+  ctx.letterSpacing = '2.4px';
+  ctx.fillText('// THIS LIST', px + 26, py + 38);
+  ctx.letterSpacing = '0px';
+
+  const seconds = state.duration ? state.duration / 1000 : null;
+  const rows = [
+    ['PASSWORDS', fmt(total), false],
+    ['IN BREACH DATA', fmt(breached), true],
+    ['CLEAN', fmt(total - breached), false],
+    ['FIXED', 'ROTATE NOW', false],
+  ];
+  if (seconds !== null) {
+    rows[3] = ['CHECKED IN', seconds < 0.1 ? '<0.1s' : `${seconds.toFixed(1)}s`, false];
+  }
+
+  rows.forEach(([label, value, accent], index) => {
+    const y = py + 80 + index * 42;
+    ctx.font = '14px ' + MONO;
+    ctx.letterSpacing = '1px';
+    ctx.fillStyle = '#737c88';
+    ctx.fillText(label, px + 26, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = accent ? '#b6f24a' : '#e7eaee';
+    ctx.fillText(value, px + pw - 26, y);
+    ctx.textAlign = 'left';
+    ctx.strokeStyle = '#191d23';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px + 26, y + 13.5);
+    ctx.lineTo(px + pw - 26, y + 13.5);
+    ctx.stroke();
+  });
+  ctx.letterSpacing = '0px';
+
+  // Chips.
+  let chipX = 94;
+  ctx.font = '600 14px ' + MONO;
+  ctx.letterSpacing = '1.6px';
+  for (const [label, accent] of [['HASHED LOCALLY', true], ['NOTHING UPLOADED', false]]) {
+    const width = ctx.measureText(label).width + 30;
+    ctx.strokeStyle = accent ? 'rgba(182,242,74,0.4)' : '#333a45';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(chipX + 0.5, 528.5, width, 34);
+    ctx.fillStyle = accent ? '#b6f24a' : '#c3c9d2';
+    ctx.fillText(label, chipX + 15, 551);
+    chipX += width + 12;
+  }
+  ctx.letterSpacing = '0px';
+
+  ctx.font = '15px ' + MONO;
+  ctx.fillStyle = '#737c88';
+  ctx.textAlign = 'right';
+  ctx.letterSpacing = '2px';
+  ctx.fillText('BREACHBEAM.COM', 1104, 552);
+  ctx.textAlign = 'left';
+  ctx.letterSpacing = '0px';
+
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+}
+
+async function shareResult() {
+  const total = state.results.length;
+  if (!total) return;
+  const breached = state.results.filter((result) => (result.count ?? 0) > 0).length;
+
+  let blob = null;
+  try {
+    blob = await shareCard();
+  } catch {
+    blob = null;
+  }
+  if (!blob) {
+    showResultsNote('Could not build the image — this browser blocked canvas export.');
+    return;
+  }
+
+  const file = new File([blob], 'breachbeam-result.png', { type: 'image/png' });
+  const text = `${breached} of ${total} passwords in my list appear in known breach data.`;
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Breachbeam result', text });
+      return;
+    } catch (error) {
+      // A cancelled share sheet is not a failure worth reporting.
+      if (error && error.name === 'AbortError') return;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'breachbeam-result.png';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showResultsNote('Result card saved. It contains the counts only — never a password.');
+}
+
 function downloadReport() {
   const header = [
     'label',
@@ -1282,6 +1509,7 @@ function cacheElements() {
     'table-count',
     'results-note',
     'export-btn',
+    'share-btn',
     'reset-btn',
   ];
   for (const id of ids) el[id] = document.getElementById(id);
@@ -1420,6 +1648,7 @@ function wireResults() {
   });
 
   el['export-btn'].addEventListener('click', downloadReport);
+  el['share-btn'].addEventListener('click', shareResult);
 
   el['reset-btn'].addEventListener('click', () => {
     resetAll();

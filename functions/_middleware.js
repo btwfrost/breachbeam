@@ -76,6 +76,8 @@ export async function onRequest(context) {
     path.startsWith('/.git') ||
     path.startsWith('/functions/') ||
     path.startsWith('/scripts/') ||
+    path.startsWith('/docs/') ||
+    path.startsWith('/.github/') ||
     path.startsWith('/blog/posts/')
   ) {
     return notFound();

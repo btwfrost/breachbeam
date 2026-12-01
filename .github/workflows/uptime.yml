@@ -1,0 +1,80 @@
+name: Uptime
+
+# Probes production every six hours. A failed run emails the repository owner,
+# which is all the alerting this site needs: the two things that can silently
+# break are the Pages Functions (Resend, HIBP) and the deploy itself.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Homepage renders
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o page.html -w '%{http_code}' --max-time 20 https://breachbeam.com/)
+          echo "status $code"
+          test "$code" = "200"
+          grep -q 'Breachbeam — check passwords' page.html
+          grep -q 'id="email-form"' page.html
+
+      - name: Security headers intact
+        run: |
+          set -euo pipefail
+          headers=$(curl -sSI --max-time 20 https://breachbeam.com/)
+          for header in 'content-security-policy' 'strict-transport-security' 'x-frame-options' 'x-content-type-options'; do
+            echo "$headers" | grep -qi "$header" || { echo "::error::missing $header"; exit 1; }
+          done
+
+      - name: Contact Function answers
+        run: |
+          set -euo pipefail
+          # An empty body must fail validation (422). A 500 or a platform error
+          # page means the Function itself is broken.
+          code=$(curl -sS -o api.json -w '%{http_code}' --max-time 20 \
+            -X POST -H 'content-type: application/json' -H 'origin: https://breachbeam.com' \
+            -d '{}' https://breachbeam.com/api/contact)
+          echo "status $code"; cat api.json
+          test "$code" = "422"
+
+      - name: Email Function refuses cross-origin
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
+            -X POST -H 'content-type: application/json' -H 'origin: https://evil.example' \
+            -d '{"email":"probe@example.com"}' https://breachbeam.com/api/email)
+          echo "status $code"
+          test "$code" = "403"
+
+      - name: Assets and sitemap served
+        run: |
+          set -euo pipefail
+          for path in /assets/og.png /assets/favicon.svg /sitemap.xml /feed.xml /robots.txt /blog/; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+
+      - name: Dev files stay private
+        run: |
+          set -euo pipefail
+          for path in /scripts/build-blog.mjs /scripts/og-card.html /blog/posts/what-is-k-anonymity.md /README.md /wrangler.toml; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
+            echo "$path -> $code"
+            test "$code" = "404"
+          done
+
+      - name: www redirects to the apex
+        run: |
+          set -euo pipefail
+          location=$(curl -sSI --max-time 20 https://www.breachbeam.com/ | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+          echo "location: $location"
+          test "$location" = "https://breachbeam.com/"

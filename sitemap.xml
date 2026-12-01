@@ -49,13 +49,37 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://breachbeam.com/blog/check-a-password-list-in-bulk</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://breachbeam.com/blog/have-i-been-pwned-alternatives</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://breachbeam.com/blog/how-long-should-a-password-be</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://breachbeam.com/blog/audit-a-password-manager-export</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://breachbeam.com/blog/what-to-do-after-a-data-breach</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://breachbeam.com/blog/how-to-read-a-breach-notification-email</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>

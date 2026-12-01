@@ -481,6 +481,46 @@ ${urls.join('\n')}
  * Run
  * ------------------------------------------------------------------ */
 
+/**
+ * Keep the homepage's "Latest notes" strip in step with the posts.
+ * The region between the markers is owned by this script — edit the markup
+ * below, not index.html, or the next build will overwrite it.
+ */
+async function injectLatest(posts) {
+  const file = join(ROOT, 'index.html');
+  const html = await readFile(file, 'utf8');
+  const START = '<!-- latest:start -->';
+  const END = '<!-- latest:end -->';
+  const from = html.indexOf(START);
+  const to = html.indexOf(END);
+  if (from < 0 || to < 0 || to < from) return false;
+
+  const items = posts
+    .slice(0, 3)
+    .map(
+      (post) => `          <li>
+            <a href="/blog/${post.slug}">
+              <span class="latest__tag">${escapeHtml(post.tag || 'Note')}</span>
+              <span class="latest__title">${escapeHtml(post.title)}</span>
+              <span class="latest__date">${post.date}</span>
+            </a>
+          </li>`
+    )
+    .join('\n');
+
+  const block = `${START}
+          <ul class="latest" aria-label="Latest notes">
+${items}
+            <li class="latest__all"><a href="/blog">All notes →</a></li>
+          </ul>
+          ${END}`;
+
+  const next = html.slice(0, from) + block + html.slice(to + END.length);
+  if (next === html) return false;
+  await writeFile(file, next, 'utf8');
+  return true;
+}
+
 async function main() {
   await mkdir(POSTS, { recursive: true });
   const files = (await readdir(POSTS)).filter((file) => file.endsWith('.md'));
@@ -499,8 +539,10 @@ async function main() {
   await writeFile(join(ROOT, 'blog', 'index.html'), indexPage(posts), 'utf8');
   await writeFile(join(ROOT, 'feed.xml'), feed(posts), 'utf8');
   await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts), 'utf8');
+  const latest = await injectLatest(posts);
 
   console.log(`built ${posts.length} posts → blog/*.html, blog/index.html, feed.xml, sitemap.xml`);
+  if (latest) console.log('  refreshed the homepage “Latest notes” strip');
   for (const post of posts) console.log(`  /blog/${post.slug}  (${post.words} words)`);
 }
 

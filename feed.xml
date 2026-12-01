@@ -16,6 +16,22 @@
       <description>Most password checkers send your password to a server. How a breach check works when it doesn't, what k-anonymity protects, and what to do with the answer.</description>
     </item>
     <item>
+      <title>How to check a whole password list in bulk, without uploading it</title>
+      <link>https://breachbeam.com/blog/check-a-password-list-in-bulk</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/check-a-password-list-in-bulk</guid>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>A single password check is easy. Four hundred of them is a data-handling problem. Here is how to check a list locally and what to do with the results.</description>
+    </item>
+    <item>
+      <title>Have I Been Pwned alternatives, and when each one actually fits</title>
+      <link>https://breachbeam.com/blog/have-i-been-pwned-alternatives</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/have-i-been-pwned-alternatives</guid>
+      <pubDate>Sat, 28 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>Most “alternatives” to Have I Been Pwned are the same data behind a different logo. Here is what each option really does, and which one to use.</description>
+    </item>
+    <item>
       <title>How long should a password be in 2026?</title>
       <link>https://breachbeam.com/blog/how-long-should-a-password-be</link>
       <guid isPermaLink="true">https://breachbeam.com/blog/how-long-should-a-password-be</guid>
@@ -24,12 +40,28 @@
       <description>Length beats complexity, but most advice stops at "make it longer". Where the entropy numbers actually come from, and the point where it stops helping.</description>
     </item>
     <item>
+      <title>How to audit a password manager export without leaking it twice</title>
+      <link>https://breachbeam.com/blog/audit-a-password-manager-export</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/audit-a-password-manager-export</guid>
+      <pubDate>Wed, 25 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>A vault export is the single most dangerous file you own: every password you have, in plain text. Here is how to audit one and get rid of it properly.</description>
+    </item>
+    <item>
       <title>What to do in the first hour after a data breach</title>
       <link>https://breachbeam.com/blog/what-to-do-after-a-data-breach</link>
       <guid isPermaLink="true">https://breachbeam.com/blog/what-to-do-after-a-data-breach</guid>
       <pubDate>Sun, 22 Nov 2026 09:00:00 GMT</pubDate>
       <category>Response</category>
       <description>A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore.</description>
+    </item>
+    <item>
+      <title>How to read a breach notification email, and spot a fake one</title>
+      <link>https://breachbeam.com/blog/how-to-read-a-breach-notification-email</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/how-to-read-a-breach-notification-email</guid>
+      <pubDate>Sun, 22 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>Real breach notices and phishing emails look almost identical. Five checks that separate them, and what a legitimate notice should always tell you.</description>
     </item>
     <item>
       <title>Passphrases vs passwords — which is actually safer?</title>

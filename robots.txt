@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /scripts/
+Disallow: /docs/
 Disallow: /blog/posts/
 
 Sitemap: https://breachbeam.com/sitemap.xml
