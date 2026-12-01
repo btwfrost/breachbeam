@@ -13,7 +13,7 @@
     <meta name="robots" content="index,follow" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="stylesheet" href="/styles.css?v=20261202" />
+    <link rel="stylesheet" href="/styles.css?v=__V__" />
   </head>
   <body class="page-doc">
     <a class="skip" href="#main">Skip to content</a>
@@ -32,12 +32,13 @@
           </svg>
           <span class="brand__word">Breachbeam</span>
         </a>
-        <nav class="nav__links" aria-label="Sections">
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/security">Security</a>
           <a href="/#next">Next steps</a>
           <a href="/contact">Contact</a>
         </nav>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div class="nav__right">
           <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
           <a class="btn btn--primary btn--sm" href="/">Scan a list</a>
@@ -331,5 +332,6 @@
         </p>
       </div>
     </footer>
+      <script src="/nav.js?v=__V__" defer></script>
   </body>
 </html>

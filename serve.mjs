@@ -71,7 +71,9 @@ createServer(async (req, res) => {
       return;
     }
 
-    const body = await readFile(filePath);
+    let body = await readFile(filePath);
+    // Production stamps asset URLs with the deploy hash (functions/_middleware.js).
+    if (filePath.endsWith('.html')) body = Buffer.from(body.toString('utf8').replaceAll('__V__', 'dev'), 'utf8');
     const isMissing = filePath.endsWith('404.html') && !pathname.startsWith('/404');
     res.writeHead(isMissing ? 404 : 200, {
       ...baseHeaders,

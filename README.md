@@ -33,10 +33,11 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 
 No build step, no bundler, no npm runtime dependencies.
 
-Asset URLs carry a `?v=` stamp (`styles.css?v=20261201`). Cloudflare Pages pins a four-hour cache
-on `.css` and `.js` regardless of `_headers`, so **bump that stamp whenever you edit `styles.css`,
-`app.js` or `email.js`** — otherwise returning visitors keep the old file for a few hours and the
-page can look half-styled.
+Asset URLs are stamped automatically. Pages pins a four-hour cache on `.css` and `.js` regardless
+of `_headers`, so the HTML asks for `styles.css?v=__V__` and `functions/_middleware.js` swaps
+`__V__` for the deployment's commit hash (`CF_PAGES_COMMIT_SHA`) on the way out. Every deploy
+therefore gets fresh asset URLs with no build step and nothing to remember. In local preview
+`serve.mjs` substitutes `dev`.
 
 Asset URLs carry a  stamp (). Cloudflare Pages pins a
 four-hour cache on / regardless of , so **bump that stamp whenever you edit

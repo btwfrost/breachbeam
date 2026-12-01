@@ -1,7 +1,7 @@
 /**
  * Site-wide edge middleware.
  *
- * Two jobs the static config cannot do on Cloudflare Pages:
+ * Three jobs the static config cannot do on Cloudflare Pages:
  *
  *  1. Redirect www to the apex host. A `_redirects` rule for a domain is skipped
  *     whenever a static file matches the path, so the request has to be handled
@@ -10,11 +10,16 @@
  *     (`wrangler.toml`, `serve.mjs`, repository metadata). A matching static
  *     asset always wins over a `_redirects` 404 rule, so those requests are
  *     stopped here instead.
+ *  3. Stamp every HTML page with the deployment's commit hash, replacing the
+ *     `__V__` placeholder in `styles.css?v=__V__` and friends. Pages pins a
+ *     four-hour cache on CSS and JS, so an asset URL that never changes keeps
+ *     serving an old file after a deploy; this makes the stamp automatic.
  *
  * Everything else falls straight through to the assets and functions.
  */
 
 const APEX = 'breachbeam.com';
+const PLACEHOLDER = '__V__';
 
 const HIDDEN = new Set([
   '/.gitattributes',
@@ -47,6 +52,14 @@ function notFound() {
   );
 }
 
+/** A stable, unique stamp for this deployment. */
+function assetVersion(env) {
+  const sha = (env && env.CF_PAGES_COMMIT_SHA) || '';
+  if (sha) return sha.slice(0, 10);
+  const branch = (env && env.CF_PAGES_BRANCH) || 'dev';
+  return `dev-${branch}`;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const host = url.hostname.toLowerCase();
@@ -60,5 +73,20 @@ export async function onRequest(context) {
     return notFound();
   }
 
-  return context.next();
+  const response = await context.next();
+
+  const type = response.headers.get('content-type') || '';
+  if (!type.includes('text/html') || response.status !== 200) return response;
+
+  const body = await response.text();
+  if (!body.includes(PLACEHOLDER)) return response;
+
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.delete('etag');
+
+  return new Response(body.replaceAll(PLACEHOLDER, assetVersion(context.env)), {
+    status: 200,
+    headers,
+  });
 }

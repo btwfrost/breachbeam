@@ -237,6 +237,34 @@ svg {
   gap: 14px;
 }
 
+.nav__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav__toggle:hover {
+  border-color: var(--acid);
+  color: var(--acid);
+}
+
+.nav__toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
 .seal {
   display: inline-flex;
   align-items: center;
@@ -2352,8 +2380,38 @@ main {
     max-width: 460px;
   }
 
+  .nav__toggle {
+    display: inline-flex;
+  }
+
   .nav__links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 60;
     display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px var(--pad) 10px;
+    border-bottom: 1px solid var(--line-2);
+    background: var(--panel);
+  }
+
+  .nav__links.is-open {
+    display: flex;
+  }
+
+  .nav__links a {
+    width: 100%;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+
+  .nav__links a:last-child {
+    border-bottom: 0;
   }
 
   .stats {
