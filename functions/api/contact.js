@@ -173,11 +173,11 @@ async function handle({ request, env }) {
 
     if (!response.ok) {
       console.error('resend_failed', response.status);
-      return json(502, { error: 'send_failed' });
+      return json(503, { error: 'send_failed' });
     }
   } catch (error) {
     console.error('resend_error', error && error.message);
-    return json(502, { error: 'send_failed' });
+    return json(503, { error: 'send_failed' });
   }
 
   return json(200, { ok: true });
