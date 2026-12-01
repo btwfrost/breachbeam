@@ -14,7 +14,7 @@
  * `code` and [links](https://example.com). Anything else is treated as text.
  */
 
-import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -829,6 +829,16 @@ async function main() {
     await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach), 'utf8');
   }
   await writeFile(join(ROOT, 'breaches', 'index.html'), breachIndexPage(directory), 'utf8');
+
+  // A breach dropped from the catalogue must not leave its page behind.
+  const published = new Set(directory.breaches.map((breach) => `${breach.slug}.html`));
+  published.add('index.html');
+  for (const file of await readdir(join(ROOT, 'breaches'))) {
+    if (file.endsWith('.html') && !published.has(file)) {
+      await rm(join(ROOT, 'breaches', file));
+      console.log(`  removed stale page breaches/${file}`);
+    }
+  }
 
   await writeFile(join(ROOT, 'feed.xml'), feed(posts), 'utf8');
   await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts, directory.breaches), 'utf8');

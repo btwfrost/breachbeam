@@ -501,7 +501,8 @@
         "Phone numbers",
         "Usernames"
       ],
-      "summary": "Attackers took a database from the maker of Words With Friends in September 2019, exposing salted SHA-1 password hashes alongside email addresses, usernames and phone numbers for around 173 million accounts."
+      "summary": "Attackers took a database from the maker of Words With Friends in September 2019, exposing salted SHA-1 password hashes alongside email addresses, usernames and phone numbers for around 173 million accounts.",
+      "curated": true
     },
     {
       "name": "Facebook",
@@ -538,7 +539,8 @@
         "Passwords",
         "Usernames"
       ],
-      "summary": "The design platform was breached in May 2019. Email addresses, usernames, names, city of residence and bcrypt password hashes were taken for about 137 million accounts; users who signed in through a social provider had no password in the set."
+      "summary": "The design platform was breached in May 2019. Email addresses, usernames, names, city of residence and bcrypt password hashes were taken for about 137 million accounts; users who signed in through a social provider had no password in the set.",
+      "curated": true
     },
     {
       "name": "Deezer",
@@ -594,21 +596,8 @@
         "Email addresses",
         "Passwords"
       ],
-      "summary": "A 87GB trove of email addresses and plain-text passwords assembled from thousands of earlier breaches, offered for sale on a hacking forum in January 2019. Because the passwords were never hashed, every pair in it is immediately usable for credential stuffing."
-    },
-    {
-      "name": "Collection #1",
-      "slug": "collection1",
-      "hibp": "Collection1",
-      "domain": "",
-      "date": "2019-01-07",
-      "accounts": 772904991,
-      "verified": false,
-      "dataClasses": [
-        "Email addresses",
-        "Passwords"
-      ],
-      "summary": "In January 2019, Collection #1 suffered a data breach that exposed about 772.9 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+      "summary": "A 87GB trove of email addresses and plain-text passwords assembled from thousands of earlier breaches, offered for sale on a hacking forum in January 2019. Because the passwords were never hashed, every pair in it is immediately usable for credential stuffing.",
+      "curated": true
     },
     {
       "name": "Dubsmash",
@@ -627,7 +616,8 @@
         "Spoken languages",
         "Usernames"
       ],
-      "summary": "A December 2018 breach of the short-video app exposed email addresses, names, usernames and passwords stored as PBKDF2 hashes. The data was offered for sale the following year."
+      "summary": "A December 2018 breach of the short-video app exposed email addresses, names, usernames and passwords stored as PBKDF2 hashes. The data was offered for sale the following year.",
+      "curated": true
     },
     {
       "name": "You've Been Scraped",
@@ -712,7 +702,8 @@
         "Passwords",
         "Usernames"
       ],
-      "summary": "The textbook rental service was breached in April 2018. Email addresses, usernames and hashed passwords for about 40 million accounts were later sold online, and the company reset affected passwords."
+      "summary": "The textbook rental service was breached in April 2018. Email addresses, usernames and hashed passwords for about 40 million accounts were later sold online, and the company reset affected passwords.",
+      "curated": true
     },
     {
       "name": "Pemiblanc",
@@ -756,7 +747,8 @@
         "Passwords",
         "Usernames"
       ],
-      "summary": "Under Armour disclosed in 2018 that an unauthorised party had taken data from its MyFitnessPal app: email addresses, usernames and SHA-1 password hashes for around 144 million accounts."
+      "summary": "Under Armour disclosed in 2018 that an unauthorised party had taken data from its MyFitnessPal app: email addresses, usernames and SHA-1 password hashes for around 144 million accounts.",
+      "curated": true
     },
     {
       "name": "MyHeritage",
@@ -770,7 +762,8 @@
         "Email addresses",
         "Passwords"
       ],
-      "summary": "A security researcher found a file holding 92 million MyHeritage accounts on a private server in 2017. The passwords were hashed with SHA-1 and a single shared salt, which makes the whole set cheap to attack at once."
+      "summary": "A security researcher found a file holding 92 million MyHeritage accounts on a private server in 2017. The passwords were hashed with SHA-1 and a single shared salt, which makes the whole set cheap to attack at once.",
+      "curated": true
     },
     {
       "name": "Anti Public Combo List",
@@ -892,7 +885,8 @@
         "Passwords",
         "Usernames"
       ],
-      "summary": "In October 2013 attackers took an internal customer database with email addresses, usernames, encrypted passwords and password hints stored in plain text. The encryption was weak enough that many passwords were recovered quickly, and the hints made the rest easier to guess."
+      "summary": "In October 2013 attackers took an internal customer database with email addresses, usernames, encrypted passwords and password hints stored in plain text. The encryption was weak enough that many passwords were recovered quickly, and the hints made the rest easier to guess.",
+      "curated": true
     },
     {
       "name": "iMesh",
@@ -941,7 +935,8 @@
         "Email addresses",
         "Passwords"
       ],
-      "summary": "A 2013 breach of Tumblr surfaced in 2016 with 65 million accounts: email addresses and salted SHA-1 password hashes. Tumblr reset passwords for affected users when the data appeared for sale."
+      "summary": "A 2013 breach of Tumblr surfaced in 2016 with 65 million accounts: email addresses and salted SHA-1 password hashes. Tumblr reset passwords for affected users when the data appeared for sale.",
+      "curated": true
     },
     {
       "name": "JD",
@@ -985,7 +980,8 @@
         "Email addresses",
         "Passwords"
       ],
-      "summary": "Dropbox confirmed in 2016 that a 2012 breach was far larger than first reported: 68 million accounts, with bcrypt hashes of passwords among the stolen data. The company forced password resets for anyone who had not changed theirs since 2012."
+      "summary": "Dropbox confirmed in 2016 that a 2012 breach was far larger than first reported: 68 million accounts, with bcrypt hashes of passwords among the stolen data. The company forced password resets for anyone who had not changed theirs since 2012.",
+      "curated": true
     },
     {
       "name": "LinkedIn",
@@ -999,7 +995,8 @@
         "Email addresses",
         "Passwords"
       ],
-      "summary": "The 2012 theft of LinkedIn's password database only became fully visible in 2016, when the complete set of salted SHA-1 hashes went up for sale — four years after the company told users that just 6.5 million accounts were involved."
+      "summary": "The 2012 theft of LinkedIn's password database only became fully visible in 2016, when the complete set of salted SHA-1 hashes went up for sale — four years after the company told users that just 6.5 million accounts were involved.",
+      "curated": true
     },
     {
       "name": "VK",

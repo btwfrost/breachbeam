@@ -142,7 +142,17 @@ function toEntry(record) {
 
 async function main() {
   const current = JSON.parse(await readFile(FILE, 'utf8'));
-  const curated = new Map((current.breaches || []).map((breach) => [breach.slug, breach]));
+  const identity = (entry) => (entry.hibp || entry.slug).toLowerCase();
+
+  // Identity is the HIBP name, and it survives slug changes. Entries marked
+  // `curated` are the ones a human wrote: they keep their own slug and prose
+  // even if an imported record collides with them.
+  const curated = new Map();
+  for (const breach of current.breaches || []) {
+    const id = identity(breach);
+    const existing = curated.get(id);
+    if (!existing || (breach.curated && !existing.curated)) curated.set(id, breach);
+  }
 
   let catalogue = await fromHibpDirect();
   let source = 'HIBP API';
@@ -163,36 +173,41 @@ async function main() {
     .map(toEntry)
     .filter(Boolean)
     .sort((a, b) => b.accounts - a.accounts)
-    // Two records can slugify to the same page ("MySpace" and "MySpace (2024)").
+    // HIBP names and our slugs do not always agree — "Collection1" slugs to
+    // collection1 while the curated entry is collection-1 — so identity is the
+    // HIBP name, not the URL.
     .filter((entry) => {
-      if (seen.has(entry.slug)) return false;
-      seen.add(entry.slug);
+      const id = (entry.hibp || entry.slug).toLowerCase();
+      if (seen.has(id)) return false;
+      seen.add(id);
       return true;
     });
 
   const keep = new Map();
-  for (const entry of usable.slice(0, MAX_ENTRIES)) keep.set(entry.slug, entry);
+  for (const entry of usable.slice(0, MAX_ENTRIES)) keep.set(identity(entry), entry);
   // Never drop an entry a human has written about, even if it fell out of the cap.
-  for (const [slug, entry] of curated) if (!keep.has(slug)) keep.set(slug, entry);
+  for (const [id, entry] of curated) if (!keep.has(id)) keep.set(id, entry);
 
   let added = 0;
   let updated = 0;
-  for (const [slug, entry] of keep) {
-    const previous = curated.get(slug);
+  for (const [id, entry] of keep) {
+    const previous = curated.get(id);
     if (!previous) {
       added += 1;
       continue;
     }
-    // Curated prose wins over the imported description; the facts do not.
-    const merged = {
-      ...entry,
-      summary: previous.summary || entry.summary,
-      verified: previous.verified === false ? false : entry.verified,
-    };
+    // Curated prose and curated URLs win; the facts do not.
+    const merged = { ...entry };
+    if (previous.curated) {
+      merged.slug = previous.slug || entry.slug;
+      merged.summary = previous.summary || entry.summary;
+      merged.verified = previous.verified === false ? false : entry.verified;
+      merged.curated = true;
+    }
     if (JSON.stringify(merged) !== JSON.stringify(previous)) updated += 1;
-    keep.set(slug, merged);
+    keep.set(id, merged);
   }
-  const removed = [...curated.keys()].filter((slug) => !keep.has(slug)).length;
+  const removed = [...curated.keys()].filter((id) => !keep.has(id)).length;
 
   const breaches = [...keep.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
   const next = {
