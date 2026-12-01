@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What to do in the first hour after a data breach — Breachbeam</title>
+    <meta name="description" content="A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore." />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="canonical" href="https://breachbeam.com/blog/what-to-do-after-a-data-breach" />
+    <meta property="og:site_name" content="Breachbeam" />
+    <meta property="og:title" content="What to do in the first hour after a data breach — Breachbeam" />
+    <meta property="og:description" content="A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://breachbeam.com/blog/what-to-do-after-a-data-breach" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/styles.css?v=__V__" />
+    <meta property="article:published_time" content="2026-11-22" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"What to do in the first hour after a data breach","description":"A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore.","datePublished":"2026-11-22","dateModified":"2026-11-22","author":{"@type":"Organization","name":"Breachbeam","url":"https://breachbeam.com/"},"publisher":{"@type":"Organization","name":"Breachbeam","url":"https://breachbeam.com/","logo":{"@type":"ImageObject","url":"https://breachbeam.com/assets/logo.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://breachbeam.com/blog/what-to-do-after-a-data-breach"},"isPartOf":{"@type":"Blog","name":"Breachbeam notes","url":"https://breachbeam.com/blog"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://breachbeam.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://breachbeam.com/blog"},{"@type":"ListItem","position":3,"name":"What to do in the first hour after a data breach","item":"https://breachbeam.com/blog/what-to-do-after-a-data-breach"}]}]</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the article</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="article" id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog">Blog</a><span aria-hidden="true">/</span><span aria-current="page">What to do in the first hour after a data breach</span>
+        </nav>
+
+        <p class="article__tag">Response</p>
+        <h1 class="article__title">What to do in the first hour after a data breach</h1>
+        <p class="article__meta">
+          <time datetime="2026-11-22">22 November 2026</time>
+          <span aria-hidden="true">·</span> 3 min read
+          <span aria-hidden="true">·</span> Breachbeam
+        </p>
+
+        <div class="prose article__body">
+          <p>You get the email: a service you use has been breached. Or you read about it on the news and realise you have an account. Either way, the next sixty minutes matter more than the next sixty days, because attackers work through stolen credentials automatically and fast.</p>
+          <p>Here is the order that makes sense, and why.</p>
+          <h2 id="1-change-the-password-on-the-breached-site-first">1. Change the password on the breached site first</h2>
+          <p>Not everywhere. Start with the site that was breached, because that is the credential that is definitely in someone's hands.</p>
+          <p>If the service is down or has disabled logins, do it the moment it comes back and set a reminder — a breach announcement typically starts a window where password resets are free of rate limits and attackers are already trying the leaked credentials against the login form.</p>
+          <h2 id="2-then-change-every-place-you-reused-it">2. Then change every place you reused it</h2>
+          <p>This is the step people skip, and it is the one that actually matters. Attackers do not need to be clever; they take the email and password pair from the breach and try it against Gmail, Outlook, Amazon, Steam, your bank, your hosting provider — thousands of sites, in sequence, with a success rate high enough to make it profitable.</p>
+          <p>Search your password manager for the old password. Every match is urgent. While you are there, replace it with something unique — generated, not invented — so this cannot happen twice from the same pair.</p>
+          <h2 id="3-secure-the-email-account-above-everything-else">3. Secure the email account above everything else</h2>
+          <p>Your email is the master key. Password resets for every other service land there. If an attacker gets into it, they can reset everything else and lock you out in order.</p>
+          <ul><li>Change the email password to something long and unique.</li><li>Turn on two-factor authentication, and prefer an authenticator app or a passkey over SMS.</li><li>Check the recovery address and phone number — if either was changed, you have an active intruder, not just a leak.</li><li>Sign out of all sessions ("log out of all devices") so any token already stolen stops working.</li></ul>
+          <h2 id="4-turn-on-2fa-where-it-is-missing">4. Turn on 2FA where it is missing</h2>
+          <p>Two-factor authentication does not stop a password from leaking; it stops the leaked password from being enough. Priority order: email, banking, password manager, cloud storage, social accounts, then everything else.</p>
+          <p>Hardware keys and passkeys beat authenticator codes, which beat SMS. SMS is still far better than nothing, but it is the weakest link because SIM swapping is a real attack.</p>
+          <h2 id="5-check-what-the-account-already-did">5. Check what the account already did</h2>
+          <p>In this order: active sessions and devices, recent security emails, payment methods, forwarding rules, API keys, connected apps.</p>
+          <p>Forwarding rules are the quiet one. An attacker who gets into a mailbox often adds a rule that forwards password-reset emails to themselves and deletes the originals. It survives a password change until someone looks.</p>
+          <h2 id="6-watch-for-the-follow-up-phishing">6. Watch for the follow-up phishing</h2>
+          <p>Breach data is often used for a second, more convincing attack: an email that quotes the breached service, your real name, and the fact that you have an account there. It may threaten to publish something, or ask you to "confirm" your password to secure the account.</p>
+          <p>No legitimate service asks for your password by email. Ever. If a message creates urgency and asks you to log in, navigate to the site yourself instead of clicking.</p>
+          <h2 id="7-decide-about-the-account-itself">7. Decide about the account itself</h2>
+          <p>If the breached service is something you no longer use, close it. An account you don't need is a liability with no upside — and account deletion is usually a settings page, not an email to support.</p>
+          <h2 id="what-not-to-bother-with">What not to bother with</h2>
+          <ul><li><strong>Paying for "dark web monitoring"</strong> that duplicates what a free breach check already tells you.</li><li><strong>Changing every password in a panic</strong>, including ones that were unique and not in the breach. Change what is exposed; leave the rest.</li><li><strong>Adding a symbol to the old password.</strong> <code>Summer2026!</code> → <code>Summer2026!!</code> is not a new password, it is the old one with a suffix. Cracking tools try suffixes first.</li></ul>
+          <h2 id="do-the-check-once-calmly">Do the check once, calmly</h2>
+          <p>Before any of this, it helps to know which of your passwords are actually public. <a href="/">Paste your list into the scanner</a>: it hashes each password in the browser, sends only a five-character prefix to the breach database, and shows you which entries are already known — including the duplicates that turn one breach into many.</p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Try it</p>
+          <p>Paste a list into the scanner and it tells you which passwords are already public — hashed in your browser, never uploaded.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan a password list</a>
+            <a class="btn btn--ghost" href="/password-generator">Generate a strong password</a>
+          </p>
+        </aside>
+
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="related__title" id="related-title">Keep reading</h2>
+          <ul class="related__list">
+            <li><a href="/blog/how-to-check-if-your-passwords-have-leaked">How to check if your passwords have leaked, without uploading them</a><span class="related__date">1 December 2026</span></li>
+            <li><a href="/blog/how-long-should-a-password-be">How long should a password be in 2026?</a><span class="related__date">27 November 2026</span></li>
+            <li><a href="/blog/passphrases-vs-passwords">Passphrases vs passwords — which is actually safer?</a><span class="related__date">16 November 2026</span></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Breachbeam notes</title>
+    <link>https://breachbeam.com/blog</link>
+    <description>Practical writing about password hygiene, breach data and credential stuffing.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <atom:link href="https://breachbeam.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How to check if your passwords have leaked, without uploading them</title>
+      <link>https://breachbeam.com/blog/how-to-check-if-your-passwords-have-leaked</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/how-to-check-if-your-passwords-have-leaked</guid>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
+      <category>Basics</category>
+      <description>Most "check your password" sites send the password to their server. Here is how a breach check works when it doesn't, what k-anonymity actually protects, and what to do with the answer.</description>
+    </item>
+    <item>
+      <title>How long should a password be in 2026?</title>
+      <link>https://breachbeam.com/blog/how-long-should-a-password-be</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/how-long-should-a-password-be</guid>
+      <pubDate>Fri, 27 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>Length beats complexity, but most advice stops at "make it longer". Here is where the actual numbers come from — entropy, search space, and the point where adding characters stops helping.</description>
+    </item>
+    <item>
+      <title>What to do in the first hour after a data breach</title>
+      <link>https://breachbeam.com/blog/what-to-do-after-a-data-breach</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/what-to-do-after-a-data-breach</guid>
+      <pubDate>Sun, 22 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Response</category>
+      <description>A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore.</description>
+    </item>
+    <item>
+      <title>Passphrases vs passwords — which is actually safer?</title>
+      <link>https://breachbeam.com/blog/passphrases-vs-passwords</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/passphrases-vs-passwords</guid>
+      <pubDate>Mon, 16 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Guidance</category>
+      <description>A four-word passphrase and a twelve-character random password can be equally strong, and both can be useless if chosen badly. What separated them is how the words are picked, not how many there are.</description>
+    </item>
+    <item>
+      <title>What k-anonymity is, and why your password checker should use it</title>
+      <link>https://breachbeam.com/blog/what-is-k-anonymity</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/what-is-k-anonymity</guid>
+      <pubDate>Tue, 10 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Technical</category>
+      <description>Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. The mechanism, the maths, and the limits.</description>
+    </item>
+    <item>
+      <title>Why one strong reused password is still a breach waiting to happen</title>
+      <link>https://breachbeam.com/blog/why-reused-passwords-get-breached</link>
+      <guid isPermaLink="true">https://breachbeam.com/blog/why-reused-passwords-get-breached</guid>
+      <pubDate>Tue, 03 Nov 2026 09:00:00 GMT</pubDate>
+      <category>Attacks</category>
+      <description>Credential stuffing does not need to crack your password. It just needs it to exist twice. The mechanics of the attack, and why "strong but reused" is the worst of both worlds.</description>
+    </item>
+  </channel>
+</rss>

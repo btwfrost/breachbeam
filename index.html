@@ -16,7 +16,47 @@
     />
     <meta property="og:type" content="website" />
     <link rel="canonical" href="https://breachbeam.com/" />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <meta property="og:url" content="https://breachbeam.com/" />
+    <meta property="og:site_name" content="Breachbeam" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam notes" href="/feed.xml" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Breachbeam",
+            "alternateName": "Breachbeam password scanner",
+            "url": "https://breachbeam.com/",
+            "inLanguage": "en",
+            "description": "Private password breach scanner and password generator. Passwords are hashed in the browser and never uploaded."
+          },
+          {
+            "@type": "Organization",
+            "name": "Breachbeam",
+            "url": "https://breachbeam.com/",
+            "logo": "https://breachbeam.com/assets/logo.svg",
+            "sameAs": ["https://github.com/btwfrost/breachbeam"]
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Breachbeam",
+            "url": "https://breachbeam.com/",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Any browser",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Password breach check with k-anonymity",
+              "Local password list scanning",
+              "Password generator"
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/styles.css?v=__V__" />
   </head>
@@ -27,34 +67,27 @@
       <div class="nav__inner">
         <a class="brand" href="#top" aria-label="Breachbeam home">
           <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
-            <defs>
-              <linearGradient id="bmg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#a8ffd4" />
-                <stop offset=".55" stop-color="#7ef0c0" />
-                <stop offset="1" stop-color="#63cdff" />
-              </linearGradient>
-            </defs>
             <path
               d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z"
               fill="none"
-              stroke="url(#bmg)"
+              stroke="#b6f24a"
               stroke-width="2.6"
               stroke-linejoin="round"
             />
             <path
               d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z"
-              fill="url(#bmg)"
+              fill="#b6f24a"
             />
           </svg>
           <span class="brand__word">Breachbeam</span>
         </a>
 
-        <nav class="nav__links" id="nav-links" aria-label="Sections">
-          <a href="#how">How it works</a>
-          <a href="#privacy">Privacy</a>
+                <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
           <a href="/security">Security</a>
-          <a href="#faq">FAQ</a>
-          <a href="#opensource">Open source</a>
+          <a href="/contact">Contact</a>
         </nav>
 
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -488,7 +521,7 @@
                 <li>No passwords, hashes or files are uploaded.</li>
                 <li>No account, email or sign-up.</li>
                 <li>No cookies, localStorage or IndexedDB.</li>
-                <li>No analytics, trackers or ad scripts.</li>
+                <li>No cross-site trackers and no ad scripts. Page views are counted cookielessly.</li>
                 <li>No third-party fonts or CDNs loaded.</li>
               </ul>
             </div>
@@ -549,6 +582,44 @@
                 own. Turn it on for email, banking and anything with your card on file.
               </p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TOOLS ============ -->
+      <section class="section section--tight" id="tools">
+        <div class="wrap">
+          <div class="section__head">
+            <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> more from breachbeam</p>
+            <h2>Replace what you found, and read the reasoning</h2>
+            <p class="section__lede">
+              The scan tells you what is already public. These two cover what comes next.
+            </p>
+          </div>
+
+          <div class="pair">
+            <a class="card card--link" href="/password-generator">
+              <span class="tip__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M15.5 4.5a4.5 4.5 0 0 0-4.2 6.1L4.5 17.4v2.1h2.1l.9-.9v-1.5h1.5l.9-.9v-1.5h1.5l2.1-2.1a4.5 4.5 0 1 0 2-8.1Z" /><circle cx="16.2" cy="7.8" r="1.1" /></svg>
+              </span>
+              <h3>Password generator</h3>
+              <p>
+                Random passwords and passphrases from the browser's crypto source, with the entropy
+                shown. Nothing is sent or stored.
+              </p>
+              <span class="card__more" aria-hidden="true">Open the generator →</span>
+            </a>
+            <a class="card card--link" href="/blog">
+              <span class="tip__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5Z" /><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" /></svg>
+              </span>
+              <h3>Notes</h3>
+              <p>
+                How breach checks work, how long a password should be, and what to do in the hour
+                after a leak.
+              </p>
+              <span class="card__more" aria-hidden="true">Read the notes →</span>
+            </a>
           </div>
         </div>
       </section>
@@ -652,22 +723,17 @@
       <div class="wrap footer__inner">
         <div class="footer__brand">
           <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
-            <defs>
-              <linearGradient id="bfg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#a8ffd4" />
-                <stop offset=".55" stop-color="#7ef0c0" />
-                <stop offset="1" stop-color="#63cdff" />
-              </linearGradient>
-            </defs>
-            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bfg)" stroke-width="2.6" stroke-linejoin="round" />
-            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bfg)" />
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
           </svg>
           <div>
             <p class="footer__word">Breachbeam</p>
             <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
           </div>
         </div>
-        <nav class="footer__nav" aria-label="Site">
+                <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/security">Security</a>

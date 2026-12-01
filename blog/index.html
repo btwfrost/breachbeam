@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notes on passwords and breaches — Breachbeam</title>
+    <meta name="description" content="Short, practical writing about password hygiene, leaked-password data and what to do after a breach. No scare tactics, no affiliate links." />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="canonical" href="https://breachbeam.com/blog" />
+    <meta property="og:site_name" content="Breachbeam" />
+    <meta property="og:title" content="Notes on passwords and breaches — Breachbeam" />
+    <meta property="og:description" content="Short, practical writing about password hygiene, leaked-password data and what to do after a breach. No scare tactics, no affiliate links." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://breachbeam.com/blog" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/styles.css?v=__V__" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Breachbeam notes","description":"Practical writing about password hygiene, breach data and staying out of credential-stuffing lists.","url":"https://breachbeam.com/blog","publisher":{"@type":"Organization","name":"Breachbeam","url":"https://breachbeam.com/"},"blogPost":[{"@type":"BlogPosting","headline":"How to check if your passwords have leaked, without uploading them","description":"Most \"check your password\" sites send the password to their server. Here is how a breach check works when it doesn't, what k-anonymity actually protects, and what to do with the answer.","datePublished":"2026-12-01","url":"https://breachbeam.com/blog/how-to-check-if-your-passwords-have-leaked"},{"@type":"BlogPosting","headline":"How long should a password be in 2026?","description":"Length beats complexity, but most advice stops at \"make it longer\". Here is where the actual numbers come from — entropy, search space, and the point where adding characters stops helping.","datePublished":"2026-11-27","url":"https://breachbeam.com/blog/how-long-should-a-password-be"},{"@type":"BlogPosting","headline":"What to do in the first hour after a data breach","description":"A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore.","datePublished":"2026-11-22","url":"https://breachbeam.com/blog/what-to-do-after-a-data-breach"},{"@type":"BlogPosting","headline":"Passphrases vs passwords — which is actually safer?","description":"A four-word passphrase and a twelve-character random password can be equally strong, and both can be useless if chosen badly. What separated them is how the words are picked, not how many there are.","datePublished":"2026-11-16","url":"https://breachbeam.com/blog/passphrases-vs-passwords"},{"@type":"BlogPosting","headline":"What k-anonymity is, and why your password checker should use it","description":"Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. The mechanism, the maths, and the limits.","datePublished":"2026-11-10","url":"https://breachbeam.com/blog/what-is-k-anonymity"},{"@type":"BlogPosting","headline":"Why one strong reused password is still a breach waiting to happen","description":"Credential stuffing does not need to crack your password. It just needs it to exist twice. The mechanics of the attack, and why \"strong but reused\" is the worst of both worlds.","datePublished":"2026-11-03","url":"https://breachbeam.com/blog/why-reused-passwords-get-breached"}]}</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the posts</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap">
+        <header class="page-head">
+          <p class="eyebrow">Notes</p>
+          <h1 class="page-head__title">Passwords, breaches, and what actually helps</h1>
+          <p class="page-head__lede">
+            Short pieces about password hygiene and leaked-password data, written from the same
+            position as the scanner: your password should never be something a server has to see.
+          </p>
+        </header>
+
+        <ul class="posts">
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/how-to-check-if-your-passwords-have-leaked">
+              <p class="post-card__meta"><span class="post-card__tag">Basics</span><time datetime="2026-12-01">1 December 2026</time><span>4 min</span></p>
+              <h2 class="post-card__title">How to check if your passwords have leaked, without uploading them</h2>
+              <p class="post-card__desc">Most "check your password" sites send the password to their server. Here is how a breach check works when it doesn't, what k-anonymity actually protects, and what to do with the answer.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/how-long-should-a-password-be">
+              <p class="post-card__meta"><span class="post-card__tag">Guidance</span><time datetime="2026-11-27">27 November 2026</time><span>3 min</span></p>
+              <h2 class="post-card__title">How long should a password be in 2026?</h2>
+              <p class="post-card__desc">Length beats complexity, but most advice stops at "make it longer". Here is where the actual numbers come from — entropy, search space, and the point where adding characters stops helping.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/what-to-do-after-a-data-breach">
+              <p class="post-card__meta"><span class="post-card__tag">Response</span><time datetime="2026-11-22">22 November 2026</time><span>3 min</span></p>
+              <h2 class="post-card__title">What to do in the first hour after a data breach</h2>
+              <p class="post-card__desc">A short, ordered checklist for the hour after you learn one of your accounts was breached — what to change first, what 2FA actually helps, and what to ignore.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/passphrases-vs-passwords">
+              <p class="post-card__meta"><span class="post-card__tag">Guidance</span><time datetime="2026-11-16">16 November 2026</time><span>3 min</span></p>
+              <h2 class="post-card__title">Passphrases vs passwords — which is actually safer?</h2>
+              <p class="post-card__desc">A four-word passphrase and a twelve-character random password can be equally strong, and both can be useless if chosen badly. What separated them is how the words are picked, not how many there are.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/what-is-k-anonymity">
+              <p class="post-card__meta"><span class="post-card__tag">Technical</span><time datetime="2026-11-10">10 November 2026</time><span>3 min</span></p>
+              <h2 class="post-card__title">What k-anonymity is, and why your password checker should use it</h2>
+              <p class="post-card__desc">Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. The mechanism, the maths, and the limits.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+          <li class="post-card">
+            <a class="post-card__link" href="/blog/why-reused-passwords-get-breached">
+              <p class="post-card__meta"><span class="post-card__tag">Attacks</span><time datetime="2026-11-03">3 November 2026</time><span>3 min</span></p>
+              <h2 class="post-card__title">Why one strong reused password is still a breach waiting to happen</h2>
+              <p class="post-card__desc">Credential stuffing does not need to crack your password. It just needs it to exist twice. The mechanics of the attack, and why "strong but reused" is the worst of both worlds.</p>
+              <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="posts__feed">Prefer a feed reader? <a href="/feed.xml">RSS</a>.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>

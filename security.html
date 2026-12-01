@@ -22,20 +22,16 @@
       <div class="nav__inner">
         <a class="brand" href="/" aria-label="Breachbeam home">
           <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
-            <defs>
-              <linearGradient id="bmg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
-              </linearGradient>
-            </defs>
-            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bmg)" stroke-width="2.6" stroke-linejoin="round" />
-            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bmg)" />
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
           </svg>
           <span class="brand__word">Breachbeam</span>
         </a>
-        <nav class="nav__links" id="nav-links" aria-label="Sections">
+                <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
-          <a href="/security" aria-current="page">Security</a>
-          <a href="/#next">Next steps</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
+          <a href="/security">Security</a>
           <a href="/contact">Contact</a>
         </nav>
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -157,7 +153,7 @@
                 </tr>
                 <tr>
                   <td>Third parties</td>
-                  <td>No analytics, no advertising, no session recorders, no embedded widgets.</td>
+                  <td>No cross-site analytics, no advertising, no session recorders, no embedded widgets. Page views use Cloudflare Web Analytics, which is cookieless and aggregate-only.</td>
                 </tr>
               </tbody>
             </table>
@@ -274,23 +270,20 @@
       <div class="wrap footer__inner">
         <div class="footer__brand">
           <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
-            <defs>
-              <linearGradient id="bfg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#a8ffd4" /><stop offset=".55" stop-color="#7ef0c0" /><stop offset="1" stop-color="#63cdff" />
-              </linearGradient>
-            </defs>
-            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="url(#bfg)" stroke-width="2.6" stroke-linejoin="round" />
-            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="url(#bfg)" />
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
           </svg>
           <div>
             <p class="footer__word">Breachbeam</p>
             <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
           </div>
         </div>
-        <nav class="footer__nav" aria-label="Site">
+                <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog">Blog</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
-          <a href="/security" aria-current="page">Security</a>
+          <a href="/security">Security</a>
           <a href="/contact">Contact</a>
           <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
         </nav>

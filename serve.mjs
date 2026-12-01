@@ -48,7 +48,8 @@ const baseHeaders = await globalHeaders();
 async function resolveFile(pathname) {
   const candidates = [pathname];
   if (pathname.endsWith('/')) candidates.push(`${pathname}index.html`);
-  else if (!extname(pathname)) candidates.push(`${pathname}.html`);
+  // `/blog` has no .html of its own: it is the directory index, as on Pages.
+  else if (!extname(pathname)) candidates.push(`${pathname}.html`, `${pathname}/index.html`);
 
   for (const candidate of candidates) {
     const filePath = normalize(join(root, candidate));
