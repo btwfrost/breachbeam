@@ -12,3 +12,6 @@
 # Keep development files out of the deployed site
 /serve.mjs                 /404          404
 /wrangler.toml             /404          404
+
+# One canonical host
+https://www.breachbeam.com/*  https://breachbeam.com/:splat  301
