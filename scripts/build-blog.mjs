@@ -655,6 +655,8 @@ ${FOOTER}
 function breachIndexPage(directory) {
   const { breaches, updated } = directory;
   const total = breaches.reduce((sum, breach) => sum + breach.accounts, 0);
+  const years = [...new Set(breaches.map((breach) => breach.date.slice(0, 4)))].sort().reverse();
+  const newest = breaches[0];
   const title = 'Data breach directory — every major breach, in one place';
   const description = `A directory of ${breaches.length} major data breaches with dates, account counts and what was exposed — the record behind the passwords in Have I Been Pwned, updated automatically.`;
   const canonical = `${SITE}/breaches/`;
@@ -667,7 +669,13 @@ function breachIndexPage(directory) {
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE },
   };
 
-  return `${HEAD({ title, description, canonical, json })}
+  return `${HEAD({
+    title,
+    description,
+    canonical,
+    json,
+    extra: '\n    <link rel="alternate" type="application/rss+xml" title="Breachbeam breach directory" href="/breaches/feed.xml">',
+  })}
   <body>
 ${NAV}
 
@@ -677,16 +685,44 @@ ${NAV}
           <p class="eyebrow">Breach directory</p>
           <h1 class="page-head__title">The breaches behind the passwords</h1>
           <p class="page-head__lede">
-            ${breaches.length} breaches, ${humanCount(total)} accounts, one page each: when it happened,
-            what was taken and what is worth doing about it. Dates and counts follow Have I Been Pwned,
-            and this list refreshes itself — no one edits it by hand.
+            One page per breach: when it happened, what was taken and what is worth doing about it.
+            Dates and counts follow Have I Been Pwned, and this list refreshes itself — no one edits it
+            by hand.
           </p>
         </header>
 
-        <ul class="posts">
+        <dl class="dir-stats">
+          <div><dt>Breaches</dt><dd>${breaches.length}</dd></div>
+          <div><dt>Accounts</dt><dd>${humanCount(total)}</dd></div>
+          <div><dt>Newest</dt><dd>${escapeHtml(newest.name)}, ${monthYear(newest.date)}</dd></div>
+          <div><dt>Refreshed</dt><dd>${displayDate(updated)}</dd></div>
+        </dl>
+
+        <form class="filters" id="breach-filters" role="search" action="/breaches/" method="get">
+          <div class="field">
+            <label for="breach-search">Search</label>
+            <input id="breach-search" name="q" type="search" autocomplete="off" placeholder="Name or data type">
+          </div>
+          <div class="field">
+            <label for="breach-year">Year</label>
+            <select id="breach-year" name="year">
+              <option value="">All years</option>
+${years.map((year) => `              <option value="${year}">${year}</option>`).join('\n')}
+            </select>
+          </div>
+          <div class="filters__toggle">
+            <label class="check">
+              <input type="checkbox" id="breach-passwords" name="passwords" value="1">
+              <span>Only breaches with passwords</span>
+            </label>
+          </div>
+          <p class="filters__count" id="breach-count" aria-live="polite">Showing all ${breaches.length} breaches.</p>
+        </form>
+
+        <ul class="posts" id="breach-list">
 ${breaches
   .map(
-    (breach) => `          <li class="post-card">
+    (breach) => `          <li class="post-card" data-breach data-name="${attr(breach.name.toLowerCase())}" data-year="${breach.date.slice(0, 4)}" data-classes="${attr(breach.dataClasses.join(' ').toLowerCase())}">
             <a class="post-card__link" href="/breaches/${breach.slug}">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="${breach.date}">${monthYear(breach.date)}</time><span>about ${humanCount(breach.accounts)} accounts</span></p>
               <h2 class="post-card__title">${escapeHtml(breach.name)}</h2>
@@ -697,6 +733,10 @@ ${breaches
   )
   .join('\n')}
         </ul>
+
+        <p class="micro" id="breach-empty" hidden>
+          No breach matches those filters. <a href="/breaches/">Clear them</a>.
+        </p>
 
         <aside class="callout callout--cta">
           <p class="callout__label">Check yours</p>
@@ -711,9 +751,10 @@ ${breaches
         </aside>
 
         <p class="micro">
-          Last refreshed ${updated}. Source:
+          Last refreshed ${escapeHtml(updated)}. Source:
           <a href="https://haveibeenpwned.com/PwnedWebsites" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
-          Breachbeam is independent and not affiliated with HIBP.
+          Breachbeam is independent and not affiliated with HIBP. New here? Subscribe to the
+          <a href="/breaches/feed.xml">breach feed</a>.
         </p>
       </div>
     </main>
@@ -721,8 +762,43 @@ ${breaches
 ${FOOTER}
 
     <script src="/nav.js?v=__V__" defer></script>
+    <script src="/directory.js?v=__V__" defer></script>
   </body>
 </html>
+`;
+}
+
+function breachFeed(directory) {
+  const { breaches } = directory;
+  const items = breaches
+    .slice(0, 40)
+    .map(
+      // "June 2026 Stealer Logs (June 2026)" reads badly, so the date only
+      // appears when the name does not already carry it.
+      (breach) => `    <item>
+      <title>${escapeHtml(breach.name)} data breach${
+        breach.name.includes(breach.date.slice(0, 4)) ? '' : ` (${monthYear(breach.date)})`
+      }</title>
+      <link>${SITE}/breaches/${breach.slug}</link>
+      <guid isPermaLink="true">${SITE}/breaches/${breach.slug}</guid>
+      <pubDate>${rfc822(breach.date)}</pubDate>
+      <description>${escapeHtml(breach.summary)}</description>
+    </item>`
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Breachbeam breach directory</title>
+    <link>${SITE}/breaches/</link>
+    <description>Major data breaches with dates, account counts and what was exposed.</description>
+    <language>en</language>
+    <lastBuildDate>${rfc822(directory.updated || new Date().toISOString().slice(0, 10))}</lastBuildDate>
+    <atom:link href="${SITE}/breaches/feed.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
 `;
 }
 
@@ -829,6 +905,7 @@ async function main() {
     await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach), 'utf8');
   }
   await writeFile(join(ROOT, 'breaches', 'index.html'), breachIndexPage(directory), 'utf8');
+  await writeFile(join(ROOT, 'breaches', 'feed.xml'), breachFeed(directory), 'utf8');
 
   // A breach dropped from the catalogue must not leave its page behind.
   const published = new Set(directory.breaches.map((breach) => `${breach.slug}.html`));

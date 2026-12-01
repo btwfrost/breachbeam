@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Breachbeam breach directory</title>
+    <link>https://breachbeam.com/breaches/</link>
+    <description>Major data breaches with dates, account counts and what was exposed.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <atom:link href="https://breachbeam.com/breaches/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>June 2026 Stealer Logs data breach</title>
+      <link>https://breachbeam.com/breaches/june2026stealerlogs</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/june2026stealerlogs</guid>
+      <pubDate>Mon, 15 Jun 2026 09:00:00 GMT</pubDate>
+      <description>In June 2026, June 2026 Stealer Logs suffered a data breach that exposed about 56.3 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>Suno data breach (November 2025)</title>
+      <link>https://breachbeam.com/breaches/suno</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/suno</guid>
+      <pubDate>Tue, 25 Nov 2025 09:00:00 GMT</pubDate>
+      <description>In November 2025, Suno suffered a data breach that exposed about 55.3 million accounts, including email addresses, names, partial credit card data and phone numbers.</description>
+    </item>
+    <item>
+      <title>Under Armour data breach (November 2025)</title>
+      <link>https://breachbeam.com/breaches/underarmour</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/underarmour</guid>
+      <pubDate>Mon, 17 Nov 2025 09:00:00 GMT</pubDate>
+      <description>In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations.</description>
+    </item>
+    <item>
+      <title>Data Troll Stealer Logs data breach (June 2025)</title>
+      <link>https://breachbeam.com/breaches/datatrollstealerlogs</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/datatrollstealerlogs</guid>
+      <pubDate>Fri, 20 Jun 2025 09:00:00 GMT</pubDate>
+      <description>In June 2025, Data Troll Stealer Logs suffered a data breach that exposed about 109.5 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>Synthient Credential Stuffing Threat Data data breach (April 2025)</title>
+      <link>https://breachbeam.com/breaches/synthientcredentialstuffingthreatdata</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/synthientcredentialstuffingthreatdata</guid>
+      <pubDate>Fri, 11 Apr 2025 09:00:00 GMT</pubDate>
+      <description>In April 2025, Synthient Credential Stuffing Threat Data suffered a data breach that exposed about 2 billion accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>Synthient Stealer Log Threat Data data breach (April 2025)</title>
+      <link>https://breachbeam.com/breaches/synthientstealerlogthreatdata</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/synthientstealerlogthreatdata</guid>
+      <pubDate>Fri, 11 Apr 2025 09:00:00 GMT</pubDate>
+      <description>In April 2025, Synthient Stealer Log Threat Data suffered a data breach that exposed about 183 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>ALIEN TXTBASE Stealer Logs data breach (February 2025)</title>
+      <link>https://breachbeam.com/breaches/alienstealerlogs</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/alienstealerlogs</guid>
+      <pubDate>Sat, 15 Feb 2025 09:00:00 GMT</pubDate>
+      <description>In February 2025, ALIEN TXTBASE Stealer Logs suffered a data breach that exposed about 284.1 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>Stealer Logs, Jan 2025 data breach</title>
+      <link>https://breachbeam.com/breaches/stealerlogsjan2025</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/stealerlogsjan2025</guid>
+      <pubDate>Mon, 13 Jan 2025 09:00:00 GMT</pubDate>
+      <description>In January 2025, Stealer Logs, Jan 2025 suffered a data breach that exposed about 71 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>1win data breach (November 2024)</title>
+      <link>https://breachbeam.com/breaches/1win</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/1win</guid>
+      <pubDate>Sat, 02 Nov 2024 09:00:00 GMT</pubDate>
+      <description>In November 2024, 1win suffered a data breach that exposed about 96.2 million accounts, including dates of birth, email addresses, geographic locations and ip addresses.</description>
+    </item>
+    <item>
+      <title>Hot Topic data breach (October 2024)</title>
+      <link>https://breachbeam.com/breaches/hottopic</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/hottopic</guid>
+      <pubDate>Sat, 19 Oct 2024 09:00:00 GMT</pubDate>
+      <description>In October 2024, Hot Topic suffered a data breach that exposed about 56.9 million accounts, including dates of birth, email addresses, genders and names.</description>
+    </item>
+    <item>
+      <title>Not SOCRadar data breach (August 2024)</title>
+      <link>https://breachbeam.com/breaches/notsocradar</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/notsocradar</guid>
+      <pubDate>Sat, 03 Aug 2024 09:00:00 GMT</pubDate>
+      <description>In August 2024, Not SOCRadar suffered a data breach that exposed about 282.5 million accounts, including email addresses.</description>
+    </item>
+    <item>
+      <title>Advance Auto Parts data breach (June 2024)</title>
+      <link>https://breachbeam.com/breaches/advanceautoparts</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/advanceautoparts</guid>
+      <pubDate>Wed, 05 Jun 2024 09:00:00 GMT</pubDate>
+      <description>In June 2024, Advance Auto Parts suffered a data breach that exposed about 79.2 million accounts, including email addresses, names, phone numbers and physical addresses.</description>
+    </item>
+    <item>
+      <title>Combolists Posted to Telegram data breach (May 2024)</title>
+      <link>https://breachbeam.com/breaches/telegramcombolists</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/telegramcombolists</guid>
+      <pubDate>Tue, 28 May 2024 09:00:00 GMT</pubDate>
+      <description>In May 2024, Combolists Posted to Telegram suffered a data breach that exposed about 361.5 million accounts, including email addresses, passwords and usernames.</description>
+    </item>
+    <item>
+      <title>The Post Millennial data breach (May 2024)</title>
+      <link>https://breachbeam.com/breaches/thepostmillennial</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/thepostmillennial</guid>
+      <pubDate>Thu, 02 May 2024 09:00:00 GMT</pubDate>
+      <description>In May 2024, The Post Millennial suffered a data breach that exposed about 57 million accounts, including email addresses, genders, ip addresses and names.</description>
+    </item>
+    <item>
+      <title>National Public Data data breach (April 2024)</title>
+      <link>https://breachbeam.com/breaches/nationalpublicdata</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/nationalpublicdata</guid>
+      <pubDate>Tue, 09 Apr 2024 09:00:00 GMT</pubDate>
+      <description>In April 2024, National Public Data suffered a data breach that exposed about 134 million accounts, including dates of birth, email addresses, genders and government issued ids. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.</description>
+    </item>
+    <item>
+      <title>DemandScience by Pure Incubation data breach (February 2024)</title>
+      <link>https://breachbeam.com/breaches/demandscience</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/demandscience</guid>
+      <pubDate>Wed, 28 Feb 2024 09:00:00 GMT</pubDate>
+      <description>In February 2024, DemandScience by Pure Incubation suffered a data breach that exposed about 121.8 million accounts, including email addresses, employers, job titles and names.</description>
+    </item>
+    <item>
+      <title>Naz.API data breach (September 2023)</title>
+      <link>https://breachbeam.com/breaches/nazapi</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/nazapi</guid>
+      <pubDate>Wed, 20 Sep 2023 09:00:00 GMT</pubDate>
+      <description>In September 2023, Naz.API suffered a data breach that exposed about 70.8 million accounts, including email addresses and passwords.</description>
+    </item>
+    <item>
+      <title>AT&amp;T data breach (August 2021)</title>
+      <link>https://breachbeam.com/breaches/allegedatt</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/allegedatt</guid>
+      <pubDate>Fri, 20 Aug 2021 09:00:00 GMT</pubDate>
+      <description>In August 2021, AT&amp;T suffered a data breach that exposed about 49.1 million accounts, including dates of birth, email addresses, government issued ids and names.</description>
+    </item>
+    <item>
+      <title>LinkedIn Scraped Data (2021) data breach</title>
+      <link>https://breachbeam.com/breaches/linkedinscrape</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/linkedinscrape</guid>
+      <pubDate>Thu, 08 Apr 2021 09:00:00 GMT</pubDate>
+      <description>In April 2021, LinkedIn Scraped Data (2021) suffered a data breach that exposed about 125.7 million accounts, including education levels, email addresses, genders and geographic locations.</description>
+    </item>
+    <item>
+      <title>Luxottica data breach (March 2021)</title>
+      <link>https://breachbeam.com/breaches/luxottica</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/luxottica</guid>
+      <pubDate>Tue, 16 Mar 2021 09:00:00 GMT</pubDate>
+      <description>In March 2021, Luxottica suffered a data breach that exposed about 77.1 million accounts, including dates of birth, email addresses, genders and names.</description>
+    </item>
+    <item>
+      <title>Twitter (200M) data breach (January 2021)</title>
+      <link>https://breachbeam.com/breaches/twitter200m</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/twitter200m</guid>
+      <pubDate>Fri, 01 Jan 2021 09:00:00 GMT</pubDate>
+      <description>In January 2021, Twitter (200M) suffered a data breach that exposed about 211.5 million accounts, including email addresses, names, social media profiles and usernames.</description>
+    </item>
+    <item>
+      <title>Cit0day data breach (November 2020)</title>
+      <link>https://breachbeam.com/breaches/cit0day</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/cit0day</guid>
+      <pubDate>Wed, 04 Nov 2020 09:00:00 GMT</pubDate>
+      <description>In November 2020, Cit0day suffered a data breach that exposed about 226.9 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.</description>
+    </item>
+    <item>
+      <title>Gravatar data breach (October 2020)</title>
+      <link>https://breachbeam.com/breaches/gravatar</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/gravatar</guid>
+      <pubDate>Sat, 03 Oct 2020 09:00:00 GMT</pubDate>
+      <description>In October 2020, Gravatar suffered a data breach that exposed about 114 million accounts, including email addresses, names and usernames.</description>
+    </item>
+    <item>
+      <title>Nitro data breach (September 2020)</title>
+      <link>https://breachbeam.com/breaches/nitro</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/nitro</guid>
+      <pubDate>Mon, 28 Sep 2020 09:00:00 GMT</pubDate>
+      <description>In September 2020, Nitro suffered a data breach that exposed about 77.2 million accounts, including email addresses, names and passwords.</description>
+    </item>
+    <item>
+      <title>Wattpad data breach (June 2020)</title>
+      <link>https://breachbeam.com/breaches/wattpad</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/wattpad</guid>
+      <pubDate>Mon, 29 Jun 2020 09:00:00 GMT</pubDate>
+      <description>In June 2020, Wattpad suffered a data breach that exposed about 268.8 million accounts, including bios, dates of birth, email addresses and genders.</description>
+    </item>
+    <item>
+      <title>Not Acxiom data breach (June 2020)</title>
+      <link>https://breachbeam.com/breaches/notacxiom</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/notacxiom</guid>
+      <pubDate>Sun, 21 Jun 2020 09:00:00 GMT</pubDate>
+      <description>In June 2020, Not Acxiom suffered a data breach that exposed about 51.7 million accounts, including email addresses, ip addresses, names and phone numbers. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.</description>
+    </item>
+    <item>
+      <title>Tokopedia data breach (April 2020)</title>
+      <link>https://breachbeam.com/breaches/tokopedia</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/tokopedia</guid>
+      <pubDate>Fri, 17 Apr 2020 09:00:00 GMT</pubDate>
+      <description>In April 2020, Tokopedia suffered a data breach that exposed about 71.4 million accounts, including dates of birth, email addresses, genders and names.</description>
+    </item>
+    <item>
+      <title>Lead Hunter data breach (March 2020)</title>
+      <link>https://breachbeam.com/breaches/leadhunter</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/leadhunter</guid>
+      <pubDate>Wed, 04 Mar 2020 09:00:00 GMT</pubDate>
+      <description>In March 2020, Lead Hunter suffered a data breach that exposed about 68.7 million accounts, including email addresses, genders, ip addresses and names.</description>
+    </item>
+    <item>
+      <title>Data Enrichment Exposure From PDL Customer data breach (October 2019)</title>
+      <link>https://breachbeam.com/breaches/pdl</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/pdl</guid>
+      <pubDate>Wed, 16 Oct 2019 09:00:00 GMT</pubDate>
+      <description>In October 2019, Data Enrichment Exposure From PDL Customer suffered a data breach that exposed about 622.2 million accounts, including email addresses, employers, geographic locations and job titles.</description>
+    </item>
+    <item>
+      <title>Zynga data breach (September 2019)</title>
+      <link>https://breachbeam.com/breaches/zynga</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/zynga</guid>
+      <pubDate>Sun, 01 Sep 2019 09:00:00 GMT</pubDate>
+      <description>Attackers took a database from the maker of Words With Friends in September 2019, exposing salted SHA-1 password hashes alongside email addresses, usernames and phone numbers for around 173 million accounts.</description>
+    </item>
+    <item>
+      <title>Facebook data breach (August 2019)</title>
+      <link>https://breachbeam.com/breaches/facebook</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/facebook</guid>
+      <pubDate>Thu, 01 Aug 2019 09:00:00 GMT</pubDate>
+      <description>In August 2019, Facebook suffered a data breach that exposed about 509.5 million accounts, including dates of birth, email addresses, employers and genders.</description>
+    </item>
+    <item>
+      <title>Canva data breach (May 2019)</title>
+      <link>https://breachbeam.com/breaches/canva</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/canva</guid>
+      <pubDate>Fri, 24 May 2019 09:00:00 GMT</pubDate>
+      <description>The design platform was breached in May 2019. Email addresses, usernames, names, city of residence and bcrypt password hashes were taken for about 137 million accounts; users who signed in through a social provider had no password in the set.</description>
+    </item>
+    <item>
+      <title>Deezer data breach (April 2019)</title>
+      <link>https://breachbeam.com/breaches/deezer</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/deezer</guid>
+      <pubDate>Mon, 22 Apr 2019 09:00:00 GMT</pubDate>
+      <description>In April 2019, Deezer suffered a data breach that exposed about 229 million accounts, including dates of birth, email addresses, genders and geographic locations.</description>
+    </item>
+    <item>
+      <title>Verifications.io data breach (February 2019)</title>
+      <link>https://breachbeam.com/breaches/verificationsio</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/verificationsio</guid>
+      <pubDate>Mon, 25 Feb 2019 09:00:00 GMT</pubDate>
+      <description>In February 2019, Verifications.io suffered a data breach that exposed about 763.1 million accounts, including dates of birth, email addresses, employers and genders.</description>
+    </item>
+    <item>
+      <title>Collection #1 data breach (January 2019)</title>
+      <link>https://breachbeam.com/breaches/collection-1</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/collection-1</guid>
+      <pubDate>Mon, 07 Jan 2019 09:00:00 GMT</pubDate>
+      <description>A 87GB trove of email addresses and plain-text passwords assembled from thousands of earlier breaches, offered for sale on a hacking forum in January 2019. Because the passwords were never hashed, every pair in it is immediately usable for credential stuffing.</description>
+    </item>
+    <item>
+      <title>Dubsmash data breach (December 2018)</title>
+      <link>https://breachbeam.com/breaches/dubsmash</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/dubsmash</guid>
+      <pubDate>Sat, 01 Dec 2018 09:00:00 GMT</pubDate>
+      <description>A December 2018 breach of the short-video app exposed email addresses, names, usernames and passwords stored as PBKDF2 hashes. The data was offered for sale the following year.</description>
+    </item>
+    <item>
+      <title>You've Been Scraped data breach (October 2018)</title>
+      <link>https://breachbeam.com/breaches/youvebeenscraped</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/youvebeenscraped</guid>
+      <pubDate>Fri, 05 Oct 2018 09:00:00 GMT</pubDate>
+      <description>In October 2018, You've Been Scraped suffered a data breach that exposed about 66.1 million accounts, including email addresses, employers, geographic locations and job titles.</description>
+    </item>
+    <item>
+      <title>Apollo data breach (July 2018)</title>
+      <link>https://breachbeam.com/breaches/apollo</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/apollo</guid>
+      <pubDate>Mon, 23 Jul 2018 09:00:00 GMT</pubDate>
+      <description>In July 2018, Apollo suffered a data breach that exposed about 125.9 million accounts, including email addresses, employers, geographic locations and job titles.</description>
+    </item>
+    <item>
+      <title>Exactis data breach (June 2018)</title>
+      <link>https://breachbeam.com/breaches/exactis</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/exactis</guid>
+      <pubDate>Fri, 01 Jun 2018 09:00:00 GMT</pubDate>
+      <description>In June 2018, Exactis suffered a data breach that exposed about 131.6 million accounts, including credit status information, dates of birth, education levels and email addresses.</description>
+    </item>
+    <item>
+      <title>Chegg data breach (April 2018)</title>
+      <link>https://breachbeam.com/breaches/chegg</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/chegg</guid>
+      <pubDate>Sat, 28 Apr 2018 09:00:00 GMT</pubDate>
+      <description>The textbook rental service was breached in April 2018. Email addresses, usernames and hashed passwords for about 40 million accounts were later sold online, and the company reset affected passwords.</description>
+    </item>
+  </channel>
+</rss>

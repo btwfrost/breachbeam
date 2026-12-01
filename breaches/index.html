@@ -24,6 +24,7 @@
     <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/styles.css?v=__V__">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam breach directory" href="/breaches/feed.xml">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Data breach directory — every major breach, in one place","url":"https://breachbeam.com/breaches/","description":"A directory of 61 major data breaches with dates, account counts and what was exposed — the record behind the passwords in Have I Been Pwned, updated automatically.","isPartOf":{"@type":"WebSite","name":"Breachbeam","url":"https://breachbeam.com"}}</script>
   </head>
   <body>
@@ -60,14 +61,56 @@
           <p class="eyebrow">Breach directory</p>
           <h1 class="page-head__title">The breaches behind the passwords</h1>
           <p class="page-head__lede">
-            61 breaches, 12.3 billion accounts, one page each: when it happened,
-            what was taken and what is worth doing about it. Dates and counts follow Have I Been Pwned,
-            and this list refreshes itself — no one edits it by hand.
+            One page per breach: when it happened, what was taken and what is worth doing about it.
+            Dates and counts follow Have I Been Pwned, and this list refreshes itself — no one edits it
+            by hand.
           </p>
         </header>
 
-        <ul class="posts">
-          <li class="post-card">
+        <dl class="dir-stats">
+          <div><dt>Breaches</dt><dd>61</dd></div>
+          <div><dt>Accounts</dt><dd>12.3 billion</dd></div>
+          <div><dt>Newest</dt><dd>June 2026 Stealer Logs, June 2026</dd></div>
+          <div><dt>Refreshed</dt><dd>1 December 2026</dd></div>
+        </dl>
+
+        <form class="filters" id="breach-filters" role="search" action="/breaches/" method="get">
+          <div class="field">
+            <label for="breach-search">Search</label>
+            <input id="breach-search" name="q" type="search" autocomplete="off" placeholder="Name or data type">
+          </div>
+          <div class="field">
+            <label for="breach-year">Year</label>
+            <select id="breach-year" name="year">
+              <option value="">All years</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+              <option value="2019">2019</option>
+              <option value="2018">2018</option>
+              <option value="2017">2017</option>
+              <option value="2016">2016</option>
+              <option value="2015">2015</option>
+              <option value="2014">2014</option>
+              <option value="2013">2013</option>
+              <option value="2012">2012</option>
+              <option value="2008">2008</option>
+            </select>
+          </div>
+          <div class="filters__toggle">
+            <label class="check">
+              <input type="checkbox" id="breach-passwords" name="passwords" value="1">
+              <span>Only breaches with passwords</span>
+            </label>
+          </div>
+          <p class="filters__count" id="breach-count" aria-live="polite">Showing all 61 breaches.</p>
+        </form>
+
+        <ul class="posts" id="breach-list">
+          <li class="post-card" data-breach data-name="june 2026 stealer logs" data-year="2026" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/june2026stealerlogs">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2026-06-15">June 2026</time><span>about 56.3 million accounts</span></p>
               <h2 class="post-card__title">June 2026 Stealer Logs</h2>
@@ -75,7 +118,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="suno" data-year="2025" data-classes="email addresses names partial credit card data phone numbers physical addresses purchases">
             <a class="post-card__link" href="/breaches/suno">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-11-25">November 2025</time><span>about 55.3 million accounts</span></p>
               <h2 class="post-card__title">Suno</h2>
@@ -83,7 +126,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="under armour" data-year="2025" data-classes="dates of birth email addresses genders geographic locations names purchases">
             <a class="post-card__link" href="/breaches/underarmour">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-11-17">November 2025</time><span>about 72.7 million accounts</span></p>
               <h2 class="post-card__title">Under Armour</h2>
@@ -91,7 +134,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="data troll stealer logs" data-year="2025" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/datatrollstealerlogs">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-06-20">June 2025</time><span>about 109.5 million accounts</span></p>
               <h2 class="post-card__title">Data Troll Stealer Logs</h2>
@@ -99,7 +142,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="synthient credential stuffing threat data" data-year="2025" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/synthientcredentialstuffingthreatdata">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-04-11">April 2025</time><span>about 2 billion accounts</span></p>
               <h2 class="post-card__title">Synthient Credential Stuffing Threat Data</h2>
@@ -107,7 +150,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="synthient stealer log threat data" data-year="2025" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/synthientstealerlogthreatdata">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-04-11">April 2025</time><span>about 183 million accounts</span></p>
               <h2 class="post-card__title">Synthient Stealer Log Threat Data</h2>
@@ -115,7 +158,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="alien txtbase stealer logs" data-year="2025" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/alienstealerlogs">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-02-15">February 2025</time><span>about 284.1 million accounts</span></p>
               <h2 class="post-card__title">ALIEN TXTBASE Stealer Logs</h2>
@@ -123,7 +166,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="stealer logs, jan 2025" data-year="2025" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/stealerlogsjan2025">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2025-01-13">January 2025</time><span>about 71 million accounts</span></p>
               <h2 class="post-card__title">Stealer Logs, Jan 2025</h2>
@@ -131,7 +174,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="1win" data-year="2024" data-classes="dates of birth email addresses geographic locations ip addresses passwords phone numbers">
             <a class="post-card__link" href="/breaches/1win">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-11-02">November 2024</time><span>about 96.2 million accounts</span></p>
               <h2 class="post-card__title">1win</h2>
@@ -139,7 +182,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="hot topic" data-year="2024" data-classes="dates of birth email addresses genders names partial credit card data phone numbers physical addresses purchases salutations">
             <a class="post-card__link" href="/breaches/hottopic">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-10-19">October 2024</time><span>about 56.9 million accounts</span></p>
               <h2 class="post-card__title">Hot Topic</h2>
@@ -147,7 +190,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="not socradar" data-year="2024" data-classes="email addresses">
             <a class="post-card__link" href="/breaches/notsocradar">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-08-03">August 2024</time><span>about 282.5 million accounts</span></p>
               <h2 class="post-card__title">Not SOCRadar</h2>
@@ -155,7 +198,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="advance auto parts" data-year="2024" data-classes="email addresses names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/advanceautoparts">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-06-05">June 2024</time><span>about 79.2 million accounts</span></p>
               <h2 class="post-card__title">Advance Auto Parts</h2>
@@ -163,7 +206,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="combolists posted to telegram" data-year="2024" data-classes="email addresses passwords usernames">
             <a class="post-card__link" href="/breaches/telegramcombolists">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-05-28">May 2024</time><span>about 361.5 million accounts</span></p>
               <h2 class="post-card__title">Combolists Posted to Telegram</h2>
@@ -171,7 +214,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="the post millennial" data-year="2024" data-classes="email addresses genders ip addresses names passwords phone numbers physical addresses usernames">
             <a class="post-card__link" href="/breaches/thepostmillennial">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-05-02">May 2024</time><span>about 57 million accounts</span></p>
               <h2 class="post-card__title">The Post Millennial</h2>
@@ -179,7 +222,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="national public data" data-year="2024" data-classes="dates of birth email addresses genders government issued ids names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/nationalpublicdata">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-04-09">April 2024</time><span>about 134 million accounts</span></p>
               <h2 class="post-card__title">National Public Data</h2>
@@ -187,7 +230,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="demandscience by pure incubation" data-year="2024" data-classes="email addresses employers job titles names phone numbers physical addresses social media profiles">
             <a class="post-card__link" href="/breaches/demandscience">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2024-02-28">February 2024</time><span>about 121.8 million accounts</span></p>
               <h2 class="post-card__title">DemandScience by Pure Incubation</h2>
@@ -195,7 +238,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="naz.api" data-year="2023" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/nazapi">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2023-09-20">September 2023</time><span>about 70.8 million accounts</span></p>
               <h2 class="post-card__title">Naz.API</h2>
@@ -203,7 +246,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="at&amp;t" data-year="2021" data-classes="dates of birth email addresses government issued ids names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/allegedatt">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2021-08-20">August 2021</time><span>about 49.1 million accounts</span></p>
               <h2 class="post-card__title">AT&amp;T</h2>
@@ -211,7 +254,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="linkedin scraped data (2021)" data-year="2021" data-classes="education levels email addresses genders geographic locations job titles names social media profiles">
             <a class="post-card__link" href="/breaches/linkedinscrape">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2021-04-08">April 2021</time><span>about 125.7 million accounts</span></p>
               <h2 class="post-card__title">LinkedIn Scraped Data (2021)</h2>
@@ -219,7 +262,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="luxottica" data-year="2021" data-classes="dates of birth email addresses genders names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/luxottica">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2021-03-16">March 2021</time><span>about 77.1 million accounts</span></p>
               <h2 class="post-card__title">Luxottica</h2>
@@ -227,7 +270,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="twitter (200m)" data-year="2021" data-classes="email addresses names social media profiles usernames">
             <a class="post-card__link" href="/breaches/twitter200m">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2021-01-01">January 2021</time><span>about 211.5 million accounts</span></p>
               <h2 class="post-card__title">Twitter (200M)</h2>
@@ -235,7 +278,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="cit0day" data-year="2020" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/cit0day">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-11-04">November 2020</time><span>about 226.9 million accounts</span></p>
               <h2 class="post-card__title">Cit0day</h2>
@@ -243,7 +286,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="gravatar" data-year="2020" data-classes="email addresses names usernames">
             <a class="post-card__link" href="/breaches/gravatar">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-10-03">October 2020</time><span>about 114 million accounts</span></p>
               <h2 class="post-card__title">Gravatar</h2>
@@ -251,7 +294,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="nitro" data-year="2020" data-classes="email addresses names passwords">
             <a class="post-card__link" href="/breaches/nitro">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-09-28">September 2020</time><span>about 77.2 million accounts</span></p>
               <h2 class="post-card__title">Nitro</h2>
@@ -259,7 +302,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="wattpad" data-year="2020" data-classes="bios dates of birth email addresses genders geographic locations ip addresses names passwords social media profiles user website urls usernames">
             <a class="post-card__link" href="/breaches/wattpad">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-06-29">June 2020</time><span>about 268.8 million accounts</span></p>
               <h2 class="post-card__title">Wattpad</h2>
@@ -267,7 +310,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="not acxiom" data-year="2020" data-classes="email addresses ip addresses names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/notacxiom">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-06-21">June 2020</time><span>about 51.7 million accounts</span></p>
               <h2 class="post-card__title">Not Acxiom</h2>
@@ -275,7 +318,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="tokopedia" data-year="2020" data-classes="dates of birth email addresses genders names passwords">
             <a class="post-card__link" href="/breaches/tokopedia">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-04-17">April 2020</time><span>about 71.4 million accounts</span></p>
               <h2 class="post-card__title">Tokopedia</h2>
@@ -283,7 +326,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="lead hunter" data-year="2020" data-classes="email addresses genders ip addresses names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/leadhunter">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2020-03-04">March 2020</time><span>about 68.7 million accounts</span></p>
               <h2 class="post-card__title">Lead Hunter</h2>
@@ -291,7 +334,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="data enrichment exposure from pdl customer" data-year="2019" data-classes="email addresses employers geographic locations job titles names phone numbers social media profiles">
             <a class="post-card__link" href="/breaches/pdl">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-10-16">October 2019</time><span>about 622.2 million accounts</span></p>
               <h2 class="post-card__title">Data Enrichment Exposure From PDL Customer</h2>
@@ -299,7 +342,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="zynga" data-year="2019" data-classes="email addresses passwords phone numbers usernames">
             <a class="post-card__link" href="/breaches/zynga">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-09-01">September 2019</time><span>about 172.9 million accounts</span></p>
               <h2 class="post-card__title">Zynga</h2>
@@ -307,7 +350,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="facebook" data-year="2019" data-classes="dates of birth email addresses employers genders geographic locations names phone numbers relationship statuses">
             <a class="post-card__link" href="/breaches/facebook">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-08-01">August 2019</time><span>about 509.5 million accounts</span></p>
               <h2 class="post-card__title">Facebook</h2>
@@ -315,7 +358,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="canva" data-year="2019" data-classes="email addresses geographic locations names passwords usernames">
             <a class="post-card__link" href="/breaches/canva">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-05-24">May 2019</time><span>about 137.3 million accounts</span></p>
               <h2 class="post-card__title">Canva</h2>
@@ -323,7 +366,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="deezer" data-year="2019" data-classes="dates of birth email addresses genders geographic locations ip addresses names spoken languages usernames">
             <a class="post-card__link" href="/breaches/deezer">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-04-22">April 2019</time><span>about 229 million accounts</span></p>
               <h2 class="post-card__title">Deezer</h2>
@@ -331,7 +374,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="verifications.io" data-year="2019" data-classes="dates of birth email addresses employers genders geographic locations ip addresses job titles names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/verificationsio">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-02-25">February 2019</time><span>about 763.1 million accounts</span></p>
               <h2 class="post-card__title">Verifications.io</h2>
@@ -339,7 +382,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="collection #1" data-year="2019" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/collection-1">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2019-01-07">January 2019</time><span>about 772.9 million accounts</span></p>
               <h2 class="post-card__title">Collection #1</h2>
@@ -347,7 +390,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="dubsmash" data-year="2018" data-classes="email addresses geographic locations names passwords phone numbers spoken languages usernames">
             <a class="post-card__link" href="/breaches/dubsmash">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-12-01">December 2018</time><span>about 161.7 million accounts</span></p>
               <h2 class="post-card__title">Dubsmash</h2>
@@ -355,7 +398,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="you've been scraped" data-year="2018" data-classes="email addresses employers geographic locations job titles names social media profiles">
             <a class="post-card__link" href="/breaches/youvebeenscraped">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-10-05">October 2018</time><span>about 66.1 million accounts</span></p>
               <h2 class="post-card__title">You've Been Scraped</h2>
@@ -363,7 +406,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="apollo" data-year="2018" data-classes="email addresses employers geographic locations job titles names phone numbers salutations social media profiles">
             <a class="post-card__link" href="/breaches/apollo">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-07-23">July 2018</time><span>about 125.9 million accounts</span></p>
               <h2 class="post-card__title">Apollo</h2>
@@ -371,7 +414,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="exactis" data-year="2018" data-classes="credit status information dates of birth education levels email addresses ethnicities family structure financial investments genders home ownership statuses income levels ip addresses marital statuses names net worths occupations personal interests phone numbers physical addresses religions spoken languages">
             <a class="post-card__link" href="/breaches/exactis">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-06-01">June 2018</time><span>about 131.6 million accounts</span></p>
               <h2 class="post-card__title">Exactis</h2>
@@ -379,7 +422,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="chegg" data-year="2018" data-classes="email addresses passwords usernames">
             <a class="post-card__link" href="/breaches/chegg">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-04-28">April 2018</time><span>about 40.8 million accounts</span></p>
               <h2 class="post-card__title">Chegg</h2>
@@ -387,7 +430,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="pemiblanc" data-year="2018" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/pemiblanc">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-04-02">April 2018</time><span>about 111 million accounts</span></p>
               <h2 class="post-card__title">Pemiblanc</h2>
@@ -395,7 +438,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="2,844 separate data breaches" data-year="2018" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/2844breaches">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-02-19">February 2018</time><span>about 80.1 million accounts</span></p>
               <h2 class="post-card__title">2,844 Separate Data Breaches</h2>
@@ -403,7 +446,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="myfitnesspal" data-year="2018" data-classes="email addresses ip addresses passwords usernames">
             <a class="post-card__link" href="/breaches/myfitnesspal">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2018-02-01">February 2018</time><span>about 143.6 million accounts</span></p>
               <h2 class="post-card__title">MyFitnessPal</h2>
@@ -411,7 +454,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="myheritage" data-year="2017" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/myheritage">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2017-10-26">October 2017</time><span>about 92 million accounts</span></p>
               <h2 class="post-card__title">MyHeritage</h2>
@@ -419,7 +462,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="anti public combo list" data-year="2016" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/antipublic">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2016-12-16">December 2016</time><span>about 458 million accounts</span></p>
               <h2 class="post-card__title">Anti Public Combo List</h2>
@@ -427,7 +470,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="youku" data-year="2016" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/youku">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2016-12-01">December 2016</time><span>about 91.9 million accounts</span></p>
               <h2 class="post-card__title">Youku</h2>
@@ -435,7 +478,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="dailymotion" data-year="2016" data-classes="email addresses passwords usernames">
             <a class="post-card__link" href="/breaches/dailymotion">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2016-10-20">October 2016</time><span>about 85.2 million accounts</span></p>
               <h2 class="post-card__title">Dailymotion</h2>
@@ -443,7 +486,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="exploit.in" data-year="2016" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/exploitin">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2016-10-13">October 2016</time><span>about 593.4 million accounts</span></p>
               <h2 class="post-card__title">Exploit.In</h2>
@@ -451,7 +494,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="modern business solutions" data-year="2016" data-classes="dates of birth email addresses genders ip addresses job titles names phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/modernbusinesssolutions">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2016-10-08">October 2016</time><span>about 58.8 million accounts</span></p>
               <h2 class="post-card__title">Modern Business Solutions</h2>
@@ -459,7 +502,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="netease" data-year="2015" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/netease">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2015-10-19">October 2015</time><span>about 234.8 million accounts</span></p>
               <h2 class="post-card__title">NetEase</h2>
@@ -467,7 +510,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="rambler" data-year="2014" data-classes="email addresses passwords usernames">
             <a class="post-card__link" href="/breaches/rambler">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2014-03-01">March 2014</time><span>about 91.4 million accounts</span></p>
               <h2 class="post-card__title">Rambler</h2>
@@ -475,7 +518,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="adobe" data-year="2013" data-classes="email addresses password hints passwords usernames">
             <a class="post-card__link" href="/breaches/adobe">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2013-10-04">October 2013</time><span>about 152.4 million accounts</span></p>
               <h2 class="post-card__title">Adobe</h2>
@@ -483,7 +526,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="imesh" data-year="2013" data-classes="email addresses ip addresses passwords usernames">
             <a class="post-card__link" href="/breaches/imesh">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2013-09-22">September 2013</time><span>about 49.5 million accounts</span></p>
               <h2 class="post-card__title">iMesh</h2>
@@ -491,7 +534,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="evite" data-year="2013" data-classes="dates of birth email addresses genders names passwords phone numbers physical addresses">
             <a class="post-card__link" href="/breaches/evite">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2013-08-11">August 2013</time><span>about 101 million accounts</span></p>
               <h2 class="post-card__title">Evite</h2>
@@ -499,7 +542,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="tumblr" data-year="2013" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/tumblr">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2013-02-28">February 2013</time><span>about 65.5 million accounts</span></p>
               <h2 class="post-card__title">tumblr</h2>
@@ -507,7 +550,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="jd" data-year="2013" data-classes="email addresses passwords phone numbers usernames">
             <a class="post-card__link" href="/breaches/jd">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2013-01-01">January 2013</time><span>about 77.4 million accounts</span></p>
               <h2 class="post-card__title">JD</h2>
@@ -515,7 +558,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="netlog" data-year="2012" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/netlog">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2012-11-01">November 2012</time><span>about 49 million accounts</span></p>
               <h2 class="post-card__title">Netlog</h2>
@@ -523,7 +566,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="dropbox" data-year="2012" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/dropbox">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2012-07-01">July 2012</time><span>about 68.6 million accounts</span></p>
               <h2 class="post-card__title">Dropbox</h2>
@@ -531,7 +574,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="linkedin" data-year="2012" data-classes="email addresses passwords">
             <a class="post-card__link" href="/breaches/linkedin">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2012-05-05">May 2012</time><span>about 164.6 million accounts</span></p>
               <h2 class="post-card__title">LinkedIn</h2>
@@ -539,7 +582,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="vk" data-year="2012" data-classes="email addresses names passwords phone numbers">
             <a class="post-card__link" href="/breaches/vk">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2012-01-01">January 2012</time><span>about 93.3 million accounts</span></p>
               <h2 class="post-card__title">VK</h2>
@@ -547,7 +590,7 @@
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
             </a>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-breach data-name="myspace" data-year="2008" data-classes="email addresses passwords usernames">
             <a class="post-card__link" href="/breaches/myspace">
               <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="2008-07-01">July 2008</time><span>about 359.4 million accounts</span></p>
               <h2 class="post-card__title">MySpace</h2>
@@ -556,6 +599,10 @@
             </a>
           </li>
         </ul>
+
+        <p class="micro" id="breach-empty" hidden>
+          No breach matches those filters. <a href="/breaches/">Clear them</a>.
+        </p>
 
         <aside class="callout callout--cta">
           <p class="callout__label">Check yours</p>
@@ -572,7 +619,8 @@
         <p class="micro">
           Last refreshed 2026-12-01. Source:
           <a href="https://haveibeenpwned.com/PwnedWebsites" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
-          Breachbeam is independent and not affiliated with HIBP.
+          Breachbeam is independent and not affiliated with HIBP. New here? Subscribe to the
+          <a href="/breaches/feed.xml">breach feed</a>.
         </p>
       </div>
     </main>
@@ -607,5 +655,6 @@
     </footer>
 
     <script src="/nav.js?v=__V__" defer></script>
+    <script src="/directory.js?v=__V__" defer></script>
   </body>
 </html>

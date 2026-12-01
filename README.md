@@ -195,7 +195,10 @@ npx -p vnu-jar vnu --skip-non-html $(find . -name '*.html' -not -path './node_mo
 ### Breach directory
 
 `/breaches/` is the directory, and every entry has its own page: when it happened, how many accounts,
-what was exposed and what to do about it. `data/breaches.json` is the only source; `npm run blog`
+what was exposed and what to do about it. The index carries a stat strip, a filter bar — free text over
+names and data types, a year, and “only breaches with passwords” — and an RSS feed at
+`/breaches/feed.xml`. Filtering is `directory.js`, plain DOM cut: with JavaScript off every card is
+still listed, and the filters are also honoured as URL parameters (`?q=adobe&passwords=1`). `data/breaches.json` is the only source; `npm run blog`
 (which is the only generator, blog included) rebuilds the pages, the homepage's “Recent breaches”
 strip, the sitemap and the link graph.
 
