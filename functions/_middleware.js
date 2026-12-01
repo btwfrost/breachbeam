@@ -76,7 +76,7 @@ export async function onRequest(context) {
   const response = await context.next();
 
   const type = response.headers.get('content-type') || '';
-  if (!type.includes('text/html') || response.status !== 200) return response;
+  if (!type.includes('text/html')) return response;
 
   const body = await response.text();
   if (!body.includes(PLACEHOLDER)) return response;
@@ -86,7 +86,8 @@ export async function onRequest(context) {
   headers.delete('etag');
 
   return new Response(body.replaceAll(PLACEHOLDER, assetVersion(context.env)), {
-    status: 200,
+    status: response.status,
+    statusText: response.statusText,
     headers,
   });
 }
