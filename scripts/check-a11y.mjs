@@ -180,7 +180,11 @@ try {
     await page.evaluate(() => {
       window.__focusInfo = () => {
         const el = document.activeElement;
-        if (!el || el === document.body) return { tag: 'BODY', name: '', visible: false };
+        // Focus inside a cross-origin frame (the Turnstile widget) reports as the
+        // body or the iframe itself, and its tab order is not ours to fix.
+        if (!el || el === document.body || el.tagName === 'IFRAME' || el.closest('.cf-turnstile')) {
+          return { tag: el && el.tagName === 'IFRAME' ? 'IFRAME' : 'BODY', name: '', id: '', visible: true, external: true };
+        }
         const style = getComputedStyle(el);
         const rect = el.getBoundingClientRect();
         const label =
@@ -201,22 +205,30 @@ try {
 
     const tabWalk = async (count, label) => {
       const seen = [];
+      const ids = new Set();
       const invisible = [];
       for (let i = 0; i < count; i += 1) {
         await page.keyboard.press('Tab');
         const info = await page.evaluate(() => window.__focusInfo());
-        seen.push(`${info.tag}${info.id ? '#' + info.id : ''}${info.name ? ' "' + info.name + '"' : ''}`);
-        if (!info.visible) invisible.push(`${info.tag}${info.id ? '#' + info.id : ''}${info.name ? ' "' + info.name + '"' : ''}`);
+        const describe = `${info.tag}${info.id ? '#' + info.id : ''}${info.name ? ' "' + info.name + '"' : ''}`;
+        seen.push(info.external ? '[third-party or end of document]' : describe);
+        if (info.id) ids.add('#' + info.id);
+        if (!info.visible && !info.external) invisible.push(describe);
       }
       notes.push(`${label} focus order: ${seen.join(' → ')}`);
       if (invisible.length) {
         failures.push(`${label}: ${invisible.length} focus stop(s) with no visible indicator: ${invisible.join(', ')}`);
       }
-      return seen;
+      return ids;
     };
 
     // 1. The empty state must be reachable and must not leak focus into hidden panels.
-    await tabWalk(24, 'Homepage');
+    const homeIds = await tabWalk(24, 'Homepage');
+    for (const required of ['#tab-upload', '#sample-btn', '#email-input', '#email-submit']) {
+      if (!homeIds.has(required)) {
+        failures.push(`Keyboard: ${required} is not reachable by tabbing from the top of the homepage`);
+      }
+    }
 
     // 2. Keyboard-only scan: activate the sample list, then the scan button.
     const activate = async (selector, key = 'Enter') => {
@@ -259,6 +271,9 @@ try {
 
       // 4. Results controls must be reachable and operable.
       const stops = await tabWalk(14, 'Results');
+      for (const required of ['#export-btn', '#share-btn', '#reset-btn', '#search-input']) {
+        if (!stops.has(required)) failures.push(`Keyboard: ${required} is not reachable in the results view`);
+      }
 
       await page.evaluate(() => document.querySelector('[data-reveal]').focus());
       const beforeReveal = await page.evaluate(() => document.querySelector('[data-reveal]').getAttribute('aria-pressed'));
@@ -294,7 +309,7 @@ try {
       if (afterReset.tag === 'BODY') {
         failures.push('Keyboard: focus is lost to <body> after Start over');
       }
-      if (stops.length === 0) failures.push('Keyboard: no focusable controls in the results state');
+
     }
 
     await page.close();
