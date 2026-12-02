@@ -107,6 +107,11 @@ await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
 // credentials. They take the same hashing and range-lookup path.
 const list = Array.from({ length: count }, (_, index) => `lat${index}-${Math.random().toString(36).slice(2, 12)}`).join('\n');
 
+const startedAt = Date.now();
+const heartbeat = setInterval(() => {
+  process.stderr.write(`still running: ${Math.round((Date.now() - startedAt) / 1000)} s\n`);
+}, 30000);
+
 const trace = await page.evaluate(async (value) => {
   const line = document.getElementById('progress-eta');
   // The stat tile only fills in when the scan finishes; the label carries the
@@ -147,6 +152,7 @@ const trace = await page.evaluate(async (value) => {
   };
 }, list);
 
+clearInterval(heartbeat);
 await browser.close();
 
 const parse = (text) => {
@@ -168,6 +174,7 @@ const estimates = trace.samples
     return {
       t: sample.t,
       eta: sample.eta,
+      left: sample.left,
       actual,
       error: actual > 0 ? Math.round(((sample.left - actual) / actual) * 100) : null,
       minutes: /min left/.test(sample.eta),
@@ -179,6 +186,19 @@ const absolute = estimates.filter((row) => row.error !== null).map((row) => Math
 const median = absolute.length ? absolute[Math.floor(absolute.length / 2)] : null;
 const minuteBand = estimates.filter((row) => row.minutes);
 const seconds = trace.total / 1000;
+
+// How much the displayed figure moves between samples. A burst that the window
+// failed to absorb shows up here as a large jump, not as a bad median.
+const jumps = [];
+for (let index = 1; index < estimates.length; index += 1) {
+  const previous = estimates[index - 1];
+  const current = estimates[index];
+  if (current.t - previous.t > 2000) continue;
+  jumps.push(Math.abs(current.left - previous.left) / Math.max(current.left, previous.left, 1));
+}
+jumps.sort((a, b) => a - b);
+const jumpMedian = jumps.length ? Math.round(jumps[Math.floor(jumps.length / 2)] * 100) : null;
+const jumpWorst = jumps.length ? Math.round(jumps.at(-1) * 100) : null;
 
 const lastSample = trace.samples.at(-1) || { scanned: 0 };
 const scanned = trace.finished ? trace.scanned : String(lastSample.scanned);
@@ -196,6 +216,7 @@ console.log(`first estimate:  ${estimates.length ? `${estimates[0].eta} at ${(es
 console.log(`last estimate:   ${estimates.length ? `${estimates.at(-1).eta} at ${(estimates.at(-1).t / 1000).toFixed(1)} s, actual ${(estimates.at(-1).actual / 1000).toFixed(1)} s` : 'never shown'}`);
 console.log(`minute band:     ${minuteBand.length ? `${minuteBand.length} samples, e.g. ${minuteBand[0].eta} at ${(minuteBand[0].t / 1000).toFixed(1)} s, actual ${(minuteBand[0].actual / 1000).toFixed(1)} s (${minuteBand[0].error}%)` : 'never reached'}`);
 console.log(`few-seconds:     ${floorSamples} samples (no number claimed)`);
+console.log(`stability:       median ${jumpMedian === null ? 'n/a' : `${jumpMedian}%`} change per sample, worst ${jumpWorst === null ? 'n/a' : `${jumpWorst}%`}`);
 if (trace.banner) console.log(`banner:          ${trace.banner}`);
 if (trace.note) console.log(`note:            ${trace.note}`);
 

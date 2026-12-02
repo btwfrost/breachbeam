@@ -642,7 +642,11 @@ function renderProgress() {
    (connection setup, CPU warm-up) and the API answers unevenly, so a running
    average from the first item lags reality for most of the scan. The window
    below forgets the slow start as it goes. */
-const ETA_WINDOW = 60;
+// On a throttled 5,000-password run a 60-completion window spanned about four
+// seconds, so one slow stretch swung the reading between 3 and 5 minutes. A
+// hundred and twenty completions covers eight seconds at that speed and eleven
+// groups, which is wide enough for the median to outvote a short slowdown.
+const ETA_WINDOW = 120;
 const ETA_GROUP = 10;
 
 function noteProgress() {
