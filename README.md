@@ -26,7 +26,7 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `privacy.html` · `terms.html` · `security.html` · `contact.html` | Legal, security and contact pages |
 | `404.html` | Custom not-found page |
 | `styles.css` | The whole design system, one file |
-| `app.js` | Parsing, SHA-1 hashing, k-anonymity lookups, results, redacted CSV export |
+| `app.js` | Parsing, SHA-1 hashing, k-anonymity lookups, results, printable PDF report and redacted CSV export |
 | `contact.js` | Contact-form client (posts same-origin to the Pages Function) |
 | `email.js` | Email-check client (posts an address to `/api/email`) |
 | `functions/api/contact.js` | Cloudflare Pages Function that emails the contact form |
@@ -225,7 +225,7 @@ usable HTML and a contrast regression never shows up in a diff.
   `scripts/` and the Markdown in `blog/posts/`), loads each in headless Chrome and runs axe-core at
   WCAG 2.1 AA. It then drives the scanner with nothing but keys: ArrowRight onto the paste tab, Tab
   into the textarea, a typed list, Tab to Scan list and Enter → the results controls → a reveal
-  toggle → share → download report → start over. It fails on an axe violation, on a focus stop with
+  toggle → share → PDF report → CSV → start over. It fails on an axe violation, on a focus stop with
   no visible indicator, on a control that cannot be reached by tabbing, and on focus falling back
   to `<body>` when a panel swaps.
 - **Phone** — the same script reloads every page at 390×844 with touch emulation (plus the paste tab

@@ -905,16 +905,19 @@ function renderTable() {
 
 function renderResults() {
   const total = state.results.length;
-  const breached = state.results.filter((result) => result.count > 0).length;
+  // Entries, not unique passwords: a password saved on five sites is one row
+  // here and five rows in a vault, which is why Vaultwarden can say 55 while
+  // this page says 15. Both numbers are shown so they reconcile.
+  const entriesTotal = state.results.reduce((sum, result) => sum + result.occurrences, 0);
+  const breachedList = state.results.filter((result) => result.count > 0);
+  const breached = breachedList.length;
+  const breachedEntries = breachedList.reduce((sum, result) => sum + result.occurrences, 0);
   const commonOnly = state.results.filter(
     (result) => result.count === 0 && result.common
   ).length;
   const reused = state.results.filter((result) => result.reused).length;
   const weak = state.results.filter((result) => result.strength.level === 'weak').length;
   const failed = state.results.filter((result) => result.count === null).length;
-  const flagged = state.results.filter(
-    (result) => result.count > 0 || result.common || result.count === null
-  ).length;
 
   renderGauge(breached, total);
 
@@ -923,17 +926,31 @@ function renderResults() {
   el['stat-reused'].textContent = fmt(reused);
   el['stat-weak'].textContent = fmt(weak);
 
+  const breachedSub = el['stat-breached-sub'];
+  if (breachedSub) {
+    breachedSub.textContent = breached > 0
+      ? `${fmt(breachedEntries)} of ${fmt(entriesTotal)} ${plural(entriesTotal, 'entry', 'entries')}`
+      : '';
+    breachedSub.hidden = breached === 0;
+  }
+
   paintStat(el['stat-breached'], breached, 'danger');
   paintStat(el['stat-reused'], reused, 'warn');
   paintStat(el['stat-weak'], weak, 'warn');
 
   let headline;
-  if (flagged === 0) {
+  if (breached === 0 && commonOnly === 0 && failed === 0) {
     headline = 'None of these passwords appear in known breaches.';
   } else if (failed === total) {
     headline = `None of the ${fmt(total)} passwords could be checked.`;
+  } else if (breached === 0) {
+    headline = `${fmt(commonOnly)} ${plural(
+      commonOnly,
+      'password is',
+      'passwords are'
+    )} on the common-password list.`;
   } else {
-    headline = `${fmt(flagged)} of ${fmt(total)} ${plural(
+    headline = `${fmt(breached)} of ${fmt(total)} ${plural(
       total,
       'password appears',
       'passwords appear'
@@ -941,7 +958,12 @@ function renderResults() {
   }
 
   const notes = [];
-  notes.push(`${fmt(total)} checked in ${(state.duration / 1000).toFixed(1)}s`);
+  if (breached > 0) {
+    notes.push(
+      `${fmt(breachedEntries)} of ${fmt(entriesTotal)} ${plural(entriesTotal, 'entry', 'entries')} affected`
+    );
+  }
+  notes.push(`${fmt(total)} unique checked in ${(state.duration / 1000).toFixed(1)}s`);
   if (reused > 0) notes.push(`${fmt(reused)} reused across entries`);
   if (weak > 0) notes.push(`${fmt(weak)} too weak`);
   if (commonOnly > 0) notes.push(`${fmt(commonOnly)} on the common-password list`);
@@ -1078,6 +1100,7 @@ function showError(message, tone) {
 }
 
 function resetAll() {
+  if (el['report-overlay'] && !el['report-overlay'].hidden) closeReport();
   state.phase = 'input';
   state.entries = [];
   state.results = [];
@@ -1450,6 +1473,215 @@ function downloadReport() {
 }
 
 /* ==========================================================================
+   Printable report — labels, lengths and counts, never a password
+   ========================================================================== */
+function reportEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function reportSignals(result) {
+  const signals = [];
+  if (result.count === null) signals.push('not checked');
+  else if (result.count > 0) signals.push(result.count >= 50 ? 'widely leaked' : 'leaked');
+  else signals.push('not in breaches');
+  if (result.common) signals.push('common');
+  if (result.reused) signals.push(`reused ×${result.occurrences}`);
+  if (result.strength.level === 'weak') signals.push('weak');
+  return signals.join(' · ');
+}
+
+const REPORT_LIMIT = 100;
+
+function buildReport() {
+  const sheet = el['report-sheet'];
+  const results = [...state.results].sort(compareResults);
+  const total = results.length;
+  const entriesTotal = results.reduce((sum, result) => sum + result.occurrences, 0);
+  const breachedList = results.filter((result) => result.count > 0);
+  const breached = breachedList.length;
+  const breachedEntries = breachedList.reduce((sum, result) => sum + result.occurrences, 0);
+  const reused = results.filter((result) => result.reused).length;
+  const weak = results.filter((result) => result.strength.level === 'weak').length;
+  const unchecked = results.filter((result) => result.count === null).length;
+  const percent = total ? Math.round((breached / total) * 100) : 0;
+  const now = new Date();
+
+  sheet.replaceChildren();
+
+  const head = reportEl('header', 'r-head');
+  head.append(
+    reportEl('p', 'r-brand', 'BREACHBEAM'),
+    reportEl('p', 'r-kicker', 'Password exposure report'),
+    reportEl(
+      'p',
+      'r-meta',
+      `${now.toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })} · ${now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} · breachbeam.com`
+    )
+  );
+
+  const title = reportEl('h1', 'r-title');
+  title.id = 'report-title';
+  title.textContent =
+    breached === 0
+      ? 'No password in this list appears in known breach data'
+      : `${fmt(breached)} of ${fmt(total)} unique ${plural(
+          total,
+          'password',
+          'passwords'
+        )} ${plural(breached, 'appears', 'appear')} in known breach data`;
+
+  const lede = reportEl('p', 'r-lede');
+  if (breached === 0) {
+    lede.textContent = `All ${fmt(total)} unique passwords in ${fmt(entriesTotal)} ${plural(
+      entriesTotal,
+      'entry',
+      'entries'
+    )} were checked against Pwned Passwords. Not being in the dataset is not proof of safety — short or patterned passwords are still guessable.`;
+  } else {
+    lede.textContent = `Those ${fmt(breached)} unique ${plural(
+      breached,
+      'password covers',
+      'passwords cover'
+    )} ${fmt(breachedEntries)} of the ${fmt(entriesTotal)} ${plural(
+      entriesTotal,
+      'entry',
+      'entries'
+    )} in the file. Password managers count items — Vaultwarden and Bitwarden would report ${fmt(
+      breachedEntries
+    )} — while this report counts each password once and shows where it is reused.`;
+  }
+
+  const stats = reportEl('div', 'r-stats');
+  const statCells = [
+    [`${percent}%`, 'of unique passwords breached'],
+    [fmt(breached), 'unique passwords breached'],
+    [fmt(breachedEntries), 'entries affected'],
+    [fmt(unchecked), 'not checked'],
+  ];
+  for (const [value, label] of statCells) {
+    const cell = reportEl('div', 'r-stat');
+    cell.append(reportEl('span', 'r-stat__value', value), reportEl('span', 'r-stat__label', label));
+    stats.appendChild(cell);
+  }
+
+  const ledger = reportEl('div', 'r-ledger');
+  for (const [label, value] of [
+    ['Passwords checked', fmt(total)],
+    ['Entries in the file', fmt(entriesTotal)],
+    ['Reused passwords', fmt(reused)],
+    ['Weak passwords', fmt(weak)],
+    ['Breach data', 'Pwned Passwords (SHA-1 prefix lookup)'],
+    ['Run time', `${(state.duration / 1000).toFixed(1)}s in this browser`],
+  ]) {
+    const row = reportEl('div', 'r-ledger__row');
+    row.append(reportEl('span', 'r-ledger__label', label), reportEl('span', 'r-ledger__value', value));
+    ledger.appendChild(row);
+  }
+
+  const tableTitle = reportEl('h2', 'r-h2', 'Findings');
+  const shown = results.slice(0, REPORT_LIMIT);
+  const table = reportEl('table', 'r-table');
+  const thead = reportEl('thead');
+  const headRow = reportEl('tr');
+  for (const heading of ['Password', 'Label', 'Breach count', 'Signals']) {
+    headRow.appendChild(reportEl('th', '', heading));
+  }
+  thead.appendChild(headRow);
+
+  const tbody = reportEl('tbody');
+  for (const result of shown) {
+    const row = reportEl('tr');
+    row.className = result.count > 0 ? 'is-danger' : '';
+    const cells = [
+      [
+        reportEl(
+          'td',
+          'r-pw',
+          `${'•'.repeat(Math.min(Math.max(result.password.length, 6), 14))} ${result.password.length}`
+        ),
+        'Password',
+      ],
+      [reportEl('td', 'r-label', result.labelText || '(unlabelled)'), 'Label'],
+      [
+        reportEl(
+          'td',
+          'r-num',
+          result.count === null ? 'not checked' : result.count > 0 ? fmt(result.count) : '0'
+        ),
+        'Breaches',
+      ],
+      [reportEl('td', 'r-signals', reportSignals(result)), 'Signals'],
+    ];
+    for (const [cell, label] of cells) {
+      cell.dataset.label = label;
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+  table.append(thead, tbody);
+
+  const tableNote = reportEl(
+    'p',
+    'r-note',
+    results.length > shown.length
+      ? `Showing the ${REPORT_LIMIT} highest-risk of ${fmt(results.length)} unique passwords, most exposed first. The CSV download contains every row.`
+      : `All ${fmt(results.length)} unique ${plural(results.length, 'password', 'passwords')}, most exposed first.`
+  );
+
+  const method = reportEl('section', 'r-method');
+  method.append(
+    reportEl('h2', 'r-h2', 'How this was checked'),
+    reportEl(
+      'p',
+      undefined,
+      'Every password was hashed with SHA-1 in this browser. Only the first five characters of each hash were sent to api.pwnedpasswords.com, the k-anonymity range API; the rest of the hash never left the tab. The complete password was never uploaded, stored or logged, and this page sets no cookies.'
+    ),
+    reportEl(
+      'p',
+      undefined,
+      'Breach counts are the number of times that password appears in the Pwned Passwords dataset. Common-password and reuse flags are computed locally. “Not checked” means the API did not answer for that prefix — it is never treated as clean.'
+    )
+  );
+
+  const foot = reportEl('footer', 'r-foot');
+  foot.append(
+    reportEl(
+      'p',
+      undefined,
+      `Generated in ${now.toLocaleString()} by Breachbeam. This report contains labels, lengths and counts — never a password.`
+    ),
+    reportEl('p', 'r-foot__url', 'breachbeam.com')
+  );
+
+  sheet.append(head, title, lede, stats, ledger, tableTitle, table, tableNote, method, foot);
+}
+
+function openReport() {
+  if (!state.results.length) return;
+  buildReport();
+  state.reportReturn = document.activeElement;
+  document.body.classList.add('is-reporting');
+  el['report-overlay'].hidden = false;
+  el['report-print'].focus();
+}
+
+function closeReport() {
+  el['report-overlay'].hidden = true;
+  document.body.classList.remove('is-reporting');
+  if (state.reportReturn && typeof state.reportReturn.focus === 'function') {
+    state.reportReturn.focus();
+  }
+  state.reportReturn = null;
+}
+
+/* ==========================================================================
    Wiring
    ========================================================================== */
 function cacheElements() {
@@ -1488,9 +1720,15 @@ function cacheElements() {
     'results-empty',
     'table-count',
     'results-note',
+    'stat-breached-sub',
+    'report-btn',
     'export-btn',
     'share-btn',
     'reset-btn',
+    'report-overlay',
+    'report-sheet',
+    'report-print',
+    'report-close',
   ];
   for (const id of ids) el[id] = document.getElementById(id);
 }
@@ -1632,6 +1870,25 @@ function wireResults() {
   el['search-input'].addEventListener('input', () => {
     state.query = el['search-input'].value;
     renderTable();
+  });
+
+  el['report-btn'].addEventListener('click', openReport);
+  el['report-print'].addEventListener('click', () => window.print());
+  el['report-close'].addEventListener('click', closeReport);
+  el['report-overlay'].addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeReport();
+      return;
+    }
+    // Keep Tab inside the dialog while it is open.
+    if (event.key !== 'Tab') return;
+    const focusable = [el['report-print'], el['report-close']];
+    const index = focusable.indexOf(document.activeElement);
+    if (index === -1) return;
+    event.preventDefault();
+    const next = event.shiftKey ? index - 1 : index + 1;
+    focusable[(next + focusable.length) % focusable.length].focus();
   });
 
   el['export-btn'].addEventListener('click', downloadReport);

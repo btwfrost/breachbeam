@@ -111,6 +111,14 @@
               },
               {
                 "@type": "Question",
+                "name": "Why does my password manager show more leaked passwords?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Password managers such as Vaultwarden and Bitwarden count vault items. A login saved twice counts twice, and one reused password counts once per site, so a vault with 55 affected items can hold 15 unique passwords. Breachbeam counts unique passwords, then shows how many entries they cover — both numbers appear on screen and in the PDF report."
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Do you keep the results?",
                 "acceptedAnswer": {
                   "@type": "Answer",
@@ -392,9 +400,13 @@
                   <p id="verdict-sub"></p>
                 </div>
                 <div class="verdict__actions">
-                  <button class="btn btn--primary btn--sm" id="export-btn" type="button">
+                  <button class="btn btn--primary btn--sm" id="report-btn" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M9.5 12h5M9.5 15.5h5" /></svg>
+                    PDF report
+                  </button>
+                  <button class="btn btn--ghost btn--sm" id="export-btn" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5" /><path d="M4 18v1.5A2.5 2.5 0 0 0 6.5 22h11a2.5 2.5 0 0 0 2.5-2.5V18" /></svg>
-                    Download report
+                    CSV
                   </button>
                   <button class="btn btn--ghost btn--sm" id="share-btn" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7" /><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /></svg>
@@ -411,7 +423,8 @@
                 </div>
                 <div class="stat stat--danger">
                   <span class="stat__num" id="stat-breached">0</span>
-                  <span class="stat__label">in breaches</span>
+                  <span class="stat__label">passwords breached</span>
+                  <span class="stat__sub" id="stat-breached-sub" hidden></span>
                 </div>
                 <div class="stat stat--warn">
                   <span class="stat__num" id="stat-reused">0</span>
@@ -858,6 +871,15 @@
               </p>
             </details>
             <details>
+              <summary>Why does my password manager show more leaked passwords?</summary>
+              <p>
+                Password managers such as Vaultwarden and Bitwarden count vault items. A login saved
+                twice counts twice, and one reused password counts once per site, so a vault with 55
+                affected items can hold 15 unique passwords. Breachbeam counts unique passwords, then
+                shows how many entries they cover — both numbers appear on screen and in the PDF report.
+              </p>
+            </details>
+            <details>
               <summary>Do you keep the results?</summary>
               <p>
                 Nothing is persisted. There is no database, no localStorage and no cookie. Refreshing
@@ -960,6 +982,23 @@
     <noscript>
       <div class="noscript">Breachbeam needs JavaScript to hash passwords locally. Nothing would work — or be private — without it.</div>
     </noscript>
+
+    <!-- Printable report. Built from the results in this tab, never from a server. -->
+    <div
+      class="report"
+      id="report-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-title"
+      hidden
+    >
+      <div class="report__bar">
+        <p class="report__hint">Choose “Save as PDF” in the print dialog.</p>
+        <button class="btn btn--primary btn--sm" id="report-print" type="button">Print / Save as PDF</button>
+        <button class="btn btn--ghost btn--sm" id="report-close" type="button">Close</button>
+      </div>
+      <div class="report__sheet" id="report-sheet"></div>
+    </div>
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script src="parse.js?v=__V__" defer></script>
