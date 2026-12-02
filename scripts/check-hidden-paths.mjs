@@ -140,9 +140,12 @@ const allowed = [
   '/sitemap.xml',
   '/breaches/feed.xml',
   '/assets/favicon.svg',
+  '/assets/og.jpg',
+  '/assets/og/adobe.jpg',
+  '/favicon.ico',
   '/blog/',
   '/blog/what-is-k-anonymity.html',
-  '/assets/og.png',
+  '/api/',
 ];
 
 let failures = 0;
