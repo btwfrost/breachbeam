@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What a stealer log is — and why it is not a company breach</title>
+    <meta name="description" content="Stealer logs are collections of logins lifted from infected devices by malware. They are not breaches of one company, and they are the most reusable credentials in circulation.">
+    <meta name="theme-color" content="#08090b">
+    <link rel="canonical" href="https://breachbeam.com/breaches/stealer-logs/">
+    <meta property="og:site_name" content="Breachbeam">
+    <meta property="og:title" content="What a stealer log is — and why it is not a company breach">
+    <meta property="og:description" content="Stealer logs are collections of logins lifted from infected devices by malware. They are not breaches of one company, and they are the most reusable credentials in circulation.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://breachbeam.com/breaches/stealer-logs/">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://breachbeam.com/"},{"@type":"ListItem","position":2,"name":"Breaches","item":"https://breachbeam.com/breaches/"},{"@type":"ListItem","position":3,"name":"Stealer logs","item":"https://breachbeam.com/breaches/stealer-logs/"}]}</script>
+  </head>
+  <body class="page-doc">
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog/">Blog</a>
+          <a href="/breaches">Breaches</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">Stealer logs</span>
+        </nav>
+
+        <header class="page-head">
+          <p class="eyebrow">Explainer</p>
+          <h1 class="page-head__title">A stealer log is not a company breach</h1>
+          <p class="page-head__lede">
+            Most entries in the directory are a company losing a database. These are different: malware on
+            someone's own computer wrote down their logins, and the file was sold.
+          </p>
+        </header>
+
+        <div class="prose">
+          <h2 id="what-it-is">What is in one</h2>
+          <p>
+            An <strong>infostealer</strong> is malware that runs on a person's computer and copies what a
+            browser has saved: usernames, passwords, cookies, autofill entries and sometimes card numbers.
+            The output is a text file — a stealer log — listing a URL and the credentials used there for
+            every site the browser had stored.
+          </p>
+          <p>
+            Because the machine belonged to one person, a single log can contain logins for hundreds of
+            different companies. That is why these records have no domain and no company to notify: nobody
+            was breached in the way a database breach means it.
+          </p>
+
+          <h2 id="why-it-matters">Why they matter more than one breach</h2>
+          <p>
+            A stolen password hash has to be cracked. A stealer log has the password in plain text, together
+            with the site it belongs to, already paired. Nothing needs to be broken — the log is a working
+            list of logins, which is exactly what credential stuffing consumes.
+          </p>
+          <p>
+            Cookies are the quieter problem: a stolen session cookie can let someone into an account without
+            ever knowing the password, which is why signing out of active sessions matters as much as
+            changing it.
+          </p>
+
+          <h2 id="what-to-do">If your address is in one</h2>
+          <ol>
+            <li>Change the passwords saved in the browser on that device, from a different device.</li>
+            <li>Scan the device for malware before using it to sign in anywhere again.</li>
+            <li>Sign out of active sessions for the accounts that matter, then sign back in.</li>
+            <li>Turn on two-factor authentication, and prefer an app or a security key over SMS.</li>
+            <li>Check the address in the scanner: one infected device usually means more than one site.</li>
+          </ol>
+
+          <h2 id="in-this-directory">Stealer logs in this directory</h2>
+          <ul class="related__list">
+            <li><a href="/breaches/alienstealerlogs">ALIEN TXTBASE Stealer Logs</a><span class="related__date">about 284.1 million accounts</span></li>
+            <li><a href="/breaches/synthientstealerlogthreatdata">Synthient Stealer Log Threat Data</a><span class="related__date">about 183 million accounts</span></li>
+            <li><a href="/breaches/datatrollstealerlogs">Data Troll Stealer Logs</a><span class="related__date">about 109.5 million accounts</span></li>
+            <li><a href="/breaches/stealerlogsjan2025">Stealer Logs, Jan 2025</a><span class="related__date">about 71 million accounts</span></li>
+            <li><a href="/breaches/june2026stealerlogs">June 2026 Stealer Logs</a><span class="related__date">about 56.3 million accounts</span></li>
+          </ul>
+          <p class="micro">
+            Counts follow Have I Been Pwned. A log is dated by when it appeared, not by when any one
+            machine was infected.
+          </p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Check</p>
+          <p>Scan the passwords you still use, or look up an address against the full index.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan a password list</a>
+            <a class="btn btn--ghost" href="/breaches/by-the-numbers/">By the numbers</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog/">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>

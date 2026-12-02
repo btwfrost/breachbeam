@@ -25,6 +25,7 @@ import { join } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FILE = join(ROOT, 'data', 'breaches.json');
+const INDEX_FILE = join(ROOT, 'data', 'index.json');
 const MAX_ENTRIES = 60;
 const MIN_ACCOUNTS = 1_000_000;
 
@@ -101,21 +102,55 @@ const sentenceList = (items) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 /**
+ * What kind of incident this is.
+ *
+ * HIBP marks stealer logs explicitly. Combolists are not a breach of anything at
+ * all — they are collections of credentials from earlier breaches — and saying
+ * otherwise is simply wrong, so the name is used to catch the obvious ones.
+ */
+const kindOf = (record, name) => {
+  if (record.IsStealerLog === true) return 'stealer';
+  if (/combo|combolist|separate data breaches/i.test(name)) return 'combo';
+  return 'breach';
+};
+
+/**
  * Our own summary, from the facts.
  *
  * HIBP ships a written description with every record, and republishing those
  * wholesale would be copying someone else's prose — so only the facts travel:
  * the date, the scale and what was exposed, in a sentence this site wrote.
+ *
+ * A stealer log is not a company being breached, and a combolist is not either.
+ * Both used to get the same "suffered a data breach" sentence, which read fine
+ * and was false; the wording below depends on what the record actually is.
  */
-const summarise = (name, date, accounts, dataClasses, verified) => {
+const summarise = (name, date, accounts, dataClasses, verified, kind) => {
   const [year, month] = date.split('-');
   const when = `${MONTHS[Number(month) - 1]} ${year}`;
   const exposed = dataClasses.length
     ? `, including ${sentenceList(dataClasses.slice(0, 4).map((item) => item.toLowerCase()))}`
     : '';
-  return `In ${when}, ${name} suffered a data breach that exposed about ${round(accounts)} accounts${exposed}.${
-    verified === false ? ' Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.' : ''
-  }`;
+  const unverified =
+    verified === false
+      ? ' Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.'
+      : '';
+
+  if (kind === 'stealer') {
+    // "June 2026 Stealer Logs" already carries the date; naming it twice reads badly.
+    const lead = name.includes(String(year)) ? name : `${name}, published in ${when},`;
+    return `${lead} is a collection of credentials lifted from infected devices by infostealer malware: about ${round(
+      accounts
+    )} account${accounts === 1 ? '' : 's'}${exposed}. It is not a breach of one company — a single log holds logins for hundreds of different sites.${unverified}`;
+  }
+
+  if (kind === 'combo') {
+    return `${name} is not a breach of one company: it is a compilation of credentials assembled from earlier breaches, circulating since ${when}, with about ${round(
+      accounts
+    )} entries${exposed}. Every pair in it was already exposed somewhere else.${unverified}`;
+  }
+
+  return `In ${when}, ${name} suffered a data breach that exposed about ${round(accounts)} accounts${exposed}.${unverified}`;
 };
 
 /** HIBP record → the shape this site publishes. */
@@ -127,16 +162,95 @@ function toEntry(record) {
   const accounts = Number(record.PwnCount) || 0;
   const verified = record.IsVerified !== false;
   const dataClasses = Array.isArray(record.DataClasses) ? record.DataClasses.filter(Boolean) : [];
+  const added = String(record.AddedDate || '').slice(0, 10);
+  const kind = kindOf(record, name);
   return {
     name,
     slug: slugify(record.Name || name),
     hibp: String(record.Name || name).replace(/[^A-Za-z0-9]/g, ''),
     domain: String(record.Domain || ''),
     date,
+    // When the record appeared in the catalogue, which is not when the breach
+    // happened: a 2013 breach can be added in 2026, and the feed has to say so.
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(added) ? { added } : {}),
+    kind,
     accounts,
     verified,
     dataClasses,
-    summary: summarise(name, date, accounts, dataClasses, verified),
+    summary: summarise(name, date, accounts, dataClasses, verified, kind),
+  };
+}
+
+/** Records that are fit to be counted at all: real, public and dated. */
+const countable = (record) =>
+  record &&
+  !record.IsSensitive &&
+  !record.IsFabricated &&
+  !record.IsRetired &&
+  !record.IsSpamList &&
+  !record.IsMalware &&
+  /^\d{4}-\d{2}/.test(String(record.BreachDate || '')) &&
+  Number(record.PwnCount) > 0;
+
+/**
+ * Aggregate statistics over the whole catalogue — numbers only, no records.
+ *
+ * The directory publishes 60-odd breaches because that is what a reader can
+ * use; the Index answers "what does the whole catalogue add up to", which is a
+ * question nobody else answers from this data. Only derived figures travel, so
+ * this is not a redistribution of HIBP's records.
+ */
+function buildIndex(catalogue) {
+  const records = catalogue.filter(countable);
+  const has = (record, dataClass) =>
+    Array.isArray(record.DataClasses) && record.DataClasses.includes(dataClass);
+
+  const counts = records.map((record) => Number(record.PwnCount)).sort((a, b) => a - b);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const median = counts.length ? counts[Math.floor(counts.length / 2)] : 0;
+  const largest = records.reduce(
+    (best, record) => (Number(record.PwnCount) > Number(best.PwnCount || 0) ? record : best),
+    records[0] || {}
+  );
+
+  const years = new Map();
+  for (const record of records) {
+    const year = String(record.BreachDate).slice(0, 4);
+    const row = years.get(year) || { year, breaches: 0, accounts: 0, passwords: 0, stealerLogs: 0 };
+    row.breaches += 1;
+    row.accounts += Number(record.PwnCount);
+    if (has(record, 'Passwords')) row.passwords += 1;
+    if (record.IsStealerLog === true) row.stealerLogs += 1;
+    years.set(year, row);
+  }
+
+  const classes = new Map();
+  for (const record of records) {
+    const unique = new Set(Array.isArray(record.DataClasses) ? record.DataClasses : []);
+    for (const name of unique) classes.set(name, (classes.get(name) || 0) + 1);
+  }
+
+  return {
+    generated: new Date().toISOString().slice(0, 10),
+    source: 'Have I Been Pwned',
+    records: records.length,
+    accounts: total,
+    median,
+    largest: {
+      name: String(largest.Title || largest.Name || ''),
+      date: String(largest.BreachDate || '').slice(0, 10),
+      accounts: Number(largest.PwnCount) || 0,
+    },
+    withPasswords: records.filter((record) => has(record, 'Passwords')).length,
+    withEmail: records.filter((record) => has(record, 'Email addresses')).length,
+    withCard: records.filter((record) => has(record, 'Partial credit card data')).length,
+    withGovernmentId: records.filter((record) => has(record, 'Government issued IDs')).length,
+    stealerLogs: records.filter((record) => record.IsStealerLog === true).length,
+    years: [...years.values()].sort((a, b) => (a.year < b.year ? -1 : 1)),
+    dataClasses: [...classes.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12),
   };
 }
 
@@ -186,7 +300,25 @@ async function main() {
   const keep = new Map();
   for (const entry of usable.slice(0, MAX_ENTRIES)) keep.set(identity(entry), entry);
   // Never drop an entry a human has written about, even if it fell out of the cap.
-  for (const [id, entry] of curated) if (!keep.has(id)) keep.set(id, entry);
+  // It still takes its facts from the catalogue, so a curated page keeps its
+  // prose without silently losing the date it was added or what kind it is.
+  const facts = new Map(usable.map((entry) => [identity(entry), entry]));
+  for (const [id, entry] of curated) {
+    if (keep.has(id)) continue;
+    const fresh = facts.get(id);
+    keep.set(
+      id,
+      fresh
+        ? {
+            ...fresh,
+            slug: entry.slug || fresh.slug,
+            summary: entry.summary || fresh.summary,
+            verified: entry.verified === false ? false : fresh.verified,
+            curated: true,
+          }
+        : entry
+    );
+  }
 
   let added = 0;
   let updated = 0;
@@ -204,6 +336,13 @@ async function main() {
       merged.verified = previous.verified === false ? false : entry.verified;
       merged.curated = true;
     }
+    // Human-set fields the catalogue cannot supply. `kindOverride` exists
+    // because a combolist's name often does not say so — Exploit.In is a
+    // compilation, and HIBP has no flag for that.
+    for (const field of ['related', 'kindOverride']) {
+      if (previous[field] !== undefined) merged[field] = previous[field];
+    }
+    if (previous.kindOverride) merged.kind = previous.kindOverride;
     if (JSON.stringify(merged) !== JSON.stringify(previous)) updated += 1;
     keep.set(id, merged);
   }
@@ -218,6 +357,7 @@ async function main() {
   };
 
   await writeFile(FILE, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+  await writeFile(INDEX_FILE, `${JSON.stringify(buildIndex(catalogue), null, 2)}\n`, 'utf8');
   console.log(
     `catalogue from ${source}: ${catalogue.length} records, ${breaches.length} published ` +
       `(+${added} new, ${updated} changed, ${removed} dropped)`

@@ -452,8 +452,11 @@ const STATIC_PAGES = [
   { path: '/terms', priority: '0.5', changefreq: 'yearly' },
 ];
 
-function sitemap(posts, breaches = []) {
-  const today = new Date().toISOString().slice(0, 10);
+function sitemap(posts, breaches = [], extras = [], lastmod = '') {
+  // The catalogue's own date, not today's: a build that stamps the clock makes
+  // CI's "generated files are up to date" check fail for any push that crosses
+  // midnight UTC, and gives every URL a lastmod that moves without changing.
+  const today = lastmod || new Date().toISOString().slice(0, 10);
   const directory = breaches.length
     ? [`  <url>
     <loc>${SITE}/breaches/</loc>
@@ -480,6 +483,14 @@ function sitemap(posts, breaches = []) {
     </url>`
     ),
     ...directory,
+    ...extras.map(
+      (extra) => `  <url>
+    <loc>${SITE}${extra.path}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${extra.priority}</priority>
+  </url>`
+    ),
     ...breaches.map(
       (breach) => `  <url>
     <loc>${SITE}/breaches/${breach.slug}</loc>
@@ -529,35 +540,73 @@ async function readBreaches() {
   return { ...raw, breaches };
 }
 
-/** Generic advice, narrowed by what the breach actually exposed. */
+/** Aggregate figures written by the daily refresh; optional, and skipped if absent. */
+async function readIndex() {
+  try {
+    return JSON.parse(await readFile(join(ROOT, 'data', 'index.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Advice, narrowed by what actually leaked and by what kind of incident it is.
+ *
+ * A stealer log is an infected device, not a company falling over, and that
+ * changes the first thing a reader should do. Everything else is ordered by how
+ * much damage the exposed data can cause, worst first.
+ */
 function adviceFor(breach) {
   const classes = new Set(breach.dataClasses.map((c) => c.toLowerCase()));
-  const steps = [
-    'Change the password on this account if you have not already, then change it anywhere else you reused it. The reuse is the part that turns one breach into many.',
-  ];
-  if (classes.has('passwords')) {
+  const has = (...names) => names.some((name) => classes.has(name));
+
+  if (breach.kind === 'stealer') {
+    return [
+      'Treat every password saved in a browser on that machine as public, and change them from a different device — changing them on the infected one hands the new ones over too.',
+      'Scan the device before signing in anywhere again. A stealer log means something was running on it, and the malware may still be there.',
+      'Sign out of active sessions for the accounts that matter, then sign back in. A new password does not always end sessions that were already open.',
+      'Check the address in the scanner above: one infected device usually reaches more than one site.',
+      'If a card number is in the log, watch for small test charges and ask the issuer to replace the card.',
+    ];
+  }
+
+  const steps = [];
+  if (has('passwords')) {
+    steps.push('Change the password on this account if you have not already, then change it anywhere else you reused it. Reuse is what turns one breach into many.');
     steps.push('Replace it with something a password manager generates rather than an edit of the old one — a number on the end of a leaked password is still a leaked password.');
+  } else {
+    steps.push('You cannot change what was taken, but you can change what it unlocks: tighten the account’s password, recovery email and two-factor settings.');
   }
-  if (classes.has('email addresses')) {
-    steps.push(`Expect convincing phishing that references ${breach.name}. A leaked address plus the name of the breached service is all an attacker needs to sound like them.`);
+
+  if (has('government issued ids', 'passports', 'drivers licences')) {
+    steps.push('Government ID numbers are the most damaging item here. In the US, freeze your credit with all three bureaus (free and reversible), watch for accounts opened in your name, and report identity theft at IdentityTheft.gov.');
   }
-  if (classes.has('phone numbers')) {
+  if (has('partial credit card data', 'credit cards', 'bank account numbers')) {
+    steps.push('Ask the issuer to replace the card rather than only watching it. A partial number with its expiry is enough for card-not-present fraud, and a replacement breaks that.');
+  }
+  if (has('security questions and answers')) {
+    steps.push('Those answers are public now. Change them anywhere you reused the same one, and use a generated answer kept in your password manager instead of a real fact.');
+  }
+  if (has('dates of birth')) {
+    steps.push('A date of birth is a standard identity-verification answer. Be suspicious of anyone who quotes it back to you, and never confirm it to an inbound caller.');
+  }
+  if (has('private messages')) {
+    steps.push('Private messages are used for sextortion and blackmail. Do not pay, do not reply, and report the account — the same script goes to thousands of people.');
+  }
+  if (has('phone numbers')) {
     steps.push('Move two-factor authentication off SMS where you can. A known number makes SIM-swap and interception attacks easier.');
   }
-  if (classes.has('password hints')) {
-    steps.push('Treat the hint as public information. If it described how you build passwords, stop using that pattern anywhere.');
-  }
-  if (classes.has('names') || classes.has('geographic locations')) {
-    steps.push('Be wary of messages that already know your name, username or city — that combination is used to make a scam look verified.');
-  }
-  if (classes.has('partial credit card data') || classes.has('credit cards') || classes.has('bank account numbers') || classes.has('purchases')) {
-    steps.push('Watch the card and bank statements for small test charges, and turn on transaction alerts. A partial card number with its expiry is enough for some card-not-present fraud.');
-  }
-  if (classes.has('physical addresses')) {
+  if (has('physical addresses')) {
     steps.push('Treat your address as known rather than private. Do not confirm it to anyone who calls you, and expect post and delivery scams that use it.');
   }
-  if (classes.has('security questions and answers')) {
-    steps.push('Those answers are public now. Change them anywhere you reused the same one, and use a generated answer kept in your password manager instead of a real fact.');
+  if (has('email addresses')) {
+    steps.push(`Expect convincing phishing that references ${breach.name}. A leaked address plus the name of the breached service is all an attacker needs to sound like them.`);
+  }
+  if (has('password hints')) {
+    steps.push('Treat the hint as public information. If it described how you build passwords, stop using that pattern anywhere.');
+  }
+  if (has('names', 'usernames', 'geographic locations')) {
+    steps.push('Be wary of messages that already know your name, username or city — that combination is used to make a scam look verified.');
   }
   steps.push('Check the address itself against the full Have I Been Pwned index — one breach rarely travels alone.');
   return steps;
@@ -567,11 +616,69 @@ function adviceFor(breach) {
 const sentenceList = (items) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-function breachPage(breach) {
+/**
+ * The other entries worth reading next: an explicit `related` list in the data,
+ * then anything else recorded against the same domain. A breach of the same
+ * company is the only relationship that is safe to infer automatically.
+ */
+function relatedFor(breach, breaches) {
+  const bySlug = new Map(breaches.map((item) => [item.slug, item]));
+  const chosen = new Map();
+  for (const slug of breach.related || []) {
+    const hit = bySlug.get(slug);
+    if (hit && hit.slug !== breach.slug) chosen.set(hit.slug, hit);
+  }
+  if (breach.domain) {
+    for (const item of breaches) {
+      if (item.slug !== breach.slug && item.domain && item.domain === breach.domain) chosen.set(item.slug, item);
+    }
+  }
+  return [...chosen.values()].slice(0, 3);
+}
+
+function breachPage(breach, directory) {
+  const kind = breach.kind || 'breach';
   const canonical = `${SITE}/breaches/${breach.slug}`;
-  const title = `${breach.name} data breach — what leaked and what to do`;
   const exposed = sentenceList(breach.dataClasses.slice(0, 3).map((item) => item.toLowerCase()));
-  const description = `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and the steps that actually help.`;
+  const title =
+    kind === 'stealer'
+      ? `${breach.name} — what a stealer log is, and what to do`
+      : kind === 'combo'
+        ? `${breach.name}: a credential compilation, explained`
+        : `${breach.name} data breach — what leaked and what to do`;
+  const description =
+    kind === 'stealer'
+      ? `${breach.name} is a set of credentials lifted by infostealer malware, published ${monthYear(breach.date)}: about ${humanCount(breach.accounts)} accounts. What it means and what to do.`
+      : kind === 'combo'
+        ? `${breach.name} is a compilation of credentials from earlier breaches, not a breach of one company — about ${humanCount(breach.accounts)} entries. What it means and what to do.`
+        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and the steps that actually help.`;
+
+  // A stealer log is not a company being breached, and saying it was is simply
+  // wrong — so the page says what it is, and links to the explainer.
+  const hubBlock =
+    kind === 'stealer'
+      ? `<p><strong>This is not a company breach.</strong> It is a log lifted from infected devices, and one log
+            holds logins for hundreds of sites. <a href="/breaches/stealer-logs/">What a stealer log is</a>.</p>`
+      : kind === 'combo'
+        ? `<p><strong>This is not a breach of one company.</strong> It is a compilation of credentials from earlier
+            breaches, so every pair in it was already exposed somewhere else.</p>`
+        : '';
+
+  const related = relatedFor(breach, directory.breaches);
+  const relatedBlock = related.length
+    ? `<section class="related" aria-labelledby="related-title">
+          <h2 class="related__title" id="related-title">Related breaches</h2>
+          <ul class="related__list">
+${related
+  .map(
+    (item) => `            <li><a href="/breaches/${item.slug}">${escapeHtml(item.name)}</a><span class="related__date">${monthYear(item.date)}</span></li>`
+  )
+  .join('\n')}
+          </ul>
+        </section>
+
+        `
+    : '';
   const json = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -592,12 +699,23 @@ ${NAV}
           <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(breach.name)}</span>
         </nav>
 
-        <p class="article__tag">Breach record</p>
-        <h1 class="article__title">${escapeHtml(breach.name)} data breach</h1>
+        <p class="article__tag">${kind === 'stealer' ? 'Stealer log' : kind === 'combo' ? 'Credential compilation' : 'Breach record'}</p>
+        <h1 class="article__title">${
+          kind === 'stealer'
+            ? `${escapeHtml(breach.name)}: stolen logins, explained`
+            : kind === 'combo'
+              ? `${escapeHtml(breach.name)}: a compilation, not a breach`
+              : `${escapeHtml(breach.name)} data breach`
+        }</h1>
         <p class="article__meta">
+          <span>${kind === 'breach' ? 'Breached' : 'Published'}</span>
           <time datetime="${breach.date}">${monthYear(breach.date)}</time>
           <span aria-hidden="true">·</span> about ${humanCount(breach.accounts)} accounts${
             breach.domain ? `\n          <span aria-hidden="true">·</span> ${escapeHtml(breach.domain)}` : ''
+          }${
+            breach.added && breach.added.slice(0, 7) !== breach.date.slice(0, 7)
+              ? `\n          <span aria-hidden="true">·</span> added to the catalogue ${displayDate(breach.added)}`
+              : ''
           }
         </p>
 
@@ -626,6 +744,8 @@ ${adviceFor(breach).map((step) => `            <li>${step}</li>`).join('\n')}
             breach is still in use, it shows up there in seconds.
           </p>
 
+          ${hubBlock}
+
           <p class="micro">
             Dates and account counts follow
             <a href="https://haveibeenpwned.com/Breach/${encodeURIComponent(breach.hibp || breach.name)}" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
@@ -633,12 +753,301 @@ ${adviceFor(breach).map((step) => `            <li>${step}</li>`).join('\n')}
           </p>
         </div>
 
-        <aside class="callout callout--cta">
+        ${relatedBlock}<aside class="callout callout--cta">
           <p class="callout__label">Next</p>
           <p>Scan the passwords you still use, or read what to do after a breach notification.</p>
           <p class="callout__actions">
             <a class="btn btn--primary" href="/#scan">Scan a password list</a>
             <a class="btn btn--ghost" href="/breaches">All breaches</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+${FOOTER}
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>
+`;
+}
+
+/**
+ * The Breachbeam Index — the whole catalogue added up.
+ *
+ * The directory publishes about sixty breaches because that is what a reader
+ * can use. This page answers a different question: what does the entire
+ * catalogue look like, year by year? Only derived numbers are published, never
+ * HIBP's records or prose.
+ */
+function numbersPage(index, directory) {
+  if (!index || !Array.isArray(index.years) || !index.years.length) return null;
+
+  const canonical = `${SITE}/breaches/by-the-numbers/`;
+  const title = `The Breachbeam Index: what ${index.records} breaches add up to`;
+  const description = `${index.records} public breaches with ${humanCount(index.accounts)} account entries between them: how many included passwords, how many were stealer logs, and the year-by-year record.`;
+  const fmt = (value) => Number(value).toLocaleString('en-US');
+  const pct = (value) => `${Math.round((value / index.records) * 100)}%`;
+
+  const years = index.years.filter((row) => Number(row.year) >= 2015);
+  const max = Math.max(...years.map((row) => row.accounts), 1);
+  const WIDTH = 720;
+  const BASE = 200;
+  const HEIGHT = 170;
+  const step = (WIDTH - 16) / years.length;
+  const bars = years
+    .map((row, position) => {
+      const height = Math.max(2, Math.round((row.accounts / max) * HEIGHT));
+      const x = 8 + position * step + step * 0.18;
+      const width = step * 0.64;
+      return `            <rect x="${x.toFixed(1)}" y="${BASE - height}" width="${width.toFixed(1)}" height="${height}" fill="#b6f24a"><title>${row.year}: ${humanCount(row.accounts)} account entries across ${row.breaches} breaches</title></rect>
+            <text x="${(x + width / 2).toFixed(1)}" y="${BASE + 20}" text-anchor="middle" font-size="11" fill="#8b94a2">${row.year.slice(2)}</text>`;
+    })
+    .join('\n');
+
+  const largest = directory.breaches.find((breach) => breach.name === index.largest.name);
+  const latest = years[years.length - 1];
+
+  return `${HEAD({
+    title,
+    description,
+    canonical,
+    json: {
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: 'The Breachbeam Index',
+      description,
+      url: canonical,
+      creator: { '@type': 'Organization', name: SITE_NAME, url: SITE },
+      temporalCoverage: `${index.years[0].year}/${latest.year}`,
+    },
+  })}
+  <body class="page-doc">
+${NAV}
+
+    <main id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">By the numbers</span>
+        </nav>
+
+        <header class="page-head">
+          <p class="eyebrow">The Breachbeam Index</p>
+          <h1 class="page-head__title">What ${fmt(index.records)} breaches add up to</h1>
+          <p class="page-head__lede">
+            Every breach in the Have I Been Pwned catalogue, counted rather than listed: the yearly
+            record, what kind of data keeps appearing, and what has changed. It is recalculated from
+            the catalogue every morning.
+          </p>
+        </header>
+
+        <dl class="dir-stats">
+          <div><dt>Breaches</dt><dd>${fmt(index.records)}</dd></div>
+          <div><dt>Account entries</dt><dd>${humanCount(index.accounts)}</dd></div>
+          <div><dt>Median breach</dt><dd>${fmt(index.median)}</dd></div>
+          <div><dt>Included passwords</dt><dd>${pct(index.withPasswords)}</dd></div>
+        </dl>
+
+        <figure class="chart">
+          <figcaption class="chart__caption">Account entries per year of breach</figcaption>
+          <svg viewBox="0 0 ${WIDTH} 226" role="img" aria-label="Bar chart of account entries by year of breach. The table below has the same numbers.">
+            <line x1="8" y1="${BASE + 0.5}" x2="${WIDTH - 8}" y2="${BASE + 0.5}" stroke="#22262e" />
+${bars}
+          </svg>
+        </figure>
+
+        <div class="table-scroll">
+        <table class="years">
+          <caption>Breaches by year, as the catalogue stands on ${displayDate(index.generated)}.</caption>
+          <thead>
+            <tr><th scope="col">Year</th><th scope="col">Breaches</th><th scope="col">Account entries</th><th scope="col">With passwords</th><th scope="col">Stealer logs</th></tr>
+          </thead>
+          <tbody>
+${index.years
+  .map(
+    (row) => `            <tr><td>${row.year}</td><td>${fmt(row.breaches)}</td><td>${fmt(row.accounts)}</td><td>${fmt(row.passwords)}</td><td>${fmt(row.stealerLogs)}</td></tr>`
+  )
+  .join('\n')}
+          </tbody>
+        </table>
+        </div>
+
+        <div class="prose">
+          <h2 id="what-the-numbers-show">What the numbers show</h2>
+          <p>
+            <strong>${pct(index.withPasswords)} of breaches included passwords</strong> (${fmt(
+              index.withPasswords
+            )} of ${fmt(index.records)}), and ${pct(index.withEmail)} included email addresses. Passwords are the
+            item that turns a breach into a credential-stuffing list; an address on its own is mainly a
+            phishing target.
+          </p>
+          <p>
+            Card data appears in ${fmt(index.withCard)} breaches and government-issued ID numbers in ${fmt(
+              index.withGovernmentId
+            )}. Those are smaller numbers and far more damaging per record: an ID number cannot be reset
+            the way a password can.
+          </p>
+          <p>
+            ${fmt(index.stealerLogs)} of the records are stealer logs rather than breaches of a company — logs
+            lifted from infected devices. <a href="/breaches/stealer-logs/">What that means</a>.
+          </p>
+          <p>
+            The largest single record is
+            ${
+              largest
+                ? `<a href="/breaches/${largest.slug}">${escapeHtml(index.largest.name)}</a>`
+                : escapeHtml(index.largest.name)
+            }
+            at ${humanCount(index.largest.accounts)} account entries, dated ${monthYear(index.largest.date)}.
+            In ${latest.year}${Number(latest.year) === new Date().getUTCFullYear() ? ' so far' : ''} the catalogue
+            holds ${fmt(latest.breaches)} breaches and ${humanCount(latest.accounts)} account entries.
+          </p>
+
+          <h2 id="how-this-is-counted">How this is counted</h2>
+          <p>
+            These are Have I Been Pwned's own figures, counted across every record it publishes except the
+            ones it flags as sensitive, fabricated, retired, spam or malware. A "breach" is one record, not
+            one incident: the same leak can appear twice under different names.
+          </p>
+          <p>
+            Account entries are <strong>summed per breach</strong>, so an address that appears in three
+            breaches is counted three times. That number measures how much data is in circulation, not how
+            many distinct people were affected — a distinction most breach coverage skips.
+          </p>
+          <p>
+            Dates are when the breach happened, as recorded by HIBP, not when it was disclosed or added to
+            the catalogue. ${latest.year} is incomplete. The counts are regenerated by the same daily job
+            that refreshes the directory, so they cannot drift from the data.
+          </p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Next</p>
+          <p>Read the record behind the numbers, or check whether a password you still use is in one of them.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/breaches">Breach directory</a>
+            <a class="btn btn--ghost" href="/#scan">Scan a password list</a>
+          </p>
+        </aside>
+
+        <p class="micro">
+          Source: <a href="https://haveibeenpwned.com/PwnedWebsites" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
+          Derived figures only; Breachbeam is independent and not affiliated with HIBP.
+          Full data: <a href="/breaches/feed.xml">breach feed</a>.
+        </p>
+      </div>
+    </main>
+
+${FOOTER}
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>
+`;
+}
+
+/**
+ * One explainer for the class of record that is most often mislabelled: a log
+ * of credentials from infected machines, which is not a company being hacked.
+ */
+function stealerLogPage(directory) {
+  const entries = directory.breaches
+    .filter((breach) => breach.kind === 'stealer')
+    .sort((a, b) => b.accounts - a.accounts);
+  if (!entries.length) return null;
+
+  const canonical = `${SITE}/breaches/stealer-logs/`;
+  const title = 'What a stealer log is — and why it is not a company breach';
+  const description =
+    'Stealer logs are collections of logins lifted from infected devices by malware. They are not breaches of one company, and they are the most reusable credentials in circulation.';
+
+  return `${HEAD({
+    title,
+    description,
+    canonical,
+    json: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Breaches', item: `${SITE}/breaches/` },
+        { '@type': 'ListItem', position: 3, name: 'Stealer logs', item: canonical },
+      ],
+    },
+  })}
+  <body class="page-doc">
+${NAV}
+
+    <main id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">Stealer logs</span>
+        </nav>
+
+        <header class="page-head">
+          <p class="eyebrow">Explainer</p>
+          <h1 class="page-head__title">A stealer log is not a company breach</h1>
+          <p class="page-head__lede">
+            Most entries in the directory are a company losing a database. These are different: malware on
+            someone's own computer wrote down their logins, and the file was sold.
+          </p>
+        </header>
+
+        <div class="prose">
+          <h2 id="what-it-is">What is in one</h2>
+          <p>
+            An <strong>infostealer</strong> is malware that runs on a person's computer and copies what a
+            browser has saved: usernames, passwords, cookies, autofill entries and sometimes card numbers.
+            The output is a text file — a stealer log — listing a URL and the credentials used there for
+            every site the browser had stored.
+          </p>
+          <p>
+            Because the machine belonged to one person, a single log can contain logins for hundreds of
+            different companies. That is why these records have no domain and no company to notify: nobody
+            was breached in the way a database breach means it.
+          </p>
+
+          <h2 id="why-it-matters">Why they matter more than one breach</h2>
+          <p>
+            A stolen password hash has to be cracked. A stealer log has the password in plain text, together
+            with the site it belongs to, already paired. Nothing needs to be broken — the log is a working
+            list of logins, which is exactly what credential stuffing consumes.
+          </p>
+          <p>
+            Cookies are the quieter problem: a stolen session cookie can let someone into an account without
+            ever knowing the password, which is why signing out of active sessions matters as much as
+            changing it.
+          </p>
+
+          <h2 id="what-to-do">If your address is in one</h2>
+          <ol>
+            <li>Change the passwords saved in the browser on that device, from a different device.</li>
+            <li>Scan the device for malware before using it to sign in anywhere again.</li>
+            <li>Sign out of active sessions for the accounts that matter, then sign back in.</li>
+            <li>Turn on two-factor authentication, and prefer an app or a security key over SMS.</li>
+            <li>Check the address in the scanner: one infected device usually means more than one site.</li>
+          </ol>
+
+          <h2 id="in-this-directory">Stealer logs in this directory</h2>
+          <ul class="related__list">
+${entries
+  .map(
+    (breach) => `            <li><a href="/breaches/${breach.slug}">${escapeHtml(breach.name)}</a><span class="related__date">about ${humanCount(breach.accounts)} accounts</span></li>`
+  )
+  .join('\n')}
+          </ul>
+          <p class="micro">
+            Counts follow Have I Been Pwned. A log is dated by when it appeared, not by when any one
+            machine was infected.
+          </p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Check</p>
+          <p>Scan the passwords you still use, or look up an address against the full index.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan a password list</a>
+            <a class="btn btn--ghost" href="/breaches/by-the-numbers/">By the numbers</a>
           </p>
         </aside>
       </div>
@@ -691,9 +1100,15 @@ ${NAV}
           </p>
         </header>
 
+        <nav class="dir-links" aria-label="More in the directory">
+          <a href="/breaches/by-the-numbers/">By the numbers</a>
+          <a href="/breaches/stealer-logs/">What a stealer log is</a>
+          <a href="/breaches/feed.xml">RSS</a>
+        </nav>
+
         <dl class="dir-stats">
           <div><dt>Breaches</dt><dd>${breaches.length}</dd></div>
-          <div><dt>Accounts</dt><dd>${humanCount(total)}</dd></div>
+          <div><dt>Account entries</dt><dd>${humanCount(total)}</dd></div>
           <div><dt>Newest</dt><dd>${escapeHtml(newest.name)}, ${monthYear(newest.date)}</dd></div>
           <div><dt>Refreshed</dt><dd>${displayDate(updated)}</dd></div>
         </dl>
@@ -751,6 +1166,7 @@ ${breaches
         </aside>
 
         <p class="micro">
+          Account entries are summed per breach, so an address in two breaches is counted twice.
           Last refreshed ${escapeHtml(updated)}. Source:
           <a href="https://haveibeenpwned.com/PwnedWebsites" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
           Breachbeam is independent and not affiliated with HIBP. New here? Subscribe to the
@@ -770,7 +1186,12 @@ ${FOOTER}
 
 function breachFeed(directory) {
   const { breaches } = directory;
-  const items = breaches
+  // Newest *addition* first, not newest breach. HIBP regularly adds records for
+  // old breaches, and a 2013 breach added today is news to a subscriber —
+  // ordering by breach date buried it at position forty.
+  const stamp = (breach) => breach.added || breach.date;
+  const items = [...breaches]
+    .sort((a, b) => (stamp(a) < stamp(b) ? 1 : stamp(a) > stamp(b) ? -1 : 0))
     .slice(0, 40)
     .map(
       // "June 2026 Stealer Logs (June 2026)" reads badly, so the date only
@@ -781,8 +1202,14 @@ function breachFeed(directory) {
       }</title>
       <link>${SITE}/breaches/${breach.slug}</link>
       <guid isPermaLink="true">${SITE}/breaches/${breach.slug}</guid>
-      <pubDate>${rfc822(breach.date)}</pubDate>
-      <description>${escapeHtml(breach.summary)}</description>
+      <pubDate>${rfc822(stamp(breach))}</pubDate>
+      <description>${escapeHtml(
+        `${breach.kind && breach.kind !== 'breach' ? `Published ${monthYear(breach.date)}` : `Breached ${monthYear(breach.date)}`}${
+          breach.added && breach.added.slice(0, 7) !== breach.date.slice(0, 7)
+            ? `, added to the catalogue ${displayDate(breach.added)}`
+            : ''
+        }. ${breach.summary}`
+      )}</description>
     </item>`
     )
     .join('\n');
@@ -834,6 +1261,35 @@ ${items}
           ${END}`;
 
   const next = html.slice(0, from) + block + html.slice(to + END.length);
+  await writeFile(file, next, 'utf8');
+  return true;
+}
+
+/**
+ * The email check gets HIBP's breach names back, and the directory has a page
+ * for some of them. This hands the browser a name → slug map so a result can
+ * link to the record instead of dead-ending, without a second request.
+ *
+ * It is a non-executable `application/json` block, so the strict CSP does not
+ * apply to it and no inline script is added.
+ */
+async function injectSlugMap(breaches) {
+  const file = join(ROOT, 'index.html');
+  const html = await readFile(file, 'utf8');
+  const START = '<!-- slugs:start -->';
+  const END = '<!-- slugs:end -->';
+  const from = html.indexOf(START);
+  const to = html.indexOf(END);
+  if (from < 0 || to < 0 || to < from) return false;
+
+  const map = {};
+  for (const breach of breaches) {
+    if (breach.hibp) map[breach.hibp.toLowerCase()] = breach.slug;
+    map[breach.name.toLowerCase()] = breach.slug;
+  }
+  const block = `${START}<script type="application/json" id="breach-slugs">${jsonScript(map)}</script>${END}`;
+  const next = html.slice(0, from) + block + html.slice(to + END.length);
+  if (next === html) return false;
   await writeFile(file, next, 'utf8');
   return true;
 }
@@ -900,12 +1356,24 @@ async function main() {
   await writeFile(join(ROOT, 'blog', 'index.html'), indexPage(posts), 'utf8');
 
   const directory = await readBreaches();
+  const index = await readIndex();
   await mkdir(join(ROOT, 'breaches'), { recursive: true });
   for (const breach of directory.breaches) {
-    await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach), 'utf8');
+    await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach, directory), 'utf8');
   }
   await writeFile(join(ROOT, 'breaches', 'index.html'), breachIndexPage(directory), 'utf8');
   await writeFile(join(ROOT, 'breaches', 'feed.xml'), breachFeed(directory), 'utf8');
+
+  const numbers = numbersPage(index, directory);
+  const stealer = stealerLogPage(directory);
+  if (numbers) {
+    await mkdir(join(ROOT, 'breaches', 'by-the-numbers'), { recursive: true });
+    await writeFile(join(ROOT, 'breaches', 'by-the-numbers', 'index.html'), numbers, 'utf8');
+  }
+  if (stealer) {
+    await mkdir(join(ROOT, 'breaches', 'stealer-logs'), { recursive: true });
+    await writeFile(join(ROOT, 'breaches', 'stealer-logs', 'index.html'), stealer, 'utf8');
+  }
 
   // A breach dropped from the catalogue must not leave its page behind.
   const published = new Set(directory.breaches.map((breach) => `${breach.slug}.html`));
@@ -918,14 +1386,22 @@ async function main() {
   }
 
   await writeFile(join(ROOT, 'feed.xml'), feed(posts), 'utf8');
-  await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts, directory.breaches), 'utf8');
+  const extras = [
+    numbers ? { path: '/breaches/by-the-numbers/', priority: '0.7' } : null,
+    stealer ? { path: '/breaches/stealer-logs/', priority: '0.6' } : null,
+  ].filter(Boolean);
+  await writeFile(join(ROOT, 'sitemap.xml'), sitemap(posts, directory.breaches, extras, directory.updated), 'utf8');
   const latest = await injectLatest(posts);
   const breachStrip = await injectBreaches(directory.breaches);
+  const slugs = await injectSlugMap(directory.breaches);
 
   console.log(`built ${posts.length} posts → blog/*.html, blog/index.html, feed.xml, sitemap.xml`);
   console.log(`built ${directory.breaches.length} breach pages → breaches/*.html`);
+  if (numbers) console.log('  rebuilt /breaches/by-the-numbers/ from data/index.json');
+  if (stealer) console.log('  rebuilt /breaches/stealer-logs/');
   if (latest) console.log('  refreshed the homepage “Latest notes” strip');
   if (breachStrip) console.log('  refreshed the homepage “Recent breaches” strip');
+  if (slugs) console.log('  refreshed the email-check name → slug map');
   for (const post of posts) console.log(`  /blog/${post.slug}  (${post.words} words)`);
 }
 

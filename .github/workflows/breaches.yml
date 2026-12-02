@@ -42,14 +42,25 @@ jobs:
         run: node scripts/build-blog.mjs
 
       - name: Commit and push if anything changed
+        id: commit
         run: |
           set -euo pipefail
           if git diff --quiet -- data breaches sitemap.xml index.html; then
             echo "catalogue unchanged since the last run"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "breachbeam-bot"
           git config user.email "bot@breachbeam.com"
-          git add data/breaches.json breaches sitemap.xml index.html
+          # data/ includes index.json, the aggregates behind /breaches/by-the-numbers/.
+          git add data breaches sitemap.xml index.html
           git commit -m "chore: refresh the breach directory from Have I Been Pwned"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Bing, Yandex and the products built on them accept a single POST. On a
+      # domain this new, this is what gets a changed page recrawled in a day
+      # rather than a month. Non-fatal by design.
+      - name: Tell IndexNow about the changed pages
+        if: steps.commit.outputs.changed == 'true'
+        run: node scripts/indexnow.mjs

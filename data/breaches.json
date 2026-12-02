@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "source": "Have I Been Pwned",
   "note": "Account counts and dates follow Have I Been Pwned's figures. `scripts/update-breaches.mjs` refreshes this file from the HIBP breach catalogue; hand-written summaries are kept for entries that already exist here.",
   "breaches": [
@@ -9,13 +9,15 @@
       "hibp": "June2026StealerLogs",
       "domain": "",
       "date": "2026-06-15",
+      "added": "2026-06-15",
+      "kind": "stealer",
       "accounts": 56278397,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In June 2026, June 2026 Stealer Logs suffered a data breach that exposed about 56.3 million accounts, including email addresses and passwords."
+      "summary": "June 2026 Stealer Logs is a collection of credentials lifted from infected devices by infostealer malware: about 56.3 million accounts, including email addresses and passwords. It is not a breach of one company — a single log holds logins for hundreds of different sites."
     },
     {
       "name": "Suno",
@@ -23,6 +25,8 @@
       "hibp": "Suno",
       "domain": "suno.com",
       "date": "2025-11-25",
+      "added": "2026-07-20",
+      "kind": "breach",
       "accounts": 55282226,
       "verified": true,
       "dataClasses": [
@@ -41,6 +45,8 @@
       "hibp": "UnderArmour",
       "domain": "underarmour.com",
       "date": "2025-11-17",
+      "added": "2026-01-21",
+      "kind": "breach",
       "accounts": 72742892,
       "verified": true,
       "dataClasses": [
@@ -51,7 +57,10 @@
         "Names",
         "Purchases"
       ],
-      "summary": "In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations."
+      "summary": "In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations.",
+      "related": [
+        "myfitnesspal"
+      ]
     },
     {
       "name": "Data Troll Stealer Logs",
@@ -59,13 +68,15 @@
       "hibp": "DataTrollStealerLogs",
       "domain": "",
       "date": "2025-06-20",
+      "added": "2025-08-13",
+      "kind": "stealer",
       "accounts": 109532219,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In June 2025, Data Troll Stealer Logs suffered a data breach that exposed about 109.5 million accounts, including email addresses and passwords."
+      "summary": "Data Troll Stealer Logs, published in June 2025, is a collection of credentials lifted from infected devices by infostealer malware: about 109.5 million accounts, including email addresses and passwords. It is not a breach of one company — a single log holds logins for hundreds of different sites."
     },
     {
       "name": "Synthient Stealer Log Threat Data",
@@ -73,13 +84,15 @@
       "hibp": "SynthientStealerLogThreatData",
       "domain": "",
       "date": "2025-04-11",
+      "added": "2025-10-21",
+      "kind": "stealer",
       "accounts": 182962095,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In April 2025, Synthient Stealer Log Threat Data suffered a data breach that exposed about 183 million accounts, including email addresses and passwords."
+      "summary": "Synthient Stealer Log Threat Data, published in April 2025, is a collection of credentials lifted from infected devices by infostealer malware: about 183 million accounts, including email addresses and passwords. It is not a breach of one company — a single log holds logins for hundreds of different sites."
     },
     {
       "name": "Synthient Credential Stuffing Threat Data",
@@ -87,6 +100,8 @@
       "hibp": "SynthientCredentialStuffingThreatData",
       "domain": "",
       "date": "2025-04-11",
+      "added": "2025-11-06",
+      "kind": "breach",
       "accounts": 1957476021,
       "verified": true,
       "dataClasses": [
@@ -101,13 +116,15 @@
       "hibp": "AlienStealerLogs",
       "domain": "",
       "date": "2025-02-15",
+      "added": "2025-02-25",
+      "kind": "stealer",
       "accounts": 284132969,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In February 2025, ALIEN TXTBASE Stealer Logs suffered a data breach that exposed about 284.1 million accounts, including email addresses and passwords."
+      "summary": "ALIEN TXTBASE Stealer Logs, published in February 2025, is a collection of credentials lifted from infected devices by infostealer malware: about 284.1 million accounts, including email addresses and passwords. It is not a breach of one company — a single log holds logins for hundreds of different sites."
     },
     {
       "name": "Stealer Logs, Jan 2025",
@@ -115,13 +132,15 @@
       "hibp": "StealerLogsJan2025",
       "domain": "",
       "date": "2025-01-13",
+      "added": "2025-01-13",
+      "kind": "stealer",
       "accounts": 71039833,
       "verified": true,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In January 2025, Stealer Logs, Jan 2025 suffered a data breach that exposed about 71 million accounts, including email addresses and passwords."
+      "summary": "Stealer Logs, Jan 2025 is a collection of credentials lifted from infected devices by infostealer malware: about 71 million accounts, including email addresses and passwords. It is not a breach of one company — a single log holds logins for hundreds of different sites."
     },
     {
       "name": "1win",
@@ -129,6 +148,8 @@
       "hibp": "1win",
       "domain": "1win.com",
       "date": "2024-11-02",
+      "added": "2025-02-03",
+      "kind": "breach",
       "accounts": 96166543,
       "verified": true,
       "dataClasses": [
@@ -147,6 +168,8 @@
       "hibp": "HotTopic",
       "domain": "hottopic.com",
       "date": "2024-10-19",
+      "added": "2024-11-11",
+      "kind": "breach",
       "accounts": 56904909,
       "verified": true,
       "dataClasses": [
@@ -168,6 +191,8 @@
       "hibp": "NotSOCRadar",
       "domain": "",
       "date": "2024-08-03",
+      "added": "2024-08-09",
+      "kind": "breach",
       "accounts": 282478425,
       "verified": true,
       "dataClasses": [
@@ -181,6 +206,8 @@
       "hibp": "AdvanceAutoParts",
       "domain": "advanceautoparts.com",
       "date": "2024-06-05",
+      "added": "2024-06-24",
+      "kind": "breach",
       "accounts": 79243727,
       "verified": true,
       "dataClasses": [
@@ -197,6 +224,8 @@
       "hibp": "TelegramCombolists",
       "domain": "",
       "date": "2024-05-28",
+      "added": "2024-06-03",
+      "kind": "combo",
       "accounts": 361468099,
       "verified": true,
       "dataClasses": [
@@ -204,7 +233,7 @@
         "Passwords",
         "Usernames"
       ],
-      "summary": "In May 2024, Combolists Posted to Telegram suffered a data breach that exposed about 361.5 million accounts, including email addresses, passwords and usernames."
+      "summary": "Combolists Posted to Telegram is not a breach of one company: it is a compilation of credentials assembled from earlier breaches, circulating since May 2024, with about 361.5 million entries, including email addresses, passwords and usernames. Every pair in it was already exposed somewhere else."
     },
     {
       "name": "The Post Millennial",
@@ -212,6 +241,8 @@
       "hibp": "ThePostMillennial",
       "domain": "thepostmillennial.com",
       "date": "2024-05-02",
+      "added": "2024-05-10",
+      "kind": "breach",
       "accounts": 56973345,
       "verified": true,
       "dataClasses": [
@@ -232,6 +263,8 @@
       "hibp": "NationalPublicData",
       "domain": "",
       "date": "2024-04-09",
+      "added": "2024-08-13",
+      "kind": "breach",
       "accounts": 133957569,
       "verified": false,
       "dataClasses": [
@@ -251,6 +284,8 @@
       "hibp": "DemandScience",
       "domain": "demandscience.com",
       "date": "2024-02-28",
+      "added": "2024-11-13",
+      "kind": "breach",
       "accounts": 121796165,
       "verified": true,
       "dataClasses": [
@@ -270,6 +305,8 @@
       "hibp": "NazApi",
       "domain": "",
       "date": "2023-09-20",
+      "added": "2024-01-17",
+      "kind": "breach",
       "accounts": 70840771,
       "verified": true,
       "dataClasses": [
@@ -284,6 +321,8 @@
       "hibp": "AllegedATT",
       "domain": "",
       "date": "2021-08-20",
+      "added": "2024-03-19",
+      "kind": "breach",
       "accounts": 49102176,
       "verified": true,
       "dataClasses": [
@@ -302,6 +341,8 @@
       "hibp": "LinkedInScrape",
       "domain": "linkedin.com",
       "date": "2021-04-08",
+      "added": "2021-10-02",
+      "kind": "breach",
       "accounts": 125698496,
       "verified": true,
       "dataClasses": [
@@ -321,6 +362,8 @@
       "hibp": "Luxottica",
       "domain": "luxottica.com",
       "date": "2021-03-16",
+      "added": "2023-05-19",
+      "kind": "breach",
       "accounts": 77093812,
       "verified": true,
       "dataClasses": [
@@ -339,6 +382,8 @@
       "hibp": "Twitter200M",
       "domain": "twitter.com",
       "date": "2021-01-01",
+      "added": "2023-01-05",
+      "kind": "breach",
       "accounts": 211524284,
       "verified": true,
       "dataClasses": [
@@ -355,6 +400,8 @@
       "hibp": "Cit0day",
       "domain": "cit0day.in",
       "date": "2020-11-04",
+      "added": "2020-11-19",
+      "kind": "breach",
       "accounts": 226883414,
       "verified": false,
       "dataClasses": [
@@ -369,6 +416,8 @@
       "hibp": "Gravatar",
       "domain": "gravatar.com",
       "date": "2020-10-03",
+      "added": "2021-12-05",
+      "kind": "breach",
       "accounts": 113990759,
       "verified": true,
       "dataClasses": [
@@ -384,6 +433,8 @@
       "hibp": "Nitro",
       "domain": "gonitro.com",
       "date": "2020-09-28",
+      "added": "2021-01-19",
+      "kind": "breach",
       "accounts": 77159696,
       "verified": true,
       "dataClasses": [
@@ -399,6 +450,8 @@
       "hibp": "Wattpad",
       "domain": "wattpad.com",
       "date": "2020-06-29",
+      "added": "2020-07-19",
+      "kind": "breach",
       "accounts": 268765495,
       "verified": true,
       "dataClasses": [
@@ -422,6 +475,8 @@
       "hibp": "NotAcxiom",
       "domain": "",
       "date": "2020-06-21",
+      "added": "2022-11-22",
+      "kind": "breach",
       "accounts": 51730831,
       "verified": false,
       "dataClasses": [
@@ -439,6 +494,8 @@
       "hibp": "Tokopedia",
       "domain": "tokopedia.com",
       "date": "2020-04-17",
+      "added": "2020-05-02",
+      "kind": "breach",
       "accounts": 71443698,
       "verified": true,
       "dataClasses": [
@@ -456,6 +513,8 @@
       "hibp": "LeadHunter",
       "domain": "",
       "date": "2020-03-04",
+      "added": "2020-06-03",
+      "kind": "breach",
       "accounts": 68693853,
       "verified": true,
       "dataClasses": [
@@ -474,6 +533,8 @@
       "hibp": "PDL",
       "domain": "",
       "date": "2019-10-16",
+      "added": "2019-11-22",
+      "kind": "breach",
       "accounts": 622161052,
       "verified": true,
       "dataClasses": [
@@ -493,6 +554,8 @@
       "hibp": "Zynga",
       "domain": "zynga.com",
       "date": "2019-09-01",
+      "added": "2019-12-19",
+      "kind": "breach",
       "accounts": 172869660,
       "verified": true,
       "dataClasses": [
@@ -510,6 +573,8 @@
       "hibp": "Facebook",
       "domain": "facebook.com",
       "date": "2019-08-01",
+      "added": "2021-04-04",
+      "kind": "breach",
       "accounts": 509458528,
       "verified": true,
       "dataClasses": [
@@ -530,6 +595,8 @@
       "hibp": "Canva",
       "domain": "canva.com",
       "date": "2019-05-24",
+      "added": "2019-08-09",
+      "kind": "breach",
       "accounts": 137272116,
       "verified": true,
       "dataClasses": [
@@ -548,6 +615,8 @@
       "hibp": "Deezer",
       "domain": "deezer.com",
       "date": "2019-04-22",
+      "added": "2023-01-02",
+      "kind": "breach",
       "accounts": 229037936,
       "verified": true,
       "dataClasses": [
@@ -568,6 +637,8 @@
       "hibp": "VerificationsIO",
       "domain": "verifications.io",
       "date": "2019-02-25",
+      "added": "2019-03-09",
+      "kind": "breach",
       "accounts": 763117241,
       "verified": true,
       "dataClasses": [
@@ -590,6 +661,8 @@
       "hibp": "Collection1",
       "domain": "",
       "date": "2019-01-07",
+      "added": "2019-01-16",
+      "kind": "combo",
       "accounts": 772904991,
       "verified": false,
       "dataClasses": [
@@ -597,7 +670,8 @@
         "Passwords"
       ],
       "summary": "A 87GB trove of email addresses and plain-text passwords assembled from thousands of earlier breaches, offered for sale on a hacking forum in January 2019. Because the passwords were never hashed, every pair in it is immediately usable for credential stuffing.",
-      "curated": true
+      "curated": true,
+      "kindOverride": "combo"
     },
     {
       "name": "Dubsmash",
@@ -605,6 +679,8 @@
       "hibp": "Dubsmash",
       "domain": "dubsmash.com",
       "date": "2018-12-01",
+      "added": "2019-02-25",
+      "kind": "breach",
       "accounts": 161749950,
       "verified": true,
       "dataClasses": [
@@ -625,6 +701,8 @@
       "hibp": "YouveBeenScraped",
       "domain": "",
       "date": "2018-10-05",
+      "added": "2018-12-06",
+      "kind": "breach",
       "accounts": 66147869,
       "verified": true,
       "dataClasses": [
@@ -643,6 +721,8 @@
       "hibp": "Apollo",
       "domain": "apollo.io",
       "date": "2018-07-23",
+      "added": "2018-10-05",
+      "kind": "breach",
       "accounts": 125929660,
       "verified": true,
       "dataClasses": [
@@ -663,6 +743,8 @@
       "hibp": "Exactis",
       "domain": "exactis.com",
       "date": "2018-06-01",
+      "added": "2018-07-25",
+      "kind": "breach",
       "accounts": 131577763,
       "verified": true,
       "dataClasses": [
@@ -695,11 +777,16 @@
       "hibp": "Chegg",
       "domain": "chegg.com",
       "date": "2018-04-28",
-      "accounts": 40773495,
+      "added": "2019-08-16",
+      "kind": "breach",
+      "accounts": 39721127,
       "verified": true,
       "dataClasses": [
         "Email addresses",
+        "Names",
         "Passwords",
+        "Phone numbers",
+        "Physical addresses",
         "Usernames"
       ],
       "summary": "The textbook rental service was breached in April 2018. Email addresses, usernames and hashed passwords for about 40 million accounts were later sold online, and the company reset affected passwords.",
@@ -711,6 +798,8 @@
       "hibp": "Pemiblanc",
       "domain": "pemiblanc.com",
       "date": "2018-04-02",
+      "added": "2018-07-09",
+      "kind": "breach",
       "accounts": 110964206,
       "verified": false,
       "dataClasses": [
@@ -725,13 +814,15 @@
       "hibp": "2844Breaches",
       "domain": "",
       "date": "2018-02-19",
+      "added": "2018-02-26",
+      "kind": "combo",
       "accounts": 80115532,
       "verified": false,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In February 2018, 2,844 Separate Data Breaches suffered a data breach that exposed about 80.1 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+      "summary": "2,844 Separate Data Breaches is not a breach of one company: it is a compilation of credentials assembled from earlier breaches, circulating since February 2018, with about 80.1 million entries, including email addresses and passwords. Every pair in it was already exposed somewhere else. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
     },
     {
       "name": "MyFitnessPal",
@@ -739,6 +830,8 @@
       "hibp": "MyFitnessPal",
       "domain": "myfitnesspal.com",
       "date": "2018-02-01",
+      "added": "2019-02-21",
+      "kind": "breach",
       "accounts": 143606147,
       "verified": true,
       "dataClasses": [
@@ -748,7 +841,10 @@
         "Usernames"
       ],
       "summary": "Under Armour disclosed in 2018 that an unauthorised party had taken data from its MyFitnessPal app: email addresses, usernames and SHA-1 password hashes for around 144 million accounts.",
-      "curated": true
+      "curated": true,
+      "related": [
+        "underarmour"
+      ]
     },
     {
       "name": "MyHeritage",
@@ -756,6 +852,8 @@
       "hibp": "MyHeritage",
       "domain": "myheritage.com",
       "date": "2017-10-26",
+      "added": "2019-02-20",
+      "kind": "breach",
       "accounts": 91991358,
       "verified": true,
       "dataClasses": [
@@ -771,13 +869,15 @@
       "hibp": "AntiPublic",
       "domain": "",
       "date": "2016-12-16",
+      "added": "2017-05-04",
+      "kind": "combo",
       "accounts": 457962538,
       "verified": false,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In December 2016, Anti Public Combo List suffered a data breach that exposed about 458 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+      "summary": "Anti Public Combo List is not a breach of one company: it is a compilation of credentials assembled from earlier breaches, circulating since December 2016, with about 458 million entries, including email addresses and passwords. Every pair in it was already exposed somewhere else. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
     },
     {
       "name": "Youku",
@@ -785,6 +885,8 @@
       "hibp": "Youku",
       "domain": "youku.com",
       "date": "2016-12-01",
+      "added": "2017-04-15",
+      "kind": "breach",
       "accounts": 91890110,
       "verified": true,
       "dataClasses": [
@@ -799,6 +901,8 @@
       "hibp": "Dailymotion",
       "domain": "dailymotion.com",
       "date": "2016-10-20",
+      "added": "2017-08-07",
+      "kind": "breach",
       "accounts": 85176234,
       "verified": true,
       "dataClasses": [
@@ -814,13 +918,16 @@
       "hibp": "ExploitIn",
       "domain": "",
       "date": "2016-10-13",
+      "added": "2017-05-06",
+      "kind": "combo",
       "accounts": 593427119,
       "verified": false,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In October 2016, Exploit.In suffered a data breach that exposed about 593.4 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
+      "summary": "In October 2016, Exploit.In suffered a data breach that exposed about 593.4 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.",
+      "kindOverride": "combo"
     },
     {
       "name": "Modern Business Solutions",
@@ -828,6 +935,8 @@
       "hibp": "ModernBusinessSolutions",
       "domain": "modbsolutions.com",
       "date": "2016-10-08",
+      "added": "2016-10-12",
+      "kind": "breach",
       "accounts": 58843488,
       "verified": true,
       "dataClasses": [
@@ -848,6 +957,8 @@
       "hibp": "NetEase",
       "domain": "163.com",
       "date": "2015-10-19",
+      "added": "2016-10-09",
+      "kind": "breach",
       "accounts": 234842089,
       "verified": false,
       "dataClasses": [
@@ -862,6 +973,8 @@
       "hibp": "Rambler",
       "domain": "rambler.ru",
       "date": "2014-03-01",
+      "added": "2016-11-01",
+      "kind": "breach",
       "accounts": 91436280,
       "verified": true,
       "dataClasses": [
@@ -877,6 +990,8 @@
       "hibp": "Adobe",
       "domain": "adobe.com",
       "date": "2013-10-04",
+      "added": "2013-12-04",
+      "kind": "breach",
       "accounts": 152445165,
       "verified": true,
       "dataClasses": [
@@ -894,6 +1009,8 @@
       "hibp": "iMesh",
       "domain": "imesh.com",
       "date": "2013-09-22",
+      "added": "2016-07-02",
+      "kind": "breach",
       "accounts": 49467477,
       "verified": true,
       "dataClasses": [
@@ -910,6 +1027,8 @@
       "hibp": "Evite",
       "domain": "evite.com",
       "date": "2013-08-11",
+      "added": "2019-07-14",
+      "kind": "breach",
       "accounts": 100985047,
       "verified": true,
       "dataClasses": [
@@ -929,6 +1048,8 @@
       "hibp": "Tumblr",
       "domain": "tumblr.com",
       "date": "2013-02-28",
+      "added": "2016-05-29",
+      "kind": "breach",
       "accounts": 65469298,
       "verified": true,
       "dataClasses": [
@@ -944,6 +1065,8 @@
       "hibp": "JD",
       "domain": "jd.com",
       "date": "2013-01-01",
+      "added": "2021-06-02",
+      "kind": "breach",
       "accounts": 77449341,
       "verified": true,
       "dataClasses": [
@@ -960,6 +1083,8 @@
       "hibp": "Netlog",
       "domain": "netlog.com",
       "date": "2012-11-01",
+      "added": "2019-07-15",
+      "kind": "breach",
       "accounts": 49038354,
       "verified": true,
       "dataClasses": [
@@ -974,6 +1099,8 @@
       "hibp": "Dropbox",
       "domain": "dropbox.com",
       "date": "2012-07-01",
+      "added": "2016-08-31",
+      "kind": "breach",
       "accounts": 68648009,
       "verified": true,
       "dataClasses": [
@@ -989,6 +1116,8 @@
       "hibp": "LinkedIn",
       "domain": "linkedin.com",
       "date": "2012-05-05",
+      "added": "2016-05-21",
+      "kind": "breach",
       "accounts": 164611595,
       "verified": true,
       "dataClasses": [
@@ -1004,6 +1133,8 @@
       "hibp": "VK",
       "domain": "vk.com",
       "date": "2012-01-01",
+      "added": "2016-06-09",
+      "kind": "breach",
       "accounts": 93338602,
       "verified": true,
       "dataClasses": [
@@ -1020,6 +1151,8 @@
       "hibp": "MySpace",
       "domain": "myspace.com",
       "date": "2008-07-01",
+      "added": "2016-05-31",
+      "kind": "breach",
       "accounts": 359420698,
       "verified": true,
       "dataClasses": [
