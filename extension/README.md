@@ -59,23 +59,24 @@ file list), so the same source produces the same archive.
 
 **Description:**
 
-> Breachbeam generates passwords and passphrases with your browser's cryptographic random
-> source — the same one it uses for TLS — and does nothing else.
+> Random passwords and passphrases, generated offline in the popup. The add-on requests no
+> permissions, makes no network requests and stores nothing, so it cannot read your tabs or send
+> a password anywhere — it is the generator from breachbeam.com in your toolbar.
 >
-> **Password mode** gives you 8–64 characters from lowercase, uppercase, digits and symbols,
+> Password mode gives you 8–64 characters from lowercase, uppercase, digits and symbols,
 > guarantees at least one character from every class you pick, can avoid look-alikes (I l 1 O 0),
-> and shows the entropy in bits.
+> and shows the entropy in bits. Every character is rejection-sampled, so no position is biased.
 >
-> **Passphrase mode** draws 4–10 words, one random draw each, from EFF's 7,776-word list, with the
-> separator you prefer. Six words is about 77 bits and easier to type on a phone than 24 mixed
+> Passphrase mode draws 4–10 words, one random draw each, from EFF's 7,776-word list, with the
+> separator you prefer. Six words is about 77 bits and is easier to type on a phone than 24 mixed
 > characters.
 >
-> **Why this one:** the add-on requests no permissions at all. It cannot read the page you are
-> on, cannot reach the network, and has nowhere to store anything. The source is MIT-licensed and
-> published, and the generator is the same code that runs on breachbeam.com.
+> The source is MIT-licensed, published and unminified, and the generator is the same code that
+> runs on the site's password generator page.
 >
 > Already have passwords you would rather not replace? The popup links to Breachbeam's free
-> scanner, which checks a whole password list against Pwned Passwords without uploading it.
+> scanner, which checks a whole password list against Pwned Passwords without uploading it:
+> passwords are hashed in your browser and only five-character SHA-1 prefixes are sent.
 
 **Category:** Privacy & Security
 **Tags:** password, generator, passphrase, security, offline, privacy
