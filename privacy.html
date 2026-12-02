@@ -41,8 +41,6 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/styles.css?v=__V__">
-    <!-- Cloudflare Web Analytics: cookieless, aggregate-only, served by Cloudflare. -->
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75f9a82a0b6142ba8317570473954ee0"}'></script>
   </head>
   <body class="page-doc">
     <a class="skip" href="#main">Skip to content</a>
@@ -93,8 +91,7 @@
             </li>
             <li>
               There are no accounts, no advertising, no tracking pixels and no cross-site analytics.
-              Page views are counted with Cloudflare Web Analytics, which sets no cookies and cannot
-              follow you between sites — see <a href="#analytics">page views</a>.
+              We do not run an analytics script at all — see <a href="#analytics">page views</a>.
             </li>
             <li>
               The only personal data we might hold is what you choose to send us through the
@@ -184,7 +181,8 @@
           <h3>d. What we do not collect</h3>
           <p>
             No accounts or passwords. No newsletter list. No advertising identifiers. No
-            cross-site tracking. No fingerprinting. No third-party scripts, fonts or CDNs.
+            cross-site tracking. No fingerprinting. No fonts or CDNs, and no third-party scripts
+            except Cloudflare Turnstile on the two forms that need a bot check.
           </p>
 
           <h2 id="cookies">5. Cookies and local storage</h2>
@@ -201,19 +199,20 @@
 
           <h3 id="analytics">Page views</h3>
           <p>
-            We measure traffic with <strong>Cloudflare Web Analytics</strong>, which runs on
-            Cloudflare's edge as part of the hosting we already use. It records aggregate page
-            views: the page URL, the referring site, the country, the browser and the device type.
-            It sets no cookies, writes nothing to your device, does not fingerprint you and cannot
-            follow you to another website, because the browser never sends it an identifier that
-            would make that possible.
+            Breachbeam does not run an analytics script. There is no page-view counter, no tag
+            manager and no third-party measurement code on any page, so no per-page traffic record
+            exists to describe.
           </p>
           <p>
-            Nothing is stored on your device and no personal data is produced, so it does not need
-            consent under the ePrivacy Directive. If you block it — an extension, a DNS filter, or
-            your browser's tracking protection — the scanner, the password generator and the email
-            check all work exactly the same. If we ever add a tool that does set cookies or needs
-            consent, this section and a consent banner will be updated before that tool goes live.
+            The only traffic information is the standard request data our host processes to serve
+            and protect the site, described under <a href="#collected">technical request data</a>.
+            It is not turned into analytics profiles, is not sold and is not combined with anything
+            else.
+          </p>
+          <p>
+            If we ever add a counter, this section will describe exactly what it records before it
+            goes live, and a consent banner will appear first if it needs one. Nothing on the site
+            needs a cookie banner today.
           </p>
 
           <h3 id="bots">Bot protection</h3>

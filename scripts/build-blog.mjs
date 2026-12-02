@@ -143,9 +143,7 @@ const HEAD = ({
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
     <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=__V__">
-    <!-- Cloudflare Web Analytics: cookieless, aggregate-only, served by Cloudflare. -->
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75f9a82a0b6142ba8317570473954ee0"}'></script>${extra}
+    <link rel="stylesheet" href="/styles.css?v=__V__">${extra}
     <script type="application/ld+json">${jsonScript(json)}</script>
   </head>`;
 

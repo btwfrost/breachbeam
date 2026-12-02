@@ -25,8 +25,8 @@ MIT source published. Lead with that; the tool is the proof, not the pitch.
   sent, to the Pwned Passwords range API. The same mechanism Firefox, 1Password and Bitwarden use.
 - Email checks are the only server-side lookup; the address goes to HIBP and back, and is not
   logged, cached or stored.
-- No account, no cookie, no analytics cookie (Cloudflare Web Analytics, cookieless), no third-party
-  scripts except Turnstile on the forms.
+- No account, no cookie, no analytics script, no third-party scripts except Turnstile on the
+  forms.
 - Source: MIT, <https://github.com/btwfrost/breachbeam>.
 - Limits, stated honestly: 5,000 passwords per scan, 2 MB per file, 5 API calls per 10 minutes.
 
@@ -109,7 +109,7 @@ a footnote. Comments that only contain a link get removed.
 ## Cadence
 
 1. **Week 1** — AlternativeTo, Awesome Privacy PR, one careful Reddit post. Measure referrals in
-   Cloudflare Analytics (it reports referrers).
+   Cloudflare's zone traffic analytics (server-side; the site loads no page script).
 2. **Week 2** — Show HN, only after the site has survived a week of real traffic.
 3. **Week 3+** — one new note every two weeks, each answering a question from the contact form or
    a search query in Search Console. That loop is the only sustainable content engine here.
