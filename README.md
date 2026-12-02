@@ -39,6 +39,9 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `scripts/og-breach.html` · `scripts/build-breach-og.mjs` | Per-breach share card and the renderer that writes `assets/og/<slug>.png` |
 | `scripts/build-icons.mjs` | Renders the mark into the PNG sizes (48–512), the 180px touch icon and `favicon.ico` |
 | `api/index.html` | The public API reference page; `/api/breaches` is the function beside it |
+| `extension/` | Firefox add-on: manifest, popup, generation core, EFF wordlist, icons, AMO screenshots and listing copy |
+| `scripts/build-extension.mjs` | Packages `extension/` into `dist/breachbeam-firefox-<version>.zip`; no dependencies |
+| `scripts/test-generator.mjs` | Tests the add-on's generation core and wordlist (`node:test`, also run by CI) |
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
 | `scripts/check-seo.mjs` | Titles, descriptions, canonicals, headings, JSON-LD and sitemap coverage across every page |
@@ -52,6 +55,8 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `functions/_ratelimit.js` | Two-layer rate limiter shared by both API Functions |
 | `.github/workflows/ci.yml` · `uptime.yml` | Syntax, generated-file, link and metadata checks; six-hourly production probe |
 | `docs/launch-kit.md` | Outreach material for earning links (not deployed; `/docs/` is blocked) |
+| `docs/promo-pack.md` | Add-on and site promo copy, store assets list, launch sequence |
+| `scripts/build-wordlist.js` | Regenerates `extension/wordlist.js` from EFF's list (needs network; output is committed) |
 | `serve.mjs` | Local preview server that also applies `_headers` and clean URLs |
 | `wrangler.toml` | Optional config for `wrangler pages deploy` |
 

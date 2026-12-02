@@ -19,7 +19,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://breachbeam.com';
-const SKIP = new Set(['node_modules', '.git', 'scripts', 'posts']);
+// `extension` is the Firefox add-on: its popup is not a page of the site, has no
+// canonical URL of its own, and is checked by web-ext lint instead.
+const SKIP = new Set(['node_modules', '.git', 'scripts', 'posts', 'extension', 'dist']);
 
 const failures = [];
 const fail = (file, message) => {

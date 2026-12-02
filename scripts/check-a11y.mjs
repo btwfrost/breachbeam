@@ -41,7 +41,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 // Directories that hold sources rather than pages: scripts/ has the share-card
 // template, and blog/posts/ holds the Markdown the blog is built from.
-const SKIP = new Set(['node_modules', '.git', 'scripts', 'posts']);
+// The Firefox popup has its own 360px layout and desktop-sized controls; it is
+// not a page served by the site, so it is excluded from the site-wide audit.
+const SKIP = new Set(['node_modules', '.git', 'scripts', 'posts', 'extension', 'dist']);
 
 async function findPages(dir = ROOT, prefix = '', found = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

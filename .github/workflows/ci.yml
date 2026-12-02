@@ -51,6 +51,15 @@ jobs:
       - name: Parser tests
         run: node scripts/test-parser.mjs
 
+      # The add-on's generation core is pure too; test the draws, not the popup.
+      - name: Generator tests
+        run: node scripts/test-generator.mjs
+
+      # Packaging must stay dependency-free and must not silently ship a stale
+      # file list, so the zip is built here as well as released by hand.
+      - name: Add-on packages
+        run: node scripts/build-extension.mjs
+
       # The Functions hold the field whitelist, the rate limiter and the
       # fail-closed Turnstile gate; none of that is visible in a diff.
       - name: Function tests
@@ -71,7 +80,9 @@ jobs:
           # No -maxdepth: the hub pages live two levels down and were silently
           # outside this gate.
           for f in $(find . -name '*.html' \
-                     -not -path './node_modules/*' -not -path './scripts/*' -not -name '404.html'); do
+                     -not -path './node_modules/*' -not -path './scripts/*' \
+                     -not -path './extension/*' -not -path './dist/*' \
+                     -not -name '404.html'); do
             for tag in 'rel="canonical"' 'name="description"' 'property="og:image"' 'name="twitter:card"'; do
               grep -q "$tag" "$f" || { echo "::error file=${f#./}::missing $tag"; fail=1; }
             done

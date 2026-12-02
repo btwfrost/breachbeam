@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breachbeam generator</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <a class="skip" href="#gen">Skip to the generator</a>
+
+    <header class="bar">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+        <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+      </svg>
+      <div class="bar__text">
+        <p class="bar__word">BREACHBEAM</p>
+        <p class="bar__tag">password generator</p>
+      </div>
+      <span class="seal"><span class="seal__dot" aria-hidden="true"></span>offline</span>
+    </header>
+
+    <main id="gen">
+      <div class="modes" role="group" aria-label="What to generate">
+        <button type="button" class="mode is-active" id="mode-password" aria-pressed="true">Password</button>
+        <button type="button" class="mode" id="mode-passphrase" aria-pressed="false">Passphrase</button>
+      </div>
+
+      <div class="out">
+        <output class="out__text" id="out" aria-live="polite" aria-label="Generated secret">…</output>
+        <div class="out__actions">
+          <button class="btn btn--primary" id="copy" type="button">Copy</button>
+          <button class="btn" id="again" type="button">Regenerate</button>
+        </div>
+      </div>
+
+      <div class="meter">
+        <div class="meter__head">
+          <span id="bits">—</span>
+          <span class="meter__label" id="verdict">—</span>
+        </div>
+        <div class="meter__bar" aria-hidden="true"><span id="meter-fill"></span></div>
+      </div>
+
+      <section class="panel" id="password-controls" aria-label="Password settings">
+        <div class="field">
+          <label class="field__label" for="length">Length <span id="length-value">24</span></label>
+          <input class="range" id="length" type="range" min="8" max="64" step="1" value="24">
+        </div>
+
+        <fieldset class="checks" id="sets">
+          <legend class="field__label">Include</legend>
+          <label><input type="checkbox" data-set="lower" checked> a–z</label>
+          <label><input type="checkbox" data-set="upper" checked> A–Z</label>
+          <label><input type="checkbox" data-set="digits" checked> 0–9</label>
+          <label><input type="checkbox" data-set="symbols" checked> !@#$</label>
+          <label class="checks__wide"><input type="checkbox" id="ambiguous"> avoid look-alikes (I l 1 O 0)</label>
+        </fieldset>
+      </section>
+
+      <section class="panel" id="passphrase-controls" aria-label="Passphrase settings" hidden>
+        <div class="field">
+          <label class="field__label" for="words">Words <span id="words-value">6</span></label>
+          <input class="range" id="words" type="range" min="4" max="10" step="1" value="6">
+        </div>
+        <div class="field">
+          <label class="field__label" for="separator">Separator</label>
+          <select id="separator">
+            <option value="-">hyphen —</option>
+            <option value=" ">space</option>
+            <option value=".">dot .</option>
+            <option value="_">underscore _</option>
+            <option value="">none</option>
+          </select>
+        </div>
+        <p class="hint">One random draw per word from EFF's 7,776-word list.</p>
+      </section>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="foot">
+      <a href="https://breachbeam.com/#scan" target="_blank" rel="noreferrer noopener">Check a password list</a>
+      <a href="https://breachbeam.com/password-generator" target="_blank" rel="noreferrer noopener">Web version</a>
+      <p class="foot__note">No permissions · nothing sent or stored</p>
+    </footer>
+
+    <script src="wordlist.js"></script>
+    <script src="core.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

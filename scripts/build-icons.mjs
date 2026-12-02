@@ -20,7 +20,7 @@
  */
 
 import { createServer } from 'node:http';
-import { writeFile, mkdtemp, rm, readFile } from 'node:fs/promises';
+import { writeFile, mkdir, mkdtemp, rm, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -37,6 +37,10 @@ const SVG = join(ROOT, 'assets', 'favicon.svg');
 const PNG_SIZES = [48, 96, 144, 192, 512];
 const APPLE_SIZE = 180;
 const ICO_SIZES = [16, 32, 48];
+// The Firefox add-on manifest asks for 48, 96 and 128; AMO shows the 48 in the
+// toolbar list and the 128 on the listing, so they are rendered from the same
+// mark rather than upscaled from one PNG.
+const EXTENSION_SIZES = [48, 96, 128];
 
 /* ---------------------------------------------------------------- mark */
 
@@ -195,7 +199,9 @@ function ico(entries) {
 
 /* ---------------------------------------------------------------- main */
 
-const sizes = [...new Set([...PNG_SIZES, ...ICO_SIZES, APPLE_SIZE])].sort((a, b) => a - b);
+const sizes = [...new Set([...PNG_SIZES, ...ICO_SIZES, APPLE_SIZE, ...EXTENSION_SIZES])].sort(
+  (a, b) => a - b
+);
 const pages = new Map(sizes.map((size) => [size, page(size)]));
 
 let browser = null;
@@ -234,6 +240,14 @@ try {
     const file = join(ROOT, 'assets', `icon-${size}.png`);
     await writeFile(file, rendered.get(size));
     console.log(`wrote:       assets/icon-${size}.png (${Math.round(rendered.get(size).length / 1024)} KB)`);
+  }
+
+  const extensionIcons = join(ROOT, 'extension', 'icons');
+  await mkdir(extensionIcons, { recursive: true });
+  for (const size of EXTENSION_SIZES) {
+    const file = join(extensionIcons, `icon-${size}.png`);
+    await writeFile(file, rendered.get(size));
+    console.log(`wrote:       extension/icons/icon-${size}.png (${size}x${size})`);
   }
 
   const apple = join(ROOT, 'assets', 'apple-touch-icon.png');

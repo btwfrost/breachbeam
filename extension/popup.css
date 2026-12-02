@@ -1,0 +1,363 @@
+/* Popup styling: the site's near-black and acid, sized for a 360px panel. */
+:root {
+  --bg: #08090b;
+  --panel: #0d0f13;
+  --panel-2: #111419;
+  --line: #1e232b;
+  --line-2: #2a3038;
+  --text: #e7eaee;
+  --muted: #8b94a2;
+  --acid: #b6f24a;
+  --acid-soft: rgba(182, 242, 74, 0.12);
+  --danger: #ff5c45;
+  --warn: #ffb020;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  width: 360px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 10;
+  padding: 6px 10px;
+  background: var(--acid);
+  color: #0a0c07;
+  font-weight: 600;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.bar__text {
+  min-width: 0;
+}
+
+.bar__word {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--text);
+}
+
+.bar__tag {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line-2);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seal__dot {
+  width: 5px;
+  height: 5px;
+  background: var(--acid);
+  border-radius: 50%;
+}
+
+main {
+  padding: 14px 16px 4px;
+}
+
+.modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mode {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mode:hover {
+  color: var(--text);
+  border-color: #3a424e;
+}
+
+.mode.is-active {
+  border-color: var(--acid);
+  background: var(--acid-soft);
+  color: var(--acid);
+}
+
+.mode:focus-visible,
+.btn:focus-visible,
+.range:focus-visible,
+select:focus-visible,
+input[type="checkbox"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.out {
+  padding: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+
+.out__text {
+  display: block;
+  min-height: 52px;
+  padding: 2px 0 12px;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  color: var(--acid);
+  user-select: all;
+}
+
+.out__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: #3a424e;
+}
+
+.btn--primary {
+  border-color: var(--acid);
+  background: var(--acid);
+  color: #0a0c07;
+  font-weight: 700;
+}
+
+.btn--primary:hover {
+  background: #c6ff5c;
+}
+
+.meter {
+  margin: 12px 0 4px;
+}
+
+.meter__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.meter__label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.meter__bar {
+  height: 4px;
+  margin-top: 6px;
+  background: #161a20;
+}
+
+.meter__bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--acid);
+  transition: width 120ms linear;
+}
+
+.meter__bar span[data-tone="warn"] {
+  background: var(--warn);
+}
+
+.meter__bar span[data-tone="bad"] {
+  background: var(--danger);
+}
+
+.panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  margin-bottom: 12px;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field__label span {
+  color: var(--text);
+  letter-spacing: 0.05em;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--acid);
+}
+
+select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks legend {
+  margin-bottom: 7px;
+  padding: 0;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+}
+
+.checks__wide {
+  grid-column: 1 / -1;
+}
+
+input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--acid);
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.status {
+  min-height: 18px;
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--acid);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.foot a {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--acid);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(182, 242, 74, 0.35);
+}
+
+.foot a:hover {
+  border-bottom-color: var(--acid);
+}
+
+.foot__note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}

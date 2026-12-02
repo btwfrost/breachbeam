@@ -46,7 +46,19 @@ const HIDDEN_NAMES = new Set([
 ]);
 
 /** Root directories whose whole tree is internal. */
-const HIDDEN_ROOTS = ['/.git', '/functions', '/scripts', '/docs', '/data', '/.github', '/blog/posts'];
+const HIDDEN_ROOTS = [
+  '/.git',
+  '/functions',
+  '/scripts',
+  '/docs',
+  '/data',
+  '/.github',
+  '/blog/posts',
+  // The Firefox add-on source and its packaged zip; published through AMO, not
+  // through the site.
+  '/extension',
+  '/dist',
+];
 
 /**
  * Resolve a request path to the form the asset server will actually read.

@@ -71,6 +71,7 @@ const targets = {
   license: 'LICENSE',
   ci: '.github/workflows/ci.yml',
   post: 'blog/posts/what-is-k-anonymity.md',
+  extension: 'extension/manifest.json',
 };
 
 // Each row: a request path, and the file it must never deliver.
@@ -95,6 +96,8 @@ const attacks = [
   ['/scripts%2f%2e%2e%2fdata/breaches.json', 'data'],
   ['/scripts/%2e%2e/%2e%2e/data/index.json', 'index'],
   ['/docs/launch-kit.md', 'docs'],
+  ['/extension/manifest.json', 'extension'],
+  ['/x/%2e%2e/extension/manifest.json', 'extension'],
   ['/%64ocs/launch-kit.md', 'docs'],
   ['/x/%2e%2e/docs/launch-kit.md', 'docs'],
   ['/data/breaches.json', 'data'],
