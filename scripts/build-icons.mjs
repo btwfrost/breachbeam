@@ -34,7 +34,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 const SVG = join(ROOT, 'assets', 'favicon.svg');
 
-const PNG_SIZES = [48, 96, 144, 192, 512];
+// 1024 is the master copy handed out as "the" logo: press kits, store listings
+// and avatars all accept it and scale down cleanly.
+const PNG_SIZES = [48, 96, 144, 192, 512, 1024];
 const APPLE_SIZE = 180;
 const ICO_SIZES = [16, 32, 48];
 // The Firefox add-on manifest asks for 48, 96 and 128; AMO shows the 48 in the
