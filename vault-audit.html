@@ -44,7 +44,7 @@
             "@type": "WebPage",
             "name": "Check a password manager export for leaked passwords",
             "url": "https://breachbeam.com/vault-audit",
-            "description": "Audit a password manager export for leaked, reused and weak passwords in the browser, without uploading the file.",
+            "description": "Drop a Bitwarden, 1Password, Chrome, LastPass, Dashlane or KeePass export into the scanner. Leaked, reused and weak passwords are flagged in the browser; the file is never uploaded.",
             "isPartOf": { "@type": "WebSite", "name": "Breachbeam", "url": "https://breachbeam.com/" }
           },
           {
@@ -96,7 +96,6 @@
         <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
-          <a href="/firefox">Add-on</a>
           <a href="/blog">Blog</a>
           <a href="/breaches">Breaches</a>
           <a href="/security">Security</a>
@@ -115,57 +114,39 @@
       <div class="wrap wrap--narrow">
         <header class="page-head">
           <p class="eyebrow">Vault audit</p>
-          <h1 class="page-head__title">Audit a vault export without leaking it twice</h1>
+          <h1 class="page-head__title">Check a password manager export for leaked passwords</h1>
           <p class="page-head__lede">
-            A password manager export is every password you own, in plain text, with the account
-            names attached. It is the most useful file to check and the most dangerous one to hand
-            to a website — so this check happens here, in your browser.
+            Drop the export into the scanner: every entry is checked for leaks, reuse and weakness
+            in this tab, and the file itself is never uploaded. The formats it reads are below.
           </p>
+          <p><a class="btn btn--primary" href="/#scan">Scan your export</a></p>
         </header>
 
         <div class="prose">
-          <h2 id="why">Why the export, not 200 logins</h2>
+          <h2 id="why">What the scan finds</h2>
           <p>
-            Auditing a vault is the only way to see the whole picture at once. A scan of the export
-            finds the three things that actually matter and that no amount of good intentions fixes:
+            One export covers every account at once, including the ones you forgot were in there.
+            The results are grouped into the three things that matter in a vault:
           </p>
           <ul>
             <li><strong>Passwords already in a breach.</strong> They are public, no matter how long or complex they look.</li>
             <li><strong>Passwords reused across accounts.</strong> One leak then opens every account that shares the string.</li>
             <li><strong>Weak or predictable entries.</strong> The old ones people keep at the bottom of the vault for sites they do not care about.</li>
           </ul>
-          <p>
-            Checking them one at a time is how audits get abandoned halfway. One drop of a file
-            covers every account you have, including the ones you forgot were in there.
-          </p>
-
-          <h2 id="steps">How to do it</h2>
+          <h2 id="steps">Run the check</h2>
           <ol>
             <li>
-              <strong>Export to a local folder.</strong> Not Desktop, Documents, or anything under
-              OneDrive, iCloud or Dropbox — a synced folder is exactly where this file should not
-              travel. A temporary directory on an encrypted disk is the right place.
+              <strong>Drop the file in.</strong> <a href="/#scan">The scanner</a> reads it in the
+              tab, up to 5,000 passwords or 2 MB per scan, and shows the worst entries first. Each
+              row carries the label from your vault, so you can find the login without exposing it.
             </li>
             <li>
-              <strong>Drop it into the scanner.</strong> <a href="/#scan">The scanner</a> reads the
-              file in the tab. It does not upload it, and it accepts the formats listed below up to
-              5,000 passwords or 2 MB per scan.
+              <strong>Replace what failed.</strong> Use <a href="/password-generator">the
+              generator</a> for each replacement and save it in the vault as you change it.
             </li>
             <li>
-              <strong>Read the results, worst first.</strong> Leaked entries first, then reused ones,
-              then weak ones. Each row carries the label from your vault, so you know which login to
-              open without exposing anything.
-            </li>
-            <li>
-              <strong>Delete the export.</strong> Remove the file and empty the trash or recycle bin.
-              The audit is done; keeping a plain-text copy of every password is the risk, not the
-              audit.
-            </li>
-            <li>
-              <strong>Replace what failed.</strong> Use
-              <a href="/password-generator">the generator</a> for the replacements and save each one
-              in the vault as you change it. A reused password that becomes two unique ones has
-              already fixed the most expensive problem.
+              <strong>Delete the file.</strong> Remove the export and empty the trash. Keeping a
+              plain-text copy of every password is the risk, not the check.
             </li>
           </ol>
 
@@ -205,8 +186,7 @@
           </p>
 
           <p class="micro">
-            For the longer version — where to keep the file, how to delete it properly, and what to
-            do about the accounts you cannot change — read
+            Before you export, and for what to do about accounts you cannot change, read the guide:
             <a href="/blog/audit-a-password-manager-export">how to audit a password manager export without leaking it twice</a>.
           </p>
         </div>

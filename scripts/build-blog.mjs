@@ -42,7 +42,6 @@ const NAV = `    <header class="nav">
         <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
-          <a href="/firefox">Add-on</a>
           <a href="/blog/">Blog</a>
           <a href="/breaches">Breaches</a>
           <a href="/security">Security</a>
