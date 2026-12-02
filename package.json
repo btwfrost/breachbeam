@@ -11,8 +11,12 @@
     "og": "node scripts/build-og.mjs",
     "links": "node scripts/check-links.mjs",
     "hidden": "node scripts/check-hidden-paths.mjs",
+    "test": "node scripts/test-parser.mjs && node scripts/check-api.mjs",
+    "test:scanner": "node scripts/check-scanner.mjs",
     "a11y": "node scripts/check-a11y.mjs",
-    "check": "npm run blog && npm run links && npm run hidden && npm run a11y"
+    "social": "node scripts/social.mjs",
+    "deploy": "node scripts/deploy-pages.mjs",
+    "check": "npm run blog && npm run links && npm run hidden && npm run test && npm run a11y && npm run test:scanner"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

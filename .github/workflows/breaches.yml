@@ -58,6 +58,7 @@ jobs:
           git commit -m "chore: refresh the breach directory from Have I Been Pwned"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # Bing, Yandex and the products built on them accept a single POST. On a
       # domain this new, this is what gets a changed page recrawled in a day
@@ -65,3 +66,44 @@ jobs:
       - name: Tell IndexNow about the changed pages
         if: steps.commit.outputs.changed == 'true'
         run: node scripts/indexnow.mjs
+
+      # Pushes do not build this project, so without this the refresh sits in the
+      # repository unseen. Needs a CLOUDFLARE_API_TOKEN with Pages:Edit plus
+      # CLOUDFLARE_ACCOUNT_ID as repository secrets; without them it is a no-op
+      # and says so in the log.
+      - name: Publish the refreshed pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_COMMIT: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret; the commit is pushed but not published."
+            exit 0
+          fi
+          node scripts/deploy-pages.mjs
+
+      # Opt-in: prints what it would post and sends nothing unless the social
+      # credentials exist. Recorded in data/social.json so a re-run cannot
+      # double-post.
+      - name: Announce new breaches
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          MASTODON_INSTANCE: ${{ secrets.MASTODON_INSTANCE }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+        run: node scripts/social.mjs
+
+      - name: Record what was announced
+        run: |
+          set -euo pipefail
+          [ -f data/social.json ] || exit 0
+          git diff --quiet -- data/social.json && exit 0
+          git config user.name "breachbeam-bot"
+          git config user.email "bot@breachbeam.com"
+          git add data/social.json
+          git commit -m "chore: record announced breaches"
+          git push

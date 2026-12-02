@@ -773,6 +773,11 @@ svg {
   color: var(--muted);
 }
 
+/* The paste counter turns red before the scan, not after it is refused. */
+.micro--warn {
+  color: var(--danger);
+}
+
 .scan-aside {
   display: flex;
   gap: 10px;

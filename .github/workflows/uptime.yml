@@ -54,6 +54,45 @@ jobs:
           echo "status $code"
           test "$code" = "403"
 
+      # A valid request with no Turnstile token must be refused by the challenge.
+      # 503 would mean the secret is missing (fail-closed), 200 that the gate was
+      # skipped; either is a configuration regression worth an alert.
+      - name: Email Function is challenged
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o api.json -w '%{http_code}' --max-time 20 \
+            -X POST -H 'content-type: application/json' -H 'origin: https://breachbeam.com' \
+            -d '{"email":"probe@example.com"}' https://breachbeam.com/api/email)
+          echo "status $code"; cat api.json
+          test "$code" = "403"
+          grep -q challenge_failed api.json
+
+      - name: Data files stay private
+        run: |
+          set -euo pipefail
+          for path in /data/breaches.json /data/index.json '/%64ata/breaches.json'; do
+            code=$(curl -sS --path-as-is -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
+            echo "$path -> $code"
+            test "$code" = "404"
+          done
+
+      # `?v=` is the cache buster: a deploy changes it, so the 4-hour browser
+      # floor on these filenames cannot pin an old scanner. A leaked placeholder
+      # would silently break that.
+      - name: Scripts are versioned, not placeholders
+        run: |
+          set -euo pipefail
+          curl -sS --max-time 20 https://breachbeam.com/ -o page.html
+          grep -q 'parse.js?v=' page.html
+          if grep -q '__V__' page.html; then
+            echo '::error::the __V__ placeholder reached the browser'; exit 1
+          fi
+          for path in /parse.js /app.js; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+
       - name: Assets and sitemap served
         run: |
           set -euo pipefail

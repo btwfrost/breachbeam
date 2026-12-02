@@ -46,6 +46,16 @@ jobs:
       - name: Internal links resolve
         run: node scripts/check-links.mjs
 
+      # The parser decides what counts as a password. It is pure, so it is
+      # tested directly instead of through the page.
+      - name: Parser tests
+        run: node scripts/test-parser.mjs
+
+      # The Functions hold the field whitelist, the rate limiter and the
+      # fail-closed Turnstile gate; none of that is visible in a diff.
+      - name: Function tests
+        run: node scripts/check-api.mjs
+
       # The middleware is the only thing standing between the repo and the web.
       # This runs it against traversal and encoding variants and fails if any of
       # them can still reach a dev file.
@@ -98,6 +108,12 @@ jobs:
 
       - name: axe-core, keyboard walk and 390px phone pass
         run: node scripts/check-a11y.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      # The real page, with Pwned Passwords and /api/email answered by the test.
+      - name: Scanner end to end
+        run: node scripts/check-scanner.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
 

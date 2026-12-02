@@ -37,6 +37,12 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
+| `parse.js` | Password-list parser (classic script; also exports for the Node tests) |
+| `scripts/test-parser.mjs` | Parser tests, driven by `node:test` (also run by CI) |
+| `scripts/check-api.mjs` | Function tests: catalogue whitelist, email gates, limiter fairness (also run by CI) |
+| `scripts/check-scanner.mjs` | End-to-end scanner and email-check test in a real browser, with the API stubbed |
+| `scripts/deploy-pages.mjs` | Creates a Pages deployment for a commit; used by the daily workflow or by hand |
+| `scripts/social.mjs` | Opt-in announcement of newly added breaches (Bluesky, Mastodon) |
 | `functions/_ratelimit.js` | Two-layer rate limiter shared by both API Functions |
 | `.github/workflows/ci.yml` · `uptime.yml` | Syntax, generated-file, link and metadata checks; six-hourly production probe |
 | `docs/launch-kit.md` | Outreach material for earning links (not deployed; `/docs/` is blocked) |
@@ -255,6 +261,9 @@ node scripts/build-blog.mjs && git diff --exit-code -- blog feed.xml sitemap.xml
 node scripts/check-links.mjs
 node scripts/check-links.mjs --external   # slower: HEADs every outbound URL
 node scripts/check-hidden-paths.mjs       # middleware: no dev file is reachable
+node scripts/test-parser.mjs              # parser: what counts as a password
+node scripts/check-api.mjs                # Functions: whitelist, limits, fail-closed Turnstile
+node scripts/check-scanner.mjs            # the page itself, with Pwned Passwords stubbed
 ```
 
 ## Local development
@@ -296,6 +305,16 @@ explicitly (dashboard, or the Pages API with a branch and commit), so a push upd
 repository and runs CI but leaves production serving the previous build until a deployment
 is created. If you want pushes to publish automatically, reconnect the project under
 **Settings → Builds & deployments** and confirm a push produces a deployment.
+
+The daily catalogue refresh publishes itself when two repository secrets exist:
+`CLOUDFLARE_API_TOKEN` (Pages:Edit) and `CLOUDFLARE_ACCOUNT_ID`. The workflow then calls
+`scripts/deploy-pages.mjs` for the commit it just pushed. Without them it logs a notice and
+leaves the commit unpublished. To publish by hand, run
+`CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npm run deploy` with `DEPLOY_COMMIT` set.
+
+Announcements are opt-in in the same way: set `BLUESKY_HANDLE`/`BLUESKY_APP_PASSWORD` and/or
+`MASTODON_INSTANCE`/`MASTODON_TOKEN`, and the refresh posts newly added breaches once each,
+recording them in `data/social.json`. With no credentials it prints what it would post.
 
 1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
 2. Pick this repository (`btwfrost/breachbeam`) and the `main` branch.
