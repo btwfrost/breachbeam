@@ -642,7 +642,8 @@ function renderProgress() {
    (connection setup, CPU warm-up) and the API answers unevenly, so a running
    average from the first item lags reality for most of the scan. The window
    below forgets the slow start as it goes. */
-const ETA_WINDOW = 40;
+const ETA_WINDOW = 60;
+const ETA_GROUP = 10;
 
 function noteProgress() {
   const marks = state.eta.marks;
@@ -664,17 +665,30 @@ function etaText() {
     return 'Working out how long this will take…';
   }
 
-  const perItem = (last.at - first.at) / (last.done - first.done);
+  // Six requests run at once, so completions arrive in batches and the gap
+  // between two of them says almost nothing: on a throttled run a median of
+  // single gaps read 1 ms per password and promised six seconds for ninety.
+  // Timing each group of ten as a whole removes the batching, and taking the
+  // median across groups shrugs off a burst of slow responses.
+  const rates = [];
+  for (let start = 0; start + ETA_GROUP <= marks.length - 1; start += ETA_GROUP) {
+    const first = marks[start];
+    const last = marks[start + ETA_GROUP];
+    const items = last.done - first.done;
+    const time = last.at - first.at;
+    if (items > 0 && time > 0) rates.push(time / items);
+  }
+  if (!rates.length) return 'Working out how long this will take…';
+  rates.sort((a, b) => a - b);
+  const middle = Math.floor(rates.length / 2);
+  const perItem = rates.length % 2 ? rates[middle] : (rates[middle - 1] + rates[middle]) / 2;
+
   const left = perItem * (total - done);
   if (left < 4000) return 'A few seconds left';
   // Under a quarter minute, whole seconds are both readable and honest;
   // rounding to fives there left "About 10 s" sitting on screen for 5 s.
   if (left < 15000) return `About ${Math.ceil(left / 1000)} s left`;
-  // Measured on a 5,000-password run, a slow stretch inflated the reading to
-  // 60 s while 48 s were left, and "About 1 min" then sat on a figure that
-  // was over a minute's reach. A minute is only claimed from 75 s, where it is
-  // within a fifth either way.
-  if (left < 75000) return `About ${Math.ceil(left / 5000) * 5} s left`;
+  if (left < 60000) return `About ${Math.ceil(left / 5000) * 5} s left`;
   return `About ${Math.max(1, Math.round(left / 60000))} min left`;
 }
 

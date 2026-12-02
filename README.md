@@ -270,6 +270,9 @@ node scripts/check-seo.mjs                # titles, canonicals, structured data,
 # Opt-in, never part of the checks: sends one range request per password to
 # api.pwnedpasswords.com. Run it deliberately against a local server.
 node scripts/measure-estimate.mjs --live 5000
+# --latency=<ms> (and optional --down=<kbps>) emulate a slow connection
+# through CDP; the API stays real. At 80 ms a 5,000 list takes about 90 s.
+node scripts/measure-estimate.mjs --live 5000 --latency=80
 node scripts/check-scanner.mjs            # the page itself, with Pwned Passwords stubbed
 ```
 

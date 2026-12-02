@@ -11,6 +11,14 @@
  *   node serve.mjs &                          # a local copy of the site
  *   node scripts/measure-estimate.mjs --live 5000
  *
+ * --latency=<ms> adds that much latency to every request through CDP, so a
+ * slow connection can be measured without hunting for one; --down=<kbps> also
+ * caps bandwidth. The API is still the real one, only the network in between is
+ * emulated.
+ *
+ *   node scripts/measure-estimate.mjs --live 5000 --latency=80
+ *   node scripts/measure-estimate.mjs --live 5000 --latency=150 --down=4000
+ *
  * Needs puppeteer-core (already a devDependency) and Chromium: CHROME_PATH, or
  * the usual per-OS locations. BASE points at the local server.
  */
@@ -29,11 +37,13 @@ try {
 const args = process.argv.slice(2);
 const live = args.includes('--live');
 const count = Math.min(5000, Number(args.find((arg) => /^\d+$/.test(arg)) || 1000));
+const latency = Number((args.find((arg) => arg.startsWith('--latency=')) || '').split('=')[1]) || 0;
+const down = Number((args.find((arg) => arg.startsWith('--down=')) || '').split('=')[1]) || 0;
 
 if (!live) {
   console.log('This measures the time-left estimate against the live Pwned Passwords API.');
-  console.log(`It would send about ${count} range requests, which takes about ${Math.round(count / 83)} s.`);
-  console.log(`Run it deliberately: node scripts/measure-estimate.mjs --live ${count}`);
+  console.log(`It would send about ${count} range requests, which takes about ${Math.round(count / 83) + Math.round(count / 6) * (latency / 1000)} s without a bandwidth cap.`);
+  console.log(`Run it deliberately: node scripts/measure-estimate.mjs --live ${count}${latency ? ` --latency=${latency}` : ''}${down ? ` --down=${down}` : ''}`);
   process.exit(0);
 }
 
@@ -65,6 +75,9 @@ try {
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: 'new',
+  // The scan runs inside one evaluate() call. On a throttled connection a
+  // 5,000-password run can outlast Puppeteer's 180 s default.
+  protocolTimeout: 600000,
   args: [
     '--no-sandbox',
     '--disable-dev-shm-usage',
@@ -76,6 +89,18 @@ const browser = await puppeteer.launch({
 });
 
 const page = await browser.newPage();
+if (latency || down) {
+  const cdp = await page.createCDPSession();
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency,
+    // -1 disables the bandwidth cap; a cap applies to all six requests at
+    // once, so 40 KB padded responses at 1.5 Mbps turn a minute into ten.
+    downloadThroughput: down ? (down * 1024) / 8 : -1,
+    uploadThroughput: down ? (down * 1024) / 8 : -1,
+  });
+}
 await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
 
 // Random strings, never real passwords: this measures latency, not anyone's
@@ -105,15 +130,17 @@ const trace = await page.evaluate(async (value) => {
   }, 250);
   while (document.getElementById('results-state').hidden) {
     await new Promise((done) => setTimeout(done, 100));
-    if (performance.now() - t0 > 300000) break;
+    if (performance.now() - t0 > 600000) break;
   }
   clearInterval(timer);
+  const finished = !document.getElementById('results-state').hidden;
   const scanned = document.getElementById('stat-scanned');
   const banner = document.getElementById('api-banner');
   const note = document.getElementById('results-note');
   return {
     total: performance.now() - t0,
     samples,
+    finished,
     scanned: scanned.textContent,
     banner: banner && !banner.hidden ? banner.textContent.trim() : '',
     note: note && !note.hidden ? note.textContent.trim() : '',
@@ -153,7 +180,15 @@ const median = absolute.length ? absolute[Math.floor(absolute.length / 2)] : nul
 const minuteBand = estimates.filter((row) => row.minutes);
 const seconds = trace.total / 1000;
 
+const lastSample = trace.samples.at(-1) || { scanned: 0 };
+const scanned = trace.finished ? trace.scanned : String(lastSample.scanned);
+if (!trace.finished) {
+  console.log(`DID NOT FINISH  ${scanned} of ${count} passwords checked in ${seconds.toFixed(1)} s`);
+  console.log('Raise --down or lower --latency; the estimate is not scored.');
+  process.exit(1);
+}
 console.log(`passwords:       ${trace.scanned} in ${seconds.toFixed(1)} s`);
+console.log(`latency:         ${latency ? `+${latency} ms per request (emulated)` : 'none added'}`);
 console.log(`throughput:      ${(trace.scanned.replace(/,/g, '') / seconds).toFixed(0)} passwords/s`);
 console.log(`estimates:       ${estimates.length} of ${trace.samples.length} samples`);
 console.log(`median error:    ${median === null ? 'n/a' : `${median}%`}`);
