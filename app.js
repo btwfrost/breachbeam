@@ -417,6 +417,8 @@ const state = {
   query: '',
   revealed: new Set(),
   progress: { stage: 'hash', done: 0, total: 0 },
+  // When the current stage started, for the time-left estimate.
+  eta: { at: 0, from: 0 },
   abort: null,
   duration: 0,
   skipped: 0,
@@ -629,6 +631,28 @@ function renderProgress() {
     el['progress-note'].textContent =
       'Only the first 5 characters of each SHA-1 hash are requested from the Pwned Passwords API.';
   }
+
+  const eta = el['progress-eta'];
+  const estimate = etaText();
+  eta.textContent = estimate;
+  eta.hidden = !estimate;
+}
+
+/* The scan runs in two stages at different speeds — hashing here, then one
+   request per unique prefix — so the sample restarts with each stage. Before a
+   few items are done an estimate would be a guess, not an estimate. */
+function etaText() {
+  const { done, total } = state.progress;
+  const { at, from } = state.eta;
+  if (total < 50 || done >= total) return '';
+  const finished = done - from;
+  const elapsed = performance.now() - at;
+  if (finished < 10 || elapsed < 1500) return 'Working out how long this will take…';
+
+  const left = ((total - done) / finished) * elapsed;
+  if (left < 5000) return 'A few seconds left';
+  if (left < 60000) return `About ${Math.ceil(left / 5000) * 5} s left`;
+  return `About ${Math.max(1, Math.round(left / 60000))} min left`;
 }
 
 function scheduleProgress() {
@@ -916,6 +940,7 @@ async function runScan() {
   state.phase = 'scanning';
   state.revealed.clear();
   state.progress = { stage: 'hash', done: 0, total: state.entries.length };
+  state.eta = { at: performance.now(), from: 0 };
   renderPhase();
   renderProgress();
 
@@ -943,6 +968,7 @@ async function runScan() {
 
     const prefixes = Array.from(new Set(hashed.map((item) => item.hash.slice(0, 5))));
     state.progress = { stage: 'check', done: 0, total: prefixes.length };
+    state.eta = { at: performance.now(), from: 0 };
     renderProgress();
 
     let cursor = 0;
@@ -1018,6 +1044,9 @@ function resetAll() {
   state.skipped = 0;
   state.truncated = false;
   state.note = '';
+  state.eta = { at: 0, from: 0 };
+  el['progress-eta'].textContent = '';
+  el['progress-eta'].hidden = true;
 
   el['paste-area'].value = '';
   el['paste-count'].textContent = '0 lines';
@@ -1388,6 +1417,7 @@ function cacheElements() {
     'progress-pct',
     'progress-fill',
     'progress-note',
+    'progress-eta',
     'cancel-scan',
     'gauge-wrap',
     'gauge-arc',

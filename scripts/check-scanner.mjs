@@ -90,6 +90,8 @@ for (const password of breached) {
 }
 
 let emailPayload = { breaches: [], truncated: false };
+// Locally the range stub answers instantly, which is nothing like a real list.
+let rangeDelay = 0;
 
 const browser = await puppeteer.launch({
   executablePath: chrome,
@@ -99,10 +101,11 @@ const browser = await puppeteer.launch({
 
 const browserPage = await browser.newPage();
 await browserPage.setRequestInterception(true);
-browserPage.on('request', (request) => {
+browserPage.on('request', async (request) => {
   const url = request.url();
   if (url.startsWith('https://api.pwnedpasswords.com/range/')) {
     const prefix = url.split('/range/')[1];
+    if (rangeDelay) await new Promise((done) => setTimeout(done, rangeDelay));
     request.respond({
       status: 200,
       contentType: 'text/plain',
@@ -183,6 +186,29 @@ check('the leaked passphrase is reported leaked', /leaked/.test(passphrase.rows[
 check('passphrase rows carry no CSV labels', passphrase.rows.every((row) => row.labels === ''), passphrase.rows);
 
 await scan('hunter2');
+
+/* ---------------------------------------------------------------- estimate */
+
+rangeDelay = 12;
+const estimate = await browserPage.evaluate(async (value) => {
+  document.getElementById('reset-btn').click();
+  await new Promise((done) => setTimeout(done, 100));
+  document.getElementById('paste-area').value = value;
+  document.getElementById('paste-scan').click();
+  const line = document.getElementById('progress-eta');
+  let seen = '';
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    await new Promise((done) => setTimeout(done, 100));
+    if (!line.hidden && /left/.test(line.textContent)) {
+      seen = line.textContent;
+      break;
+    }
+  }
+  document.getElementById('cancel-scan').click();
+  return { seen };
+}, Array.from({ length: 1200 }, (_, index) => `eta-${index}-${index * 7919}`).join('\n'));
+check('a large list gets a time estimate', /left/.test(estimate.seen), estimate);
+rangeDelay = 0;
 
 const oversize = await browserPage.evaluate(async () => {
   document.getElementById('reset-btn').click();

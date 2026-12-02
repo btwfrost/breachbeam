@@ -122,7 +122,7 @@
                 "name": "How many passwords can I check at once?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Up to 5,000 passwords, or 2 MB of text, per scan. Only unique passwords are looked up, so a list with repeats costs less than its length suggests. A bigger export is fine in parts: scan the first chunk, then the next — results are not kept between scans, so download the report if you need a record."
+                  "text": "Up to 5,000 passwords, or 2 MB of text, per scan. Only unique passwords are looked up, so a list with repeats costs less than its length suggests. A bigger export is fine in parts: scan the first chunk, then the next — results are not kept between scans, so download the report if you need a record. The page shows an estimate of the time left once it has checked a few."
                 }
               },
               {
@@ -348,6 +348,7 @@
                 <div class="progress__track">
                   <div class="progress__fill" id="progress-fill"></div>
                 </div>
+                <p class="progress__eta" id="progress-eta" hidden></p>
                 <p class="progress__note" id="progress-note">
                   Passwords are hashed with SHA-1 in this tab. Only the first 5 characters of each
                   hash will be requested.
@@ -864,7 +865,8 @@
                 Up to 5,000 passwords, or 2 MB of text, per scan. Only unique passwords are looked
                 up, so a list with repeats costs less than its length suggests. A bigger export is
                 fine in parts: scan the first chunk, then the next — results are not kept between
-                scans, so download the report if you need a record.
+                scans, so download the report if you need a record. The page shows an estimate of
+                the time left once it has checked a few.
               </p>
             </details>
             <details>
