@@ -1,5 +1,7 @@
-/* Password generator. Everything happens in this page: crypto.getRandomValues
-   is the only source of randomness, and nothing is sent anywhere.
+/* Password and passphrase generator. Everything happens in this page:
+   crypto.getRandomValues is the only source of randomness, and nothing is sent
+   anywhere. The EFF word list is fetched once, and only when passphrase mode is
+   opened, so the page stays small for the common case.
 
    Picking `chars[random % length]` would bias the result toward the first
    characters of the pool, so the draw uses rejection sampling instead. */
@@ -11,11 +13,24 @@
 
   const lengthInput = document.getElementById('gen-length');
   const lengthLabel = document.getElementById('gen-length-value');
+  const wordsInput = document.getElementById('gen-words');
+  const wordsLabel = document.getElementById('gen-words-value');
+  const separator = document.getElementById('gen-separator');
   const copyButton = document.getElementById('gen-copy');
   const againButton = document.getElementById('gen-again');
   const bitsLabel = document.getElementById('gen-bits');
   const meterFill = document.getElementById('gen-meter-fill');
   const meterLabel = document.getElementById('gen-meter-label');
+
+  const passwordControls = document.getElementById('gen-password-controls');
+  const passphraseControls = document.getElementById('gen-passphrase-controls');
+  const passwordNote = document.getElementById('gen-note-password');
+  const passphraseNote = document.getElementById('gen-note-passphrase');
+  const modePassword = document.getElementById('gen-mode-password');
+  const modePassphrase = document.getElementById('gen-mode-passphrase');
+
+  const WORDLIST_URL = '/assets/eff-wordlist.js';
+  const WORDLIST_FAILED = 'The word list did not load. Reload the page to try again.';
 
   const AMBIGUOUS = /[Il1O0o|`'"]/g;
   const SETS = {
@@ -24,6 +39,10 @@
     digits: '0123456789',
     symbols: '!@#$%^&*()-_=+[]{};:,.?/',
   };
+
+  let mode = 'password';
+  let wordList = null;
+  let loading = null;
 
   const length = () => Number(lengthInput.value) || 24;
 
@@ -83,6 +102,17 @@
     return shuffle(chars.slice(0, size)).join('');
   }
 
+  /** One draw per word, so every word is equally likely and order matters. */
+  function generatePassphrase() {
+    const count = Math.min(10, Math.max(4, Number(wordsInput.value) || 6));
+    const chosen = [];
+    for (let i = 0; i < count; i += 1) chosen.push(wordList[randomIndex(wordList.length)]);
+    return {
+      text: chosen.join(separator.value),
+      bits: Math.round(count * Math.log2(wordList.length)),
+    };
+  }
+
   function strength(bits, size) {
     if (size < 8) return { label: 'too short', width: 12, tone: 'bad' };
     if (bits < 50) return { label: 'weak', width: 30, tone: 'bad' };
@@ -91,29 +121,98 @@
     return { label: 'excellent', width: 100, tone: 'ok' };
   }
 
+  function paint(text, bits, size) {
+    out.textContent = text;
+    bitsLabel.textContent = `${bits} bits`;
+    const verdict = strength(bits, size);
+    meterFill.style.width = `${verdict.width}%`;
+    meterFill.dataset.tone = verdict.tone;
+    meterLabel.textContent = verdict.label;
+  }
+
+  function blank(text) {
+    out.textContent = text;
+    bitsLabel.textContent = '—';
+    meterFill.style.width = '0%';
+    meterFill.dataset.tone = 'bad';
+    meterLabel.textContent = '—';
+  }
+
+  function loadWords() {
+    if (wordList) return Promise.resolve(wordList);
+    if (loading) return loading;
+    loading = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = WORDLIST_URL;
+      script.async = true;
+      script.onload = () => {
+        wordList = Array.isArray(globalThis.BREACHBEAM_WORDS) ? globalThis.BREACHBEAM_WORDS : [];
+        resolve(wordList);
+      };
+      script.onerror = () => {
+        wordList = [];
+        resolve(wordList);
+      };
+      document.head.append(script);
+    });
+    return loading;
+  }
+
+  function renderPassphrase() {
+    wordsLabel.textContent = String(wordsInput.value);
+
+    if (!wordList) {
+      blank('Loading the word list…');
+      loadWords().then(() => {
+        if (mode === 'passphrase') render();
+      });
+      return;
+    }
+
+    if (!wordList.length) {
+      blank(WORDLIST_FAILED);
+      return;
+    }
+
+    const result = generatePassphrase();
+    paint(result.text, result.bits, 64);
+  }
+
   function render() {
+    if (mode === 'passphrase') {
+      renderPassphrase();
+      return;
+    }
+
     const size = length();
     lengthLabel.textContent = String(size);
 
     const allowed = pool();
     if (!allowed) {
-      out.textContent = 'Select at least one character type.';
-      bitsLabel.textContent = '—';
-      meterFill.style.width = '0%';
-      meterLabel.textContent = '—';
-      meterFill.dataset.tone = 'bad';
+      blank('Select at least one character type.');
       return;
     }
 
     const password = generate();
-    out.textContent = password;
+    paint(password, Math.round(size * Math.log2(allowed.length)), size);
+  }
 
-    const bits = Math.round(size * Math.log2(allowed.length));
-    const verdict = strength(bits, size);
-    bitsLabel.textContent = `${bits} bits`;
-    meterFill.style.width = `${verdict.width}%`;
-    meterFill.dataset.tone = verdict.tone;
-    meterLabel.textContent = verdict.label;
+  function setMode(next) {
+    mode = next;
+    const passphrase = next === 'passphrase';
+
+    modePassword.classList.toggle('is-active', !passphrase);
+    modePassphrase.classList.toggle('is-active', passphrase);
+    modePassword.setAttribute('aria-pressed', String(!passphrase));
+    modePassphrase.setAttribute('aria-pressed', String(passphrase));
+
+    passwordControls.hidden = passphrase;
+    passphraseControls.hidden = !passphrase;
+    passwordNote.hidden = passphrase;
+    passphraseNote.hidden = !passphrase;
+    out.setAttribute('aria-label', passphrase ? 'Generated passphrase' : 'Generated password');
+
+    render();
   }
 
   async function copy() {
@@ -136,7 +235,12 @@
     }
   }
 
+  modePassword.addEventListener('click', () => setMode('password'));
+  modePassphrase.addEventListener('click', () => setMode('passphrase'));
+
   lengthInput.addEventListener('input', render);
+  wordsInput.addEventListener('input', render);
+  separator.addEventListener('change', render);
   document.querySelectorAll('#gen-options input').forEach((box) => {
     box.addEventListener('change', render);
   });

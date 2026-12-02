@@ -1,4 +1,4 @@
-/* Regenerate extension/wordlist.js from EFF's large wordlist.
+/* Regenerate the EFF wordlist for both the add-on and the site.
 
    Run only when the list needs to change: it needs network access, and the
    generated file is committed so packaging and CI never do. The list is
@@ -8,7 +8,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SOURCE = 'https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt';
-const TARGET = path.join(__dirname, '..', 'extension', 'wordlist.js');
+// Two copies, one source: the add-on has to ship its own file, and the site
+// page lazy-loads the other only when passphrase mode is opened.
+const TARGETS = [
+  path.join(__dirname, '..', 'extension', 'wordlist.js'),
+  path.join(__dirname, '..', 'assets', 'eff-wordlist.js'),
+];
 const PER_LINE = 12;
 
 (async () => {
@@ -41,6 +46,8 @@ ${lines.join('\n')}
 \`.trim().split(/\\s+/);
 `;
 
-  fs.writeFileSync(TARGET, file);
-  console.log(`${words.length} words → ${path.relative(process.cwd(), TARGET)}`);
+  for (const target of TARGETS) {
+    fs.writeFileSync(target, file);
+    console.log(`${words.length} words → ${path.relative(process.cwd(), target)}`);
+  }
 })();

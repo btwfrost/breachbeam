@@ -2938,6 +2938,58 @@ main {
   gap: 8px;
 }
 
+.gen__modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.gen__mode {
+  flex: 1;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.gen__mode:hover {
+  color: var(--text);
+  border-color: #3a424e;
+}
+
+.gen__mode.is-active {
+  border-color: var(--acid);
+  background: rgba(182, 242, 74, 0.12);
+  color: var(--acid);
+}
+
+.gen__mode:focus-visible,
+.gen__select:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.gen__select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.gen [hidden] {
+  display: none !important;
+}
+
 .gen__controls {
   display: grid;
   gap: 18px;
