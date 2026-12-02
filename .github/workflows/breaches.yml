@@ -5,9 +5,10 @@ name: Breach directory
 # that holds the HIBP key, so no secret is required here — but a repository
 # secret named HIBP_API_KEY is used instead when one exists.
 #
-# A commit from this job is pushed to main, which is what puts the refreshed
-# pages live: Cloudflare Pages builds on every push, and CI re-runs against the
-# new commit like any other.
+# A commit from this job is pushed to main and CI re-runs against it. It does
+# NOT publish by itself: production deployments for this project are created
+# explicitly (dashboard or Pages API), not by a push webhook, so the refreshed
+# pages go live with the next deployment. See "Deploy on Cloudflare Pages".
 
 on:
   schedule:

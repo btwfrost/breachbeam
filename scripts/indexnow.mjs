@@ -30,7 +30,12 @@ const key = keyFile.replace(/\.txt$/, '');
 
 const changed = (() => {
   try {
-    return execFileSync('git', ['diff', '--name-only', 'HEAD~1', 'HEAD'], { cwd: ROOT, encoding: 'utf8' })
+    // `git show` lists the files in HEAD and, unlike a HEAD~1 diff, works in the
+    // shallow single-commit checkout actions/checkout makes by default.
+    return execFileSync('git', ['show', '--pretty=format:', '--name-only', 'HEAD'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean);

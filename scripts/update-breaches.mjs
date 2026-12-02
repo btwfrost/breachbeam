@@ -261,12 +261,14 @@ async function main() {
   // Identity is the HIBP name, and it survives slug changes. Entries marked
   // `curated` are the ones a human wrote: they keep their own slug and prose
   // even if an imported record collides with them.
+  // Only entries a human actually wrote are kept outside the size cap. Reading
+  // every existing entry into this map made the published set grow forever and
+  // froze generated summaries as though someone had curated them.
   const curated = new Map();
   for (const breach of current.breaches || []) {
-    const id = identity(breach);
-    const existing = curated.get(id);
-    if (!existing || (breach.curated && !existing.curated)) curated.set(id, breach);
+    if (breach.curated) curated.set(identity(breach), breach);
   }
+  const previousById = new Map((current.breaches || []).map((breach) => [identity(breach), breach]));
 
   let catalogue = await fromHibpDirect();
   let source = 'HIBP API';
@@ -323,7 +325,9 @@ async function main() {
   let added = 0;
   let updated = 0;
   for (const [id, entry] of keep) {
-    const previous = curated.get(id);
+    // Every previous entry, not just the curated ones: otherwise each run
+    // reports the entire imported set as "new".
+    const previous = previousById.get(id);
     if (!previous) {
       added += 1;
       continue;
@@ -346,18 +350,33 @@ async function main() {
     if (JSON.stringify(merged) !== JSON.stringify(previous)) updated += 1;
     keep.set(id, merged);
   }
-  const removed = [...curated.keys()].filter((id) => !keep.has(id)).length;
+  const removed = [...previousById.keys()].filter((id) => !keep.has(id)).length;
 
   const breaches = [...keep.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  // If the facts did not move, keep the previous date. Stamping the clock made
+  // every quiet day produce a commit, a deploy and a fresh sitemap lastmod.
+  const equalityKey = (list) =>
+    JSON.stringify([...(list || [])].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)));
+  const unchanged = equalityKey(breaches) === equalityKey(current.breaches);
+  const today = new Date().toISOString().slice(0, 10);
   const next = {
-    updated: new Date().toISOString().slice(0, 10),
+    updated: unchanged ? current.updated || today : today,
     source: current.source || 'Have I Been Pwned',
     note: current.note,
     breaches,
   };
 
   await writeFile(FILE, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  await writeFile(INDEX_FILE, `${JSON.stringify(buildIndex(catalogue), null, 2)}\n`, 'utf8');
+
+  const stats = buildIndex(catalogue);
+  try {
+    const previousStats = JSON.parse(await readFile(INDEX_FILE, 'utf8'));
+    const withoutStamp = (value) => JSON.stringify({ ...value, generated: '' });
+    if (withoutStamp(previousStats) === withoutStamp(stats)) stats.generated = previousStats.generated;
+  } catch {
+    /* first run: keep the new date */
+  }
+  await writeFile(INDEX_FILE, `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
   console.log(
     `catalogue from ${source}: ${catalogue.length} records, ${breaches.length} published ` +
       `(+${added} new, ${updated} changed, ${removed} dropped)`

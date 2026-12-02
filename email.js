@@ -66,6 +66,10 @@
   function clearResults() {
     list.replaceChildren();
     list.hidden = true;
+    // The truncation note used to be a stray sibling that nothing removed, so
+    // every truncated result added another and the last one outlived its list.
+    const note = document.getElementById('email-truncated');
+    if (note) note.remove();
     if (more) more.hidden = true;
   }
 
@@ -161,10 +165,11 @@
     if (more) more.hidden = false;
 
     if (data.truncated) {
-      const more = document.createElement('p');
-      more.className = 'micro';
-      more.textContent = 'Showing the most recent breaches only.';
-      list.after(more);
+      const note = document.createElement('p');
+      note.className = 'micro';
+      note.id = 'email-truncated';
+      note.textContent = 'Showing the most recent breaches only.';
+      list.after(note);
     }
   }
 

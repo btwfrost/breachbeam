@@ -494,7 +494,7 @@ function sitemap(posts, breaches = [], extras = [], lastmod = '') {
     ...breaches.map(
       (breach) => `  <url>
     <loc>${SITE}/breaches/${breach.slug}</loc>
-    <lastmod>${breach.date}</lastmod>
+    <lastmod>${breach.added || breach.date}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>`
@@ -600,7 +600,7 @@ function adviceFor(breach) {
     steps.push('Treat your address as known rather than private. Do not confirm it to anyone who calls you, and expect post and delivery scams that use it.');
   }
   if (has('email addresses')) {
-    steps.push(`Expect convincing phishing that references ${breach.name}. A leaked address plus the name of the breached service is all an attacker needs to sound like them.`);
+    steps.push(`Expect convincing phishing that references ${escapeHtml(breach.name)}. A leaked address plus the name of the breached service is all an attacker needs to sound like them.`);
   }
   if (has('password hints')) {
     steps.push('Treat the hint as public information. If it described how you build passwords, stop using that pattern anywhere.');
@@ -635,6 +635,10 @@ function relatedFor(breach, breaches) {
   }
   return [...chosen.values()].slice(0, 3);
 }
+
+/** What to call the record, in one place, so the card, page and feed agree. */
+const kindLabel = (breach) =>
+  breach.kind === 'stealer' ? 'Stealer log' : breach.kind === 'combo' ? 'Compilation' : 'Breach';
 
 function breachPage(breach, directory) {
   const kind = breach.kind || 'breach';
@@ -699,7 +703,7 @@ ${NAV}
           <a href="/">Home</a><span aria-hidden="true">/</span><a href="/breaches">Breaches</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(breach.name)}</span>
         </nav>
 
-        <p class="article__tag">${kind === 'stealer' ? 'Stealer log' : kind === 'combo' ? 'Credential compilation' : 'Breach record'}</p>
+        <p class="article__tag">${kindLabel(breach)} record</p>
         <h1 class="article__title">${
           kind === 'stealer'
             ? `${escapeHtml(breach.name)}: stolen logins, explained`
@@ -1139,7 +1143,7 @@ ${breaches
   .map(
     (breach) => `          <li class="post-card" data-breach data-name="${attr(breach.name.toLowerCase())}" data-year="${breach.date.slice(0, 4)}" data-classes="${attr(breach.dataClasses.join(' ').toLowerCase())}">
             <a class="post-card__link" href="/breaches/${breach.slug}">
-              <p class="post-card__meta"><span class="post-card__tag">Breach</span><time datetime="${breach.date}">${monthYear(breach.date)}</time><span>about ${humanCount(breach.accounts)} accounts</span></p>
+              <p class="post-card__meta"><span class="post-card__tag">${kindLabel(breach)}</span><time datetime="${breach.date}">${monthYear(breach.date)}</time><span>about ${humanCount(breach.accounts)} accounts</span></p>
               <h2 class="post-card__title">${escapeHtml(breach.name)}</h2>
               <p class="post-card__desc">${escapeHtml(breach.summary)}</p>
               <span class="post-card__more">Read<span aria-hidden="true"> →</span></span>
@@ -1197,9 +1201,11 @@ function breachFeed(directory) {
       // "June 2026 Stealer Logs (June 2026)" reads badly, so the date only
       // appears when the name does not already carry it.
       (breach) => `    <item>
-      <title>${escapeHtml(breach.name)} data breach${
-        breach.name.includes(breach.date.slice(0, 4)) ? '' : ` (${monthYear(breach.date)})`
-      }</title>
+      <title>${escapeHtml(
+        `${breach.name}${
+          breach.kind === 'breach' ? ' data breach' : breach.kind === 'combo' ? ': a credential compilation' : ''
+        }${breach.name.includes(breach.date.slice(0, 4)) ? '' : ` (${monthYear(breach.date)})`}`
+      )}</title>
       <link>${SITE}/breaches/${breach.slug}</link>
       <guid isPermaLink="true">${SITE}/breaches/${breach.slug}</guid>
       <pubDate>${rfc822(stamp(breach))}</pubDate>

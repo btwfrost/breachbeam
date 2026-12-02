@@ -57,10 +57,7 @@
         "Names",
         "Purchases"
       ],
-      "summary": "In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations.",
-      "related": [
-        "myfitnesspal"
-      ]
+      "summary": "In November 2025, Under Armour suffered a data breach that exposed about 72.7 million accounts, including dates of birth, email addresses, genders and geographic locations."
     },
     {
       "name": "Data Troll Stealer Logs",
@@ -919,15 +916,14 @@
       "domain": "",
       "date": "2016-10-13",
       "added": "2017-05-06",
-      "kind": "combo",
+      "kind": "breach",
       "accounts": 593427119,
       "verified": false,
       "dataClasses": [
         "Email addresses",
         "Passwords"
       ],
-      "summary": "In October 2016, Exploit.In suffered a data breach that exposed about 593.4 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt.",
-      "kindOverride": "combo"
+      "summary": "In October 2016, Exploit.In suffered a data breach that exposed about 593.4 million accounts, including email addresses and passwords. Have I Been Pwned lists it as unverified: the data is real, but its origin could not be established beyond reasonable doubt."
     },
     {
       "name": "Modern Business Solutions",

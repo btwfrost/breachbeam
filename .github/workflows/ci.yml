@@ -52,7 +52,9 @@ jobs:
           fail=0
           # scripts/og-card.html is the source the share card is rendered from, not a
           # page: it has no canonical or og:image by design, and middleware blocks it.
-          for f in $(find . -maxdepth 2 -name '*.html' \
+          # No -maxdepth: the hub pages live two levels down and were silently
+          # outside this gate.
+          for f in $(find . -name '*.html' \
                      -not -path './node_modules/*' -not -path './scripts/*' -not -name '404.html'); do
             for tag in 'rel="canonical"' 'name="description"' 'property="og:image"' 'name="twitter:card"'; do
               grep -q "$tag" "$f" || { echo "::error file=${f#./}::missing $tag"; fail=1; }

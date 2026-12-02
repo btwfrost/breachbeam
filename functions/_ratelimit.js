@@ -30,20 +30,27 @@ export function createLimiter({ maxPerKey, windowMs, maxGlobal = 0, globalWindow
 
   return function take(key) {
     const now = Date.now();
+    const hits = (buckets.get(key) || []).filter((time) => now - time < windowMs);
+
+    // The key check comes first. Charging the isolate budget before it meant a
+    // client could spend the whole hourly ceiling on requests that were then
+    // rejected, leaving every other visitor on that isolate with
+    // quota_exhausted while nothing had actually been served.
+    if (hits.length >= maxPerKey) {
+      buckets.set(key, hits);
+      return { ok: false, reason: 'key' };
+    }
 
     if (maxGlobal > 0) {
       if (now - globalStart >= globalWindowMs) {
         globalStart = now;
         globalCount = 0;
       }
-      if (globalCount >= maxGlobal) return { ok: false, reason: 'global' };
+      if (globalCount >= maxGlobal) {
+        buckets.set(key, hits);
+        return { ok: false, reason: 'global' };
+      }
       globalCount += 1;
-    }
-
-    const hits = (buckets.get(key) || []).filter((time) => now - time < windowMs);
-    if (hits.length >= maxPerKey) {
-      buckets.set(key, hits);
-      return { ok: false, reason: 'key' };
     }
 
     hits.push(now);

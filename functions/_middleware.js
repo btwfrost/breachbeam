@@ -70,13 +70,30 @@ export async function onRequest(context) {
     return Response.redirect(`https://${APEX}${url.pathname}${url.search}`, 301);
   }
 
-  const path = url.pathname.toLowerCase().replace(/\/{2,}/g, '/');
+  // Pages decodes the path when it resolves an asset, so matching the encoded
+  // form let `/%52EADME.md` through while this code saw no `/readme`. Decode
+  // first (twice, because a double-encoded request is decoded twice on the way
+  // in), then match. A malformed escape is left as-is rather than thrown on.
+  let path = url.pathname;
+  for (let pass = 0; pass < 2; pass += 1) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(path);
+    } catch {
+      break;
+    }
+    if (decoded === path) break;
+    path = decoded;
+  }
+  path = path.toLowerCase().replace(/\/{2,}/g, '/');
+
   if (
     HIDDEN.has(path) ||
     path.startsWith('/.git') ||
     path.startsWith('/functions/') ||
     path.startsWith('/scripts/') ||
     path.startsWith('/docs/') ||
+    path.startsWith('/data/') ||
     path.startsWith('/.github/') ||
     path.startsWith('/blog/posts/')
   ) {

@@ -285,7 +285,12 @@ email check is switched off.
 
 ## Deploy on Cloudflare Pages
 
-The site is designed for Cloudflare Pages with a Git connection, so every push to `main` deploys.
+The site is designed for Cloudflare Pages with a Git connection. In this project that
+connection does **not** build on push: every existing production deployment was created
+explicitly (dashboard, or the Pages API with a branch and commit), so a push updates the
+repository and runs CI but leaves production serving the previous build until a deployment
+is created. If you want pushes to publish automatically, reconnect the project under
+**Settings → Builds & deployments** and confirm a push produces a deployment.
 
 1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
 2. Pick this repository (`btwfrost/breachbeam`) and the `main` branch.

@@ -79,12 +79,38 @@ async function catalogue(request, env) {
     return json(503, { error: 'The breach catalogue source returned an unexpected shape.' });
   }
 
+  // Only the facts the directory needs. HIBP's descriptions are its prose, and
+  // this repository deliberately does not republish them; the response used to
+  // carry all of it (1.1 MB per call) as a free, keyless mirror.
+  const FIELDS = [
+    'Name',
+    'Title',
+    'Domain',
+    'BreachDate',
+    'AddedDate',
+    'PwnCount',
+    'DataClasses',
+    'IsVerified',
+    'IsSensitive',
+    'IsFabricated',
+    'IsRetired',
+    'IsSpamList',
+    'IsMalware',
+    'IsStealerLog',
+    'IsSubscriptionFree',
+  ];
+  const facts = catalogue.map((record) => {
+    const shaped = {};
+    for (const field of FIELDS) if (record && record[field] !== undefined) shaped[field] = record[field];
+    return shaped;
+  });
+
   return json(
     200,
     {
       updated: new Date().toISOString().slice(0, 10),
       source: 'Have I Been Pwned',
-      breaches: catalogue,
+      breaches: facts,
     },
     { 'cache-control': `public, max-age=${CACHE_SECONDS}` }
   );

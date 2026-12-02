@@ -3,5 +3,6 @@ Allow: /
 Disallow: /scripts/
 Disallow: /docs/
 Disallow: /blog/posts/
+Disallow: /data/
 
 Sitemap: https://breachbeam.com/sitemap.xml
