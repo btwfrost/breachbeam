@@ -4,5 +4,9 @@ Disallow: /scripts/
 Disallow: /docs/
 Disallow: /blog/posts/
 Disallow: /data/
+Disallow: /functions/
+Disallow: /extension/
+Disallow: /dist/
+Disallow: /.github/
 
 Sitemap: https://breachbeam.com/sitemap.xml

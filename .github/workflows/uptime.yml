@@ -1,5 +1,8 @@
 name: Uptime
 
+permissions:
+  contents: read
+
 # Probes production every six hours. A failed run emails the repository owner,
 # which is all the alerting this site needs: the two things that can silently
 # break are the Pages Functions (Resend, HIBP) and the deploy itself.
@@ -96,7 +99,7 @@ jobs:
       - name: Assets and sitemap served
         run: |
           set -euo pipefail
-          for path in /assets/og.png /assets/favicon.svg /sitemap.xml /feed.xml /robots.txt /blog/; do
+          for path in /assets/og.png /assets/favicon.svg /assets/addon-password.png /sitemap.xml /feed.xml /robots.txt /blog/ /vault-audit /firefox; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
             echo "$path -> $code"
             test "$code" = "200"
