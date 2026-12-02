@@ -46,6 +46,12 @@ jobs:
       - name: Internal links resolve
         run: node scripts/check-links.mjs
 
+      # The middleware is the only thing standing between the repo and the web.
+      # This runs it against traversal and encoding variants and fails if any of
+      # them can still reach a dev file.
+      - name: Dev files are unreachable
+        run: node scripts/check-hidden-paths.mjs
+
       - name: Metadata present on every page
         run: |
           set -euo pipefail

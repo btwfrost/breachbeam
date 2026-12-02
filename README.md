@@ -36,6 +36,7 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `assets/` | Logo and favicon (SVG), plus `og.png` (the generated share card) |
 | `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
+| `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
 | `functions/_ratelimit.js` | Two-layer rate limiter shared by both API Functions |
 | `.github/workflows/ci.yml` · `uptime.yml` | Syntax, generated-file, link and metadata checks; six-hourly production probe |
 | `docs/launch-kit.md` | Outreach material for earning links (not deployed; `/docs/` is blocked) |
@@ -250,6 +251,7 @@ Run the same checks locally before pushing:
 node scripts/build-blog.mjs && git diff --exit-code -- blog feed.xml sitemap.xml index.html
 node scripts/check-links.mjs
 node scripts/check-links.mjs --external   # slower: HEADs every outbound URL
+node scripts/check-hidden-paths.mjs       # middleware: no dev file is reachable
 ```
 
 ## Local development

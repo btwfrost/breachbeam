@@ -509,7 +509,10 @@ function splitDelimited(line, delimiter) {
     }
   }
   values.push(value);
-  return values.map((part) => part.trim());
+  // Values are returned exactly as written. Quotes are syntax and are consumed
+  // above, but padding around a field is not: `, hunter2` may be a password
+  // with a leading space, and trimming it here would hash a different string.
+  return values;
 }
 
 /**
@@ -543,50 +546,68 @@ function isHeaderRow(parts) {
   return last === 'password' || last === 'passwd' || last === 'pass';
 }
 
+/**
+ * Parse without ever rewriting a password.
+ *
+ * This used to trim every line and strip wrapping quotes before hashing, so
+ * ` hunter2 ` was looked up as `hunter2`. When the trimmed form is clean and
+ * the real one is breached, the visitor is told the wrong thing — the worst
+ * failure this tool can have. Each password is now hashed exactly as written,
+ * and the trimmed/unquoted reading is checked *as well* when it differs, so a
+ * padded or quoted export cannot hide a breach either way.
+ */
 function parsePasswords(text) {
   const map = new Map();
   let skipped = 0;
 
-  const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#'));
+  // Blank lines are skipped; a line of spaces is not, because `   ` may be the
+  // whole password and trimming is exactly what hid it before. CR-only
+  // exports are split too, or the entire file becomes one entry.
+  const lines = text.split(/\r\n|\r|\n/).filter((line) => line && !line.trimStart().startsWith('#'));
 
   const delimiter = detectDialect(lines);
 
+  // `counted` is false for a reading inferred from a line (the unquoted form),
+  // so an inference never inflates the "reused" signal on a password that was
+  // written down once.
+  const add = (password, label, counted = true) => {
+    if (!password || password.length > 256) return false;
+    const existing = map.get(password);
+    if (existing) {
+      if (counted) existing.occurrences += 1;
+      if (label && existing.labels.length < 4 && !existing.labels.includes(label)) {
+        existing.labels.push(label);
+      }
+    } else {
+      map.set(password, { password, labels: label ? [label] : [], occurrences: counted ? 1 : 0 });
+    }
+    return true;
+  };
+
   for (const line of lines) {
-    let password = stripQuotes(line);
+    let password = line;
     let label = '';
 
     if (delimiter) {
       const parts = splitDelimited(line, delimiter);
       if (isHeaderRow(parts)) continue;
-      if (parts.length >= 2) {
-        const last = stripQuotes(parts[parts.length - 1]);
-        if (last) {
-          password = last;
-          label = parts
-            .slice(0, -1)
-            .filter(Boolean)
-            .join(' · ');
-        }
+      if (parts.length >= 2 && parts[parts.length - 1]) {
+        password = parts[parts.length - 1];
+        label = parts
+          .slice(0, -1)
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .join(' · ');
       }
     }
 
-    if (!password || password.length > 256) {
+    if (!add(password, label)) {
       skipped += 1;
       continue;
     }
 
-    const existing = map.get(password);
-    if (existing) {
-      existing.occurrences += 1;
-      if (label && existing.labels.length < 4 && !existing.labels.includes(label)) {
-        existing.labels.push(label);
-      }
-    } else {
-      map.set(password, { password, labels: label ? [label] : [], occurrences: 1 });
-    }
+    const unwrapped = stripQuotes(password);
+    if (unwrapped !== password) add(unwrapped, label ? `${label} · unquoted` : 'unquoted', false);
   }
 
   const all = Array.from(map.values());

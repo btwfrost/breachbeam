@@ -22,20 +22,77 @@ const APEX = 'breachbeam.com';
 const PLACEHOLDER = '__V__';
 const SITE_KEY = '__TURNSTILE_SITE_KEY__';
 
-const HIDDEN = new Set([
-  '/.gitattributes',
-  '/.gitignore',
-  '/_headers',
-  '/_redirects',
-  '/license',
-  '/package-lock.json',
-  '/package.json',
-  '/readme.md',
-  '/security.md',
-  '/serve.mjs',
-  '/wrangler.jsonc',
-  '/wrangler.toml',
+/**
+ * Files that are never public, matched by name wherever they appear. Name
+ * matching matters: a prefix check alone is defeated by `..` between the root
+ * and the file.
+ */
+const HIDDEN_NAMES = new Set([
+  '.env',
+  '.env.local',
+  '.dev.vars',
+  '.gitattributes',
+  '.gitignore',
+  '_headers',
+  '_redirects',
+  'license',
+  'package-lock.json',
+  'package.json',
+  'readme.md',
+  'security.md',
+  'serve.mjs',
+  'wrangler.jsonc',
+  'wrangler.toml',
 ]);
+
+/** Root directories whose whole tree is internal. */
+const HIDDEN_ROOTS = ['/.git', '/functions', '/scripts', '/docs', '/data', '/.github', '/blog/posts'];
+
+/**
+ * Resolve a request path to the form the asset server will actually read.
+ *
+ * Cloudflare decodes before it looks for a file, so the checks have to look at
+ * the decoded path too — repeatedly, since `%252e` decodes to `%2e` and then to
+ * `.`. Backslashes are folded, because some stacks treat them as separators,
+ * and `.`/`..` are resolved here rather than trusted to URL canonicalisation:
+ * a path that climbs above the root is refused outright.
+ */
+function normalisePath(raw) {
+  const clean = (value) => value.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\\/g, '/');
+  let path = clean(raw);
+
+  for (let pass = 0; pass < 4; pass += 1) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(path);
+    } catch {
+      break; // malformed escape: leave it encoded, it will not resolve to a file
+    }
+    if (decoded === path) break;
+    path = clean(decoded);
+  }
+
+  const segments = [];
+  let escaped = false;
+  for (const part of path.split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      if (!segments.length) escaped = true;
+      else segments.pop();
+      continue;
+    }
+    segments.push(part);
+  }
+
+  return { path: `/${segments.join('/')}`, escaped };
+}
+
+function isHiddenPath(path, escaped) {
+  if (escaped) return true;
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  if (HIDDEN_NAMES.has(name)) return true;
+  return HIDDEN_ROOTS.some((root) => path === root || path.startsWith(`${root}/`));
+}
 
 function notFound() {
   return new Response(
@@ -70,33 +127,8 @@ export async function onRequest(context) {
     return Response.redirect(`https://${APEX}${url.pathname}${url.search}`, 301);
   }
 
-  // Pages decodes the path when it resolves an asset, so matching the encoded
-  // form let `/%52EADME.md` through while this code saw no `/readme`. Decode
-  // first (twice, because a double-encoded request is decoded twice on the way
-  // in), then match. A malformed escape is left as-is rather than thrown on.
-  let path = url.pathname;
-  for (let pass = 0; pass < 2; pass += 1) {
-    let decoded;
-    try {
-      decoded = decodeURIComponent(path);
-    } catch {
-      break;
-    }
-    if (decoded === path) break;
-    path = decoded;
-  }
-  path = path.toLowerCase().replace(/\/{2,}/g, '/');
-
-  if (
-    HIDDEN.has(path) ||
-    path.startsWith('/.git') ||
-    path.startsWith('/functions/') ||
-    path.startsWith('/scripts/') ||
-    path.startsWith('/docs/') ||
-    path.startsWith('/data/') ||
-    path.startsWith('/.github/') ||
-    path.startsWith('/blog/posts/')
-  ) {
+  const normalised = normalisePath(url.pathname);
+  if (isHiddenPath(normalised.path.toLowerCase(), normalised.escaped)) {
     return notFound();
   }
 

@@ -10,8 +10,9 @@
     "breaches:update": "node scripts/update-breaches.mjs",
     "og": "node scripts/build-og.mjs",
     "links": "node scripts/check-links.mjs",
+    "hidden": "node scripts/check-hidden-paths.mjs",
     "a11y": "node scripts/check-a11y.mjs",
-    "check": "npm run blog && npm run links && npm run a11y"
+    "check": "npm run blog && npm run links && npm run hidden && npm run a11y"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
