@@ -87,25 +87,15 @@ for (const breach of breaches) {
     .map((item) => `      <span class="chip">${escapeHtml(String(item).toLowerCase())}</span>`)
     .join('\n');
 
-  const panel = [
-    ['record', kind],
-    ['accounts', shortCount(breach.accounts)],
-    ['dated', monthYear(breach.date)],
-    ['fields', `${classes.length}`],
-  ]
-    .map(([term, value], index) =>
-      index === 1
-        ? `        <div><dt>${term}</dt><dd class="acid">${escapeHtml(value)}</dd></div>`
-        : `        <div><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>`
-    )
-    .join('\n');
-
   const html = template
     .replace('__SIZE__', sizeClass(breach.name))
     .replace('__NAME__', escapeHtml(breach.name))
     .replace('__KICKER__', escapeHtml(`${shortCount(breach.accounts)} ACCOUNTS · ${monthYear(breach.date)}`.toUpperCase()))
     .replace('__CHIPS__', chips)
-    .replace('__PANEL__', panel);
+    .replace('__KIND__', escapeHtml(kind))
+    .replace('__ACCOUNTS__', escapeHtml(shortCount(breach.accounts)))
+    .replace('__DATE__', escapeHtml(monthYear(breach.date)))
+    .replace('__FIELDS__', String(classes.length));
 
   pages.set(breach.slug, html);
 }

@@ -164,25 +164,24 @@
         text-transform: uppercase;
         color: var(--muted-2);
       }
-      .spec dl { margin: 0; }
-      .spec div {
+      .spec__rows { margin: 0; padding: 0; list-style: none; }
+      .spec__rows li {
         display: flex;
         justify-content: space-between;
         gap: 12px;
         padding: 11px 0;
         border-bottom: 1px solid var(--line-soft);
       }
-      .spec div:last-child { border-bottom: 0; padding-bottom: 0; }
-      .spec dt, .spec dd {
-        margin: 0;
+      .spec__rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+      .spec__rows .k, .spec__rows .v {
         font-family: var(--mono);
         font-size: 14px;
         letter-spacing: 1px;
         text-transform: uppercase;
       }
-      .spec dt { color: var(--muted-2); }
-      .spec dd { color: var(--text); }
-      .spec dd.acid { color: var(--acid); }
+      .spec__rows .k { color: var(--muted-2); }
+      .spec__rows .v { color: var(--text); }
+      .spec__rows .v.acid { color: var(--acid); }
 
       .url {
         position: absolute;
@@ -226,7 +225,12 @@
 
     <aside class="spec">
       <p class="spec__head">// what was exposed</p>
-      <dl>__PANEL__</dl>
+      <ul class="spec__rows">
+        <li><span class="k">record</span><span class="v">__KIND__</span></li>
+        <li><span class="k">accounts</span><span class="v acid">__ACCOUNTS__</span></li>
+        <li><span class="k">dated</span><span class="v">__DATE__</span></li>
+        <li><span class="k">fields</span><span class="v">__FIELDS__</span></li>
+      </ul>
     </aside>
 
     <p class="url">BREACHBEAM.COM</p>
