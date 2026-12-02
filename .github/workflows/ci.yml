@@ -59,8 +59,10 @@ jobs:
             for tag in 'rel="canonical"' 'name="description"' 'property="og:image"' 'name="twitter:card"'; do
               grep -q "$tag" "$f" || { echo "::error file=${f#./}::missing $tag"; fail=1; }
             done
-            lines=$(grep -c '<title>' "$f" || true)
-            [ "$lines" = "1" ] || { echo "::error file=${f#./}::expected one <title>, found $lines"; fail=1; }
+            # Count titles in <head> only: SVG elements carry their own <title>
+            # for tooltips, and the by-the-numbers chart has one per bar.
+            lines=$(awk '/<\/head>/{exit} /<title>/{n++} END{print n+0}' "$f")
+            [ "$lines" = "1" ] || { echo "::error file=${f#./}::expected one <title> in <head>, found $lines"; fail=1; }
           done
           exit $fail
 
