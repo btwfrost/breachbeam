@@ -12,6 +12,7 @@
     "og:breaches": "node scripts/build-breach-og.mjs",
     "icons": "node scripts/build-icons.mjs",
     "extension": "node scripts/build-extension.mjs",
+    "extension:shots": "node scripts/build-store-shots.mjs",
     "extension:lint": "npx --yes web-ext lint --source-dir extension",
     "test:generator": "node scripts/test-generator.mjs",
     "links": "node scripts/check-links.mjs",

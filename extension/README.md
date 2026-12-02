@@ -40,13 +40,21 @@ Or `npx web-ext run --source-dir extension` for a throwaway profile.
 ## Build and check
 
 ```sh
-node scripts/build-extension.mjs     # dist/breachbeam-firefox-1.0.0.zip, 9 files, ~36 KB
+node scripts/build-extension.mjs     # both zips, 9 files, ~36 KB each
+node scripts/build-store-shots.mjs   # Chrome store images from the real popup
 node scripts/test-generator.mjs      # 15 tests over core.js and the wordlist
 npx --yes web-ext lint --source-dir extension
 ```
 
 The packager writes its own zip (no dependencies, fixed timestamps, explicit
-file list), so the same source produces the same archive.
+file list), so the same source produces the same archive. It emits two:
+
+- `dist/breachbeam-firefox-1.0.0.zip` — `manifest.json` exactly as written, for AMO
+- `dist/breachbeam-chrome-1.0.0.zip` — the same files with `browser_specific_settings`
+  removed and `minimum_chrome_version: "110"` added, for the Chrome Web Store
+
+Chrome rejects manifests it cannot parse, so the two stores get different
+manifests from one source tree. Upload each zip only to its own store.
 
 ## Listing copy for addons.mozilla.org
 
@@ -94,7 +102,17 @@ file list), so the same source produces the same archive.
 > draws words from the bundled EFF list. The add-on has no permissions, makes no requests, and
 > sets no storage; the wordlist and all code ship in the archive.
 
-## Submitting
+## Submitting to the Chrome Web Store
+
+The full screen-by-screen submission — account prerequisites, listing copy,
+privacy-tab answers, screenshots and the post-approval checklist — is in
+[`docs/chrome-web-store.md`](../docs/chrome-web-store.md). Upload
+`dist/breachbeam-chrome-1.0.0.zip`; the store icon is `icons/icon-128.png`, the
+1280×800 screenshots are `screenshots/chrome-password.png` and
+`screenshots/chrome-passphrase.png`, and the promo tile is
+`screenshots/chrome-promo.png`.
+
+## Submitting to AMO
 
 1. Create a Firefox account and open <https://addons.mozilla.org/developers/addon/submit/>.
 2. Choose **On this site** (listed) and upload `dist/breachbeam-firefox-1.0.0.zip`.

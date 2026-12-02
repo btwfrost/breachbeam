@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Package extension/ into the zip AMO expects.
+ * Package extension/ into the zips the two stores expect.
  *
  *   node scripts/build-extension.mjs
  *
@@ -10,8 +10,15 @@
  * so screenshots, docs and anything else in extension/ cannot leak into the
  * upload.
  *
- * The output is only what Firefox needs; `web-ext lint` is the check to run
- * against extension/ before uploading.
+ * Two archives come out of the same source tree:
+ *
+ *   dist/breachbeam-firefox-<version>.zip   manifest.json exactly as written
+ *   dist/breachbeam-chrome-<version>.zip    browser_specific_settings removed,
+ *                                           minimum_chrome_version added
+ *
+ * Chrome does not know `browser_specific_settings`, and the Chrome Web Store
+ * rejects a package whose manifest it cannot fully parse, so the Chrome archive
+ * carries its own manifest instead of the Gecko one.
  */
 import { deflateRawSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -20,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'extension');
-const manifest = JSON.parse(readFileSync(join(SOURCE, 'manifest.json'), 'utf8'));
+const manifestBytes = readFileSync(join(SOURCE, 'manifest.json'));
+const manifest = JSON.parse(manifestBytes.toString('utf8'));
 
 const FILES = [
   'manifest.json',
@@ -33,6 +41,30 @@ const FILES = [
   'icons/icon-96.png',
   'icons/icon-128.png',
 ];
+
+/* --------------------------------------------------------------- manifest */
+
+/** The Gecko-only keys Chrome neither reads nor accepts. */
+function chromeManifest(source) {
+  const { browser_specific_settings: _gecko, ...rest } = source;
+  return {
+    manifest_version: rest.manifest_version,
+    name: rest.name,
+    version: rest.version,
+    description: rest.description,
+    homepage_url: rest.homepage_url,
+    minimum_chrome_version: '110',
+    icons: rest.icons,
+    action: rest.action,
+  };
+}
+
+const chrome = chromeManifest(manifest);
+
+// Both stores cap the short description; fail here rather than at upload.
+if ([...chrome.name].length > 45) console.error(`name is ${[...chrome.name].length} chars, the stores cap it at 45`);
+if ([...chrome.description].length > 132)
+  console.error(`description is ${[...chrome.description].length} chars, both stores cap it at 132`);
 
 /* ------------------------------------------------------------------ crc */
 
@@ -138,17 +170,38 @@ for (const file of FILES) {
 }
 
 const files = FILES.map((name) => ({ name, data: readFileSync(join(SOURCE, name)) }));
-const zip = buildZip(files);
+const target = (browser) => `breachbeam-${browser}-${manifest.version}.zip`;
 
 const outDir = join(ROOT, 'dist');
 mkdirSync(outDir, { recursive: true });
-const target = join(outDir, `breachbeam-firefox-${manifest.version}.zip`);
-writeFileSync(target, zip);
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
-console.log(`packaged: extension/ → dist/${target.split(/[\\/]/).pop()}`);
-for (const file of files) {
-  const { size } = statSync(join(SOURCE, file.name));
-  console.log(`  ${file.name.padEnd(22)} ${kb(size)}`);
+
+const builds = [
+  {
+    label: 'firefox',
+    // Shipped byte for byte as written, so the AMO archive stays reproducible.
+    files: files.map((file) =>
+      file.name === 'manifest.json' ? { name: file.name, data: manifestBytes } : file
+    ),
+  },
+  {
+    label: 'chrome',
+    files: files.map((file) =>
+      file.name === 'manifest.json'
+        ? { name: file.name, data: Buffer.from(`${JSON.stringify(chrome, null, 2)}\n`) }
+        : file
+    ),
+  },
+];
+
+for (const build of builds) {
+  const zip = buildZip(build.files);
+  writeFileSync(join(outDir, target(build.label)), zip);
+  console.log(`packaged: extension/ → dist/${target(build.label)}`);
+  for (const file of build.files) {
+    const { size } = statSync(join(SOURCE, file.name));
+    console.log(`  ${file.name.padEnd(22)} ${kb(size)}`);
+  }
+  console.log(`  ${'total'.padEnd(22)} ${build.files.length} files, ${kb(zip.length)}\n`);
 }
-console.log(`total: ${files.length} files, ${kb(zip.length)}`);
