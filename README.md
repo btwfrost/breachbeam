@@ -38,6 +38,7 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
 | `scripts/check-seo.mjs` | Titles, descriptions, canonicals, headings, JSON-LD and sitemap coverage across every page |
+| `scripts/measure-estimate.mjs` | Opt-in, manual: times the scan's estimate against the real API. Never in CI; does nothing without `--live` |
 | `parse.js` | Password-list parser (classic script; also exports for the Node tests) |
 | `scripts/test-parser.mjs` | Parser tests, driven by `node:test` (also run by CI) |
 | `scripts/check-api.mjs` | Function tests: catalogue whitelist, email gates, limiter fairness (also run by CI) |
@@ -265,6 +266,10 @@ node scripts/check-hidden-paths.mjs       # middleware: no dev file is reachable
 node scripts/test-parser.mjs              # parser: what counts as a password
 node scripts/check-api.mjs                # Functions: whitelist, limits, fail-closed Turnstile
 node scripts/check-seo.mjs                # titles, canonicals, structured data, sitemap
+
+# Opt-in, never part of the checks: sends one range request per password to
+# api.pwnedpasswords.com. Run it deliberately against a local server.
+node scripts/measure-estimate.mjs --live 5000
 node scripts/check-scanner.mjs            # the page itself, with Pwned Passwords stubbed
 ```
 

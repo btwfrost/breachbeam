@@ -670,7 +670,11 @@ function etaText() {
   // Under a quarter minute, whole seconds are both readable and honest;
   // rounding to fives there left "About 10 s" sitting on screen for 5 s.
   if (left < 15000) return `About ${Math.ceil(left / 1000)} s left`;
-  if (left < 60000) return `About ${Math.ceil(left / 5000) * 5} s left`;
+  // Measured on a 5,000-password run, a slow stretch inflated the reading to
+  // 60 s while 48 s were left, and "About 1 min" then sat on a figure that
+  // was over a minute's reach. A minute is only claimed from 75 s, where it is
+  // within a fifth either way.
+  if (left < 75000) return `About ${Math.ceil(left / 5000) * 5} s left`;
   return `About ${Math.max(1, Math.round(left / 60000))} min left`;
 }
 
