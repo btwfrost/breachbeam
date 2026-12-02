@@ -1,0 +1,46 @@
+name: IndexNow
+
+# Every push to main is followed by a deployment, so this is the hook that makes
+# IndexNow automatic: it submits the pages that push added or changed. Crawlers
+# may fetch a URL a minute before Pages finishes swapping the deployment; the
+# next crawl gets the new copy, so the order is harmless.
+#
+# A push whose `before` commit is not in the checkout (force push, first push to
+# a branch) falls back to submitting the whole sitemap.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Submit new and changed URLs
+        run: |
+          set -euo pipefail
+          before='${{ github.event.before }}'
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+            echo "no usable previous commit; submitting the sitemap"
+            node scripts/indexnow.mjs --all
+          else
+            node scripts/indexnow.mjs --from="$before"
+          fi
