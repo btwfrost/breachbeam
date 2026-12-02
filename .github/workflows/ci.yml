@@ -76,8 +76,8 @@ jobs:
       - name: Dev files are not public
         run: |
           set -euo pipefail
-          grep -q "scripts/" functions/_middleware.js
-          grep -q "blog/posts/" functions/_middleware.js
+          grep -q "'/scripts'" functions/_middleware.js
+          grep -q "'/blog/posts'" functions/_middleware.js
           echo "middleware still blocks scripts/ and blog/posts/"
 
   # Valid HTML can still be unusable from a keyboard, and a contrast regression
