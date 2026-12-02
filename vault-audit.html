@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check a password manager export for leaked passwords</title>
+    <meta
+      name="description"
+      content="Drop a Bitwarden, 1Password, Chrome, LastPass, Dashlane or KeePass export into the scanner. Leaked, reused and weak passwords are flagged, nothing is uploaded.">
+    <meta name="theme-color" content="#08090b">
+    <link rel="canonical" href="https://breachbeam.com/vault-audit">
+    <meta property="og:site_name" content="Breachbeam">
+    <meta property="og:title" content="Check a password manager export for leaked passwords">
+    <meta
+      property="og:description"
+      content="An export is every password you own in plain text. Check it for leaked, reused and weak entries in the browser, without uploading the file.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://breachbeam.com/vault-audit">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.jpg">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/icon-144.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "Check a password manager export for leaked passwords",
+            "url": "https://breachbeam.com/vault-audit",
+            "description": "Audit a password manager export for leaked, reused and weak passwords in the browser, without uploading the file.",
+            "isPartOf": { "@type": "WebSite", "name": "Breachbeam", "url": "https://breachbeam.com/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is my export uploaded anywhere?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The file is read in the tab and never sent. Each password is hashed locally with SHA-1 and only the first five characters of that hash go to the Pwned Passwords range API; the file itself stays in your browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which password managers' exports can I check?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Bitwarden (JSON or CSV), 1Password, Chrome, Edge, LastPass and Dashlane CSV files, KeePass 2 XML exports, and plain text lists. Up to 5,000 passwords or 2 MB per scan; split a larger vault into parts."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What should I do with the results?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Start with the leaked passwords, then the reused ones, then the weak. Replace each with something the generator produces, turn on two-factor where it is offered, and delete the export when you are done."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/blog">Blog</a>
+          <a href="/breaches">Breaches</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap wrap--narrow">
+        <header class="page-head">
+          <p class="eyebrow">Vault audit</p>
+          <h1 class="page-head__title">Audit a vault export without leaking it twice</h1>
+          <p class="page-head__lede">
+            A password manager export is every password you own, in plain text, with the account
+            names attached. It is the most useful file to check and the most dangerous one to hand
+            to a website — so this check happens here, in your browser.
+          </p>
+        </header>
+
+        <div class="prose">
+          <h2 id="why">Why the export, not 200 logins</h2>
+          <p>
+            Auditing a vault is the only way to see the whole picture at once. A scan of the export
+            finds the three things that actually matter and that no amount of good intentions fixes:
+          </p>
+          <ul>
+            <li><strong>Passwords already in a breach.</strong> They are public, no matter how long or complex they look.</li>
+            <li><strong>Passwords reused across accounts.</strong> One leak then opens every account that shares the string.</li>
+            <li><strong>Weak or predictable entries.</strong> The old ones people keep at the bottom of the vault for sites they do not care about.</li>
+          </ul>
+          <p>
+            Checking them one at a time is how audits get abandoned halfway. One drop of a file
+            covers every account you have, including the ones you forgot were in there.
+          </p>
+
+          <h2 id="steps">How to do it</h2>
+          <ol>
+            <li>
+              <strong>Export to a local folder.</strong> Not Desktop, Documents, or anything under
+              OneDrive, iCloud or Dropbox — a synced folder is exactly where this file should not
+              travel. A temporary directory on an encrypted disk is the right place.
+            </li>
+            <li>
+              <strong>Drop it into the scanner.</strong> <a href="/#scan">The scanner</a> reads the
+              file in the tab. It does not upload it, and it accepts the formats listed below up to
+              5,000 passwords or 2 MB per scan.
+            </li>
+            <li>
+              <strong>Read the results, worst first.</strong> Leaked entries first, then reused ones,
+              then weak ones. Each row carries the label from your vault, so you know which login to
+              open without exposing anything.
+            </li>
+            <li>
+              <strong>Delete the export.</strong> Remove the file and empty the trash or recycle bin.
+              The audit is done; keeping a plain-text copy of every password is the risk, not the
+              audit.
+            </li>
+            <li>
+              <strong>Replace what failed.</strong> Use
+              <a href="/password-generator">the generator</a> for the replacements and save each one
+              in the vault as you change it. A reused password that becomes two unique ones has
+              already fixed the most expensive problem.
+            </li>
+          </ol>
+
+          <h2 id="formats">Which exports work</h2>
+          <p>
+            Every format below is read in the tab. A header row names the password column; without
+            one, the last column is used, so a two-column <code>email,password</code> file still
+            works.
+          </p>
+          <table>
+            <thead>
+              <tr><th>Export</th><th>What to choose</th><th>What Breachbeam reads</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Bitwarden</td><td>Tools → Export vault → <code>.json</code> (or <code>.csv</code>)</td><td>JSON by field name (<code>login.password</code>), item name as the label</td></tr>
+              <tr><td>1Password</td><td>File → Export → <code>.csv</code></td><td>CSV row, header names the password column</td></tr>
+              <tr><td>Chrome / Edge</td><td>Settings → Passwords → Export passwords</td><td>CSV row, header names the password column</td></tr>
+              <tr><td>LastPass</td><td>Advanced options → Export → <code>.csv</code></td><td>CSV row, header names the password column</td></tr>
+              <tr><td>Dashlane</td><td>File → Export → <code>.csv</code></td><td>CSV row, header names the password column</td></tr>
+              <tr><td>KeePass 2</td><td>File → Export → KeePass XML (2.x)</td><td>Entry by entry; history is ignored, still-encrypted entries are counted</td></tr>
+              <tr><td>A plain list</td><td>Any <code>.txt</code> file or a paste</td><td>One password per line</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="privacy">What leaves the tab</h2>
+          <p>
+            The export itself never leaves it. Each password is hashed with SHA-1 by the browser,
+            and only the first five characters of that hash go to the Pwned Passwords range API.
+            Five characters match hundreds of thousands of passwords, so the prefix says almost
+            nothing about yours — the honest limit, and what it does and does not hide, is set out
+            in <a href="/security">the security notes</a>.
+          </p>
+          <p>
+            Nothing is stored: no database, no <code>localStorage</code>, no cookie. Refreshing the
+            tab wipes the results. The report you can download holds labels, lengths and counts —
+            never the passwords themselves.
+          </p>
+
+          <p class="micro">
+            For the longer version — where to keep the file, how to delete it properly, and what to
+            do about the accounts you cannot change — read
+            <a href="/blog/audit-a-password-manager-export">how to audit a password manager export without leaking it twice</a>.
+          </p>
+        </div>
+
+        <section class="section section--tight" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Questions</h2>
+          <div class="faq">
+            <details id="q-upload">
+              <summary>Is my export uploaded anywhere?</summary>
+              <p>
+                No. The file is read in the tab and never sent. Each password is hashed locally with
+                SHA-1 and only the first five characters of that hash go to the Pwned Passwords range
+                API; the file itself stays in your browser.
+              </p>
+            </details>
+            <details id="q-formats">
+              <summary>Which password managers' exports can I check?</summary>
+              <p>
+                Bitwarden (JSON or CSV), 1Password, Chrome, Edge, LastPass and Dashlane CSV files,
+                KeePass 2 XML exports, and plain text lists. Up to 5,000 passwords or 2 MB per scan;
+                split a larger vault into parts.
+              </p>
+            </details>
+            <details id="q-results">
+              <summary>What should I do with the results?</summary>
+              <p>
+                Start with the leaked passwords, then the reused ones, then the weak. Replace each
+                with something the generator produces, turn on two-factor where it is offered, and
+                delete the export when you are done.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Next</p>
+          <p>Open the scan, drop the export in, and work down the list from the worst result.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/#scan">Scan your export</a>
+            <a class="btn btn--ghost" href="/password-generator">Generate replacements</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/vault-audit">Vault audit</a>
+          <a href="/blog">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>

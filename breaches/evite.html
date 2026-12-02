@@ -51,6 +51,7 @@
         <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
           <a href="/blog/">Blog</a>
           <a href="/breaches">Breaches</a>
           <a href="/security">Security</a>
@@ -129,13 +130,23 @@
           </p>
         </div>
 
+        <section class="related" aria-labelledby="reading-title">
+          <h2 class="related__title" id="reading-title">Related reading</h2>
+          <ul class="related__list">
+            <li><a href="/blog/passphrases-vs-passwords">Passphrases vs passwords — which is actually safer?</a><span class="related__date">2026-11-16</span></li>
+            <li><a href="/blog/why-reused-passwords-get-breached">Why one strong reused password is still a breach waiting to happen</a><span class="related__date">2026-11-03</span></li>
+            <li><a href="/blog/audit-a-password-manager-export">How to audit a password manager export without leaking it twice</a><span class="related__date">2026-11-25</span></li>
+          </ul>
+        </section>
+
         <aside class="callout callout--cta">
           <p class="callout__label">Next</p>
-          <p>Scan the passwords you still use, or read what to do after a breach notification.</p>
+          <p>Scan the passwords you still use, then replace whatever came back exposed.</p>
           <p class="callout__actions">
             <a class="btn btn--primary" href="/#scan">Scan a password list</a>
-            <a class="btn btn--ghost" href="/breaches">All breaches</a>
+            <a class="btn btn--ghost" href="/password-generator">Generate replacements</a>
           </p>
+          <p class="micro">Auditing a whole vault export? <a href="/vault-audit">Work through the vault audit</a>.</p>
         </aside>
       </div>
     </main>
@@ -154,6 +165,8 @@
         </div>
         <nav class="footer__nav" aria-label="Site">
           <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/vault-audit">Vault audit</a>
           <a href="/blog/">Blog</a>
           <a href="/api/">API</a>
           <a href="/privacy">Privacy</a>

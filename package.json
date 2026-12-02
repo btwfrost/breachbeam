@@ -23,7 +23,8 @@
     "a11y": "node scripts/check-a11y.mjs",
     "social": "node scripts/social.mjs",
     "deploy": "node scripts/deploy-pages.mjs",
-    "check": "npm run blog && npm run links && npm run seo && npm run hidden && npm run test && npm run a11y && npm run test:scanner"
+    "check": "npm run blog && npm run links && npm run seo && npm run hidden && npm run test && npm run a11y && npm run test:scanner",
+    "indexnow": "node scripts/indexnow.mjs --all"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

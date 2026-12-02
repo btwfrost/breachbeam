@@ -8,7 +8,7 @@ tag: Guidance
 
 A password manager export is a plain-text file containing every credential you own, usually unencrypted, usually with the account names attached. It is the most valuable file on your computer and the one most likely to end up in a Downloads folder for six months.
 
-Auditing that file is worth doing — it is how you find the reused and already-leaked passwords hiding in a vault of two hundred entries. Doing it carelessly is how people turn a vault into a leak.
+Auditing that file is worth doing — it is how you find the reused and already-leaked passwords hiding in a vault of two hundred entries. Doing it carelessly is how people turn a vault into a leak. The [vault audit](/vault-audit) page has the same steps in short form, plus the formats the scanner reads.
 
 ## Before you export
 

@@ -42,6 +42,7 @@ const NAV = `    <header class="nav">
         <nav class="nav__links" id="nav-links" aria-label="Sections">
           <a href="/#how">How it works</a>
           <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
           <a href="/blog/">Blog</a>
           <a href="/breaches">Breaches</a>
           <a href="/security">Security</a>
@@ -70,6 +71,8 @@ const FOOTER = `    <footer class="footer">
         </div>
         <nav class="footer__nav" aria-label="Site">
           <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/vault-audit">Vault audit</a>
           <a href="/blog/">Blog</a>
           <a href="/api/">API</a>
           <a href="/privacy">Privacy</a>
@@ -465,6 +468,8 @@ ${posts
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/password-generator', priority: '0.9', changefreq: 'monthly' },
+  { path: '/firefox', priority: '0.8', changefreq: 'monthly' },
+  { path: '/vault-audit', priority: '0.7', changefreq: 'monthly' },
   { path: '/blog/', priority: '0.8', changefreq: 'weekly' },
   { path: '/api/', priority: '0.7', changefreq: 'monthly' },
   { path: '/security', priority: '0.7', changefreq: 'monthly' },
@@ -574,6 +579,11 @@ const clamp = (value, limit = 158) => {
   return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
 };
 
+/** Descriptions are written to fit rather than cut: a sentence that ends in
+    "what actually…" is worse than a shorter sentence that ends. */
+const fitDescription = (...variants) =>
+  variants.find((text) => text.length <= 158) || clamp(variants[variants.length - 1]);
+
 async function readBreaches() {
   const raw = JSON.parse(await readFile(BREACHES_FILE, 'utf8'));
   const breaches = (raw.breaches || []).filter((breach) => breach && breach.slug && breach.name && breach.date);
@@ -681,7 +691,27 @@ function relatedFor(breach, breaches) {
 const kindLabel = (breach) =>
   breach.kind === 'stealer' ? 'Stealer log' : breach.kind === 'combo' ? 'Compilation' : 'Breach';
 
-function breachPage(breach, directory) {
+/** The notes that answer whatever a reader of this record asks next. */
+function readingFor(breach, posts) {
+  const kind = breach.kind || 'breach';
+  const hasPasswords = breach.dataClasses.some((item) => /password/i.test(item));
+  const slugs =
+    kind === 'stealer'
+      ? ['what-to-do-after-a-data-breach', 'how-to-check-if-your-passwords-have-leaked']
+      : kind === 'combo'
+        ? ['why-reused-passwords-get-breached', 'how-to-check-if-your-passwords-have-leaked']
+        : hasPasswords
+          ? [
+              'passphrases-vs-passwords',
+              'why-reused-passwords-get-breached',
+              'audit-a-password-manager-export',
+            ]
+          : ['what-to-do-after-a-data-breach', 'how-to-read-a-breach-notification-email'];
+  const bySlug = new Map(posts.map((post) => [post.slug, post]));
+  return slugs.map((slug) => bySlug.get(slug)).filter(Boolean).slice(0, 3);
+}
+
+function breachPage(breach, directory, posts = []) {
   const kind = breach.kind || 'breach';
   const canonical = `${SITE}/breaches/${breach.slug}`;
   // Each breach has its own share card, rendered by scripts/build-breach-og.mjs.
@@ -710,12 +740,20 @@ function breachPage(breach, directory) {
             `${breach.name} data breach: ${count} accounts`,
             `${breach.name} data breach`,
           ]);
-  const description = clamp(
+  const description = fitDescription(
     kind === 'stealer'
       ? `${breach.name} is a set of logins lifted by infostealer malware in ${monthYear(breach.date)}, about ${humanCount(breach.accounts)} accounts. What it means, and what to do.`
       : kind === 'combo'
         ? `${breach.name} is a compilation of credentials from earlier breaches, not one company's breach: about ${humanCount(breach.accounts)} entries. What to do with it.`
-        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and what actually helps.`
+        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and what actually helps.`,
+    kind === 'stealer'
+      ? `${breach.name} stealer logs: about ${humanCount(breach.accounts)} logins lifted by malware in ${monthYear(breach.date)}. What to do.`
+      : kind === 'combo'
+        ? `${breach.name}: about ${humanCount(breach.accounts)} leaked credentials compiled from earlier breaches. What to do.`
+        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed}, about ${humanCount(breach.accounts)} accounts. What actually helps.`,
+    kind === 'stealer'
+      ? `${breach.name}: about ${humanCount(breach.accounts)} stolen logins from infected devices (${monthYear(breach.date)}).`
+      : `${breach.name} breach (${monthYear(breach.date)}): ${exposed}, about ${humanCount(breach.accounts)} accounts.`,
   );
 
   // A stealer log is not a company being breached, and saying it was is simply
@@ -728,6 +766,22 @@ function breachPage(breach, directory) {
         ? `<p><strong>This is not a breach of one company.</strong> It is a compilation of credentials from earlier
             breaches, so every pair in it was already exposed somewhere else.</p>`
         : '';
+
+  const reading = readingFor(breach, posts);
+  const readingBlock = reading.length
+    ? `<section class="related" aria-labelledby="reading-title">
+          <h2 class="related__title" id="reading-title">Related reading</h2>
+          <ul class="related__list">
+${reading
+  .map(
+    (post) => `            <li><a href="/blog/${post.slug}">${escapeHtml(post.title)}</a><span class="related__date">${post.date}</span></li>`
+  )
+  .join('\n')}
+          </ul>
+        </section>
+
+        `
+    : '';
 
   const related = relatedFor(breach, directory.breaches);
   const relatedBlock = related.length
@@ -861,13 +915,14 @@ ${adviceFor(breach).map((step) => `            <li>${step}</li>`).join('\n')}
           </p>
         </div>
 
-        ${relatedBlock}<aside class="callout callout--cta">
+        ${relatedBlock}${readingBlock}<aside class="callout callout--cta">
           <p class="callout__label">Next</p>
-          <p>Scan the passwords you still use, or read what to do after a breach notification.</p>
+          <p>Scan the passwords you still use, then replace whatever came back exposed.</p>
           <p class="callout__actions">
             <a class="btn btn--primary" href="/#scan">Scan a password list</a>
-            <a class="btn btn--ghost" href="/breaches">All breaches</a>
+            <a class="btn btn--ghost" href="/password-generator">Generate replacements</a>
           </p>
+          <p class="micro">Auditing a whole vault export? <a href="/vault-audit">Work through the vault audit</a>.</p>
         </aside>
       </div>
     </main>
@@ -1469,7 +1524,7 @@ async function main() {
   const index = await readIndex();
   await mkdir(join(ROOT, 'breaches'), { recursive: true });
   for (const breach of directory.breaches) {
-    await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach, directory), 'utf8');
+    await writeFile(join(ROOT, 'breaches', `${breach.slug}.html`), breachPage(breach, directory, posts), 'utf8');
   }
   await writeFile(join(ROOT, 'breaches', 'index.html'), breachIndexPage(directory), 'utf8');
   await writeFile(join(ROOT, 'breaches', 'feed.xml'), breachFeed(directory), 'utf8');

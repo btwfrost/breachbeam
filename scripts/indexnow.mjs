@@ -13,7 +13,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -27,6 +27,35 @@ if (!keyFile) {
   process.exit(0);
 }
 const key = keyFile.replace(/\.txt$/, '');
+
+/** `--all` is for the first submission, and any time the whole site changes
+    shape: it reads the sitemap instead of guessing from the commit. */
+if (process.argv.includes('--all')) {
+  const xml = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  let accepted = 0;
+  for (let i = 0; i < locs.length; i += MAX_URLS) {
+    const urlList = locs.slice(i, i + MAX_URLS);
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          host: HOST,
+          key,
+          keyLocation: `https://${HOST}/${keyFile}`,
+          urlList,
+        }),
+      });
+      accepted += response.ok || response.status === 202 ? urlList.length : 0;
+      console.log(`indexnow: submitted ${urlList.length} URL(s), HTTP ${response.status}`);
+    } catch (error) {
+      console.log(`indexnow: batch failed (${error.message}); not fatal`);
+    }
+  }
+  console.log(`indexnow: ${accepted} of ${locs.length} URL(s) accepted`);
+  process.exit(0);
+}
 
 const changed = (() => {
   try {

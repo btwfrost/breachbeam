@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breachbeam for Firefox — a generator with no permissions</title>
+    <meta
+      name="description"
+      content="The Breachbeam add-on builds passwords and passphrases inside a Firefox popup. It requests no permissions, stores nothing and never touches the network.">
+    <meta name="theme-color" content="#08090b">
+    <link rel="canonical" href="https://breachbeam.com/firefox">
+    <meta property="og:site_name" content="Breachbeam">
+    <meta property="og:title" content="Breachbeam for Firefox — a generator with no permissions">
+    <meta
+      property="og:description"
+      content="Passwords and passphrases generated inside a Firefox popup, with the entropy shown. No permissions, no storage, no network requests.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://breachbeam.com/firefox">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.jpg">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/icon-144.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "Breachbeam for Firefox — a generator with no permissions",
+            "url": "https://breachbeam.com/firefox",
+            "description": "Passwords and passphrases generated inside a Firefox popup, with the entropy shown. No permissions, no storage, no network requests.",
+            "isPartOf": { "@type": "WebSite", "name": "Breachbeam", "url": "https://breachbeam.com/" },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://breachbeam.com/assets/addon-password.png"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Breachbeam for Firefox",
+            "url": "https://breachbeam.com/firefox",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Firefox 140+ on desktop, Firefox 142+ on Android",
+            "softwareVersion": "1.0.0",
+            "description": "Password and passphrase generator that runs in the Firefox popup and requests no permissions.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://github.com/btwfrost/breachbeam"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does the add-on need permission to read my browsing?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The manifest requests no permissions at all, so Firefox gives it no access to tabs, history, bookmarks, downloads or the clipboard. Copy works through the click itself, and if the browser refuses, the popup selects the text so you can copy it yourself."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Everything runs in the popup with crypto.getRandomValues, the word list is in the package, and the add-on makes no network requests. It works on a plane, on a locked-down network, or with Wi-Fi off."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where do the passphrase words come from?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "EFF's large wordlist: 7,776 words, each worth about 12.9 bits, licensed CC BY 3.0 and bundled in the package rather than fetched. Six words is roughly 78 bits."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/blog">Blog</a>
+          <a href="/breaches">Breaches</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap wrap--narrow">
+        <header class="page-head">
+          <p class="eyebrow">Firefox add-on</p>
+          <h1 class="page-head__title">A password generator that asks for nothing</h1>
+          <p class="page-head__lede">
+            Breachbeam for Firefox lives in the toolbar popup. It builds a password or a passphrase
+            with the browser's own crypto source, shows the entropy, and copies it when you ask. It
+            requests no permissions, stores nothing and never uses the network.
+          </p>
+        </header>
+
+        <div class="card">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> status</p>
+          <p>
+            The add-on has been submitted to Mozilla Add-ons and is <strong>in review</strong>.
+            There is no public listing URL yet, so there is no install button on this page: when the
+            listing is approved, this notice is replaced by the link to it. The build itself is
+            finished, and its source is public.
+          </p>
+          <p class="micro">
+            Version 1.0.0 · Firefox 140+ on desktop · Firefox 142+ on Android · free, MIT licence
+          </p>
+        </div>
+
+        <div class="prose">
+          <h2 id="what-it-does">What it does</h2>
+          <p>
+            One popup, two kinds of secret. Everything is generated from
+            <code>crypto.getRandomValues</code>, the same random source the browser uses for TLS,
+            and the bits are shown next to the result rather than hidden behind a label.
+          </p>
+        </div>
+
+        <div class="trio">
+          <article class="card">
+            <h3>Passwords</h3>
+            <p>
+              8 to 64 characters, with lowercase, uppercase, digits and symbols as separate
+              switches, plus a look-alike filter for <code>I l 1 O 0</code>. One character from
+              every chosen set is guaranteed, so a site that demands a digit and a symbol is
+              satisfied without weakening the rest.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Passphrases</h3>
+            <p>
+              4 to 10 words drawn from EFF's 7,776-word list, joined with a hyphen, space, dot,
+              underscore or nothing. Six words is about 78 bits and far easier to type on a phone
+              than 24 mixed characters.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Entropy, shown</h3>
+            <p>
+              Every result carries its bit count and a plain verdict — weak, fair, strong,
+              excellent. Regenerate, switch mode and change length with the mouse or the keyboard;
+              every control has a visible focus ring.
+            </p>
+          </article>
+        </div>
+
+        <div class="prose">
+          <h2 id="permissions">What it asks for</h2>
+          <p>
+            The manifest has <strong>no permissions key at all</strong>. That is unusual enough to
+            be worth spelling out: Firefox gives the add-on no access to your tabs, history,
+            bookmarks, downloads, clipboard contents or the pages you visit. It cannot see a page,
+            and it cannot act on one.
+          </p>
+          <p>
+            <strong>Copy</strong> uses the click that asked for it. Firefox allows a copy from a
+            real user action without the <code>clipboardWrite</code> permission, which is why the
+            add-on does not request it; if the browser still refuses, the popup selects the text so
+            Ctrl+C works. Nothing is written to storage — no <code>localStorage</code>, no
+            IndexedDB, no cookies, no preferences — and there are no network requests and no
+            analytics.
+          </p>
+
+          <h2 id="screenshots">What it looks like</h2>
+          <p>
+            The popup is 360 pixels wide in password mode. The entropy line under the result is the
+            same calculation the site's <a href="/password-generator">generator</a> uses, so the two
+            tools never disagree.
+          </p>
+          <p>
+            <img
+              src="/assets/addon-password.png"
+              width="1080"
+              height="1629"
+              loading="lazy"
+              alt="The Breachbeam popup in password mode: a 24-character password with its entropy, Copy and Regenerate buttons, and the length and character-set controls below.">
+          </p>
+          <p class="micro">Password mode: length, character sets and the look-alike filter.</p>
+          <p>
+            <img
+              src="/assets/addon-passphrase.png"
+              width="1080"
+              height="1608"
+              loading="lazy"
+              alt="The Breachbeam popup in passphrase mode: six hyphenated words from the EFF list, 78 bits, and controls for word count and separator.">
+          </p>
+          <p class="micro">Passphrase mode: word count and separator, with the same entropy line.</p>
+
+          <h2 id="verify">Verify this build</h2>
+          <p>
+            The package is built reproducibly from the source by
+            <code>scripts/build-extension.mjs</code> — fixed timestamps, an explicit file list, no
+            dependencies — so a rebuild should produce the same archive byte for byte.
+          </p>
+          <ul>
+            <li>Add-on id <code>generator@breachbeam.com</code>, version 1.0.0</li>
+            <li>Package size 36,935 bytes, 9 files</li>
+            <li>SHA-256 <code>8e5c9ff416d539aa7cc31153ebe38182cd2bc74375a0dc454342d9188d62738c</code></li>
+            <li>
+              Source, MIT licensed:
+              <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">github.com/btwfrost/breachbeam</a>
+            </li>
+          </ul>
+          <p>
+            The add-on collects nothing, so there is no privacy policy to read beyond the site's:
+            <a href="/privacy#addon">the add-on section</a> says the same thing in one paragraph.
+            The <a href="/security">security notes</a> cover how the scanner's hashing works if you
+            came here from there.
+          </p>
+
+          <h2 id="limits">What it does not do</h2>
+          <ul>
+            <li>No breach scanning — that is the site, and it needs the network.</li>
+            <li>No sync, no accounts and no password storage. Lose the string and it is gone.</li>
+            <li>No telemetry, no crash reporting and no remote code.</li>
+            <li>No updater of its own: Firefox updates add-ons through Mozilla.</li>
+          </ul>
+
+          <p>
+            If you would rather not install anything, the same generator runs in the page:
+            <a href="/password-generator">passwords and passphrases in the browser</a>. The
+            difference is one click and a popup, not the randomness.
+          </p>
+        </div>
+
+        <section class="section section--tight" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Questions</h2>
+          <div class="faq">
+            <details id="q-permissions">
+              <summary>Does the add-on need permission to read my browsing?</summary>
+              <p>
+                No. The manifest requests no permissions at all, so Firefox gives it no access to
+                tabs, history, bookmarks, downloads or the clipboard. Copy works through the click
+                itself, and if the browser refuses, the popup selects the text so you can copy it
+                yourself.
+              </p>
+            </details>
+            <details id="q-offline">
+              <summary>Does it work offline?</summary>
+              <p>
+                Yes. Everything runs in the popup with crypto.getRandomValues, the word list is in
+                the package, and the add-on makes no network requests. It works on a plane, on a
+                locked-down network, or with Wi-Fi off.
+              </p>
+            </details>
+            <details id="q-words">
+              <summary>Where do the passphrase words come from?</summary>
+              <p>
+                EFF's large wordlist: 7,776 words, each worth about 12.9 bits, licensed CC BY 3.0
+                and bundled in the package rather than fetched. Six words is roughly 78 bits. EFF's
+                reasoning for the list, and the case for passphrases in general, is in
+                <a href="/blog/passphrases-vs-passwords">passphrases vs passwords</a>.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Next</p>
+          <p>Generate something now, or check whether what you already use is public.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/password-generator">Open the generator</a>
+            <a class="btn btn--ghost" href="/#scan">Scan a password list</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/firefox">Add-on</a>
+          <a href="/vault-audit">Vault audit</a>
+          <a href="/blog">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>
