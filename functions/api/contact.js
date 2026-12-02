@@ -6,7 +6,7 @@
  * talks to the email provider directly.
  */
 
-import { verifyChallenge, challengeFailed } from '../_turnstile.js';
+import { verifyChallenge, challengeFailed, challengeUnavailable } from '../_turnstile.js';
 import { createLimiter, clientKey } from '../_ratelimit.js';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -122,7 +122,7 @@ async function handle({ request, env }) {
   const challenge = await verifyChallenge(request, env);
   if (!challenge.ok) {
     console.warn('contact_challenge_failed', challenge.reason);
-    return challengeFailed();
+    return challenge.reason === 'not_configured' ? challengeUnavailable() : challengeFailed();
   }
 
   const apiKey = env.RESEND_API_KEY;

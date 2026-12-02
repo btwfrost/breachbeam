@@ -475,13 +475,6 @@ function stripQuotes(value) {
 /* ==========================================================================
    Parsing — never leaves the tab
    ========================================================================== */
-function pickDelimiter(line) {
-  for (const delimiter of ['\t', ',', ';', '|']) {
-    if (line.includes(delimiter)) return delimiter;
-  }
-  return null;
-}
-
 /** Quote-aware split, so `"smith, jane",hunter2` keeps its comma. */
 function splitDelimited(line, delimiter) {
   const values = [];
@@ -517,27 +510,45 @@ function splitDelimited(line, delimiter) {
 
 /**
  * Decide once whether the input is a delimited export or a plain list.
- * Per-line detection used to cut any password containing a comma in half and
- * check the wrong half, which is worse than refusing to guess.
+ *
+ * Counting lines that merely contain a comma was too generous: a list of
+ * passphrases like `correct,horse,battery,staple` mostly contains commas, and
+ * every one of them would be cut at a comma and the fragment checked instead
+ * of the password. A delimiter now has to appear on *every* sampled line and
+ * split every line into the same number of columns — the shape an export has
+ * and a list of passphrases rarely does. Without a header row, two columns
+ * need five agreeing lines and three or more need three, so a short list that
+ * happens to have matching commas is still read as passwords.
  */
 function detectDialect(lines) {
   const sample = lines.slice(0, 60);
   if (!sample.length) return null;
 
-  const tally = new Map();
-  for (const line of sample) {
-    const delimiter = pickDelimiter(line);
-    if (delimiter) tally.set(delimiter, (tally.get(delimiter) || 0) + 1);
-  }
-
   let best = null;
-  for (const [delimiter, count] of tally) {
-    if (!best || count > best.count) best = { delimiter, count };
+
+  for (const delimiter of ['\t', ',', ';', '|']) {
+    if (!sample.every((line) => line.includes(delimiter))) continue;
+
+    const rows = sample.map((line) => splitDelimited(line, delimiter));
+    const columns = rows[0].length;
+    if (columns < 2) continue;
+
+    const shaped = rows.every((row) => row.length === columns);
+    if (!shaped) continue;
+
+    // No password column at all: `site,user,` on every line is not something
+    // this tool can check, and treating it as CSV would check empty strings.
+    if (!rows.some((row) => row[row.length - 1] !== '')) continue;
+
+    const header = isHeaderRow(rows[0]);
+    const minimum = header ? 1 : columns >= 3 ? 3 : 5;
+    if (sample.length < minimum) continue;
+
+    const score = (header ? 100 : 0) + columns * 10 + sample.length;
+    if (!best || score > best.score) best = { delimiter, score };
   }
 
-  return best && best.count >= Math.max(2, Math.ceil(sample.length * 0.6))
-    ? best.delimiter
-    : null;
+  return best ? best.delimiter : null;
 }
 
 function isHeaderRow(parts) {
@@ -616,6 +627,7 @@ function parsePasswords(text) {
     skipped,
     truncated: all.length > MAX_PASSWORDS,
     dropped: Math.max(0, all.length - MAX_PASSWORDS),
+    unquoted: all.filter((entry) => entry.labels.some((label) => label.endsWith('unquoted'))).length,
   };
 }
 
@@ -1199,6 +1211,11 @@ async function startFromText(text) {
   if (parsed.truncated) {
     notes.push(
       `This list was capped at ${fmt(MAX_PASSWORDS)} passwords, so ${fmt(parsed.dropped)} ${plural(parsed.dropped, 'entry was', 'entries were')} not checked. Split larger lists into a few scans.`
+    );
+  }
+  if (parsed.unquoted > 0) {
+    notes.push(
+      `${fmt(parsed.unquoted)} ${plural(parsed.unquoted, 'row is', 'rows are')} the unquoted reading of a padded or quoted line, checked as well so a wrapped export cannot hide a breach. These rows count toward the ${fmt(MAX_PASSWORDS)}-password cap.`
     );
   }
   state.note = notes.join(' ');

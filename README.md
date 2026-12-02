@@ -105,10 +105,13 @@ are gated by Cloudflare Turnstile:
    A failure is a flat `403 {error:"challenge_failed"}`. The local rate limiter runs first, so a
    flood is rejected without spending a verification round-trip.
 
-The check is skipped, not failed, when `site_key_sec` is unset — that keeps `wrangler pages dev`
-and preview deployments working. Local development uses Turnstile's always-pass test keys:
-`serve.mjs` injects the test site key, and `--binding site_key_sec=1x0000000000000000000000000000000AA`
-makes the verifier accept anything.
+When `site_key_sec` is unset the check **fails closed**: both endpoints answer
+`503 {error:"challenge_unavailable"}` instead of spending quota unchallenged. A public host with
+no secret is a misconfiguration, not a supported mode. Loopback (`localhost`, `127.0.0.1`, `::1`)
+is the one exception, so `wrangler pages dev` and local previews still work without a secret.
+Local development otherwise uses Turnstile's always-pass test keys: `serve.mjs` injects the test
+site key, and `--binding site_key_sec=1x0000000000000000000000000000000AA` makes the verifier
+accept anything.
 
 ## Rate limiting
 

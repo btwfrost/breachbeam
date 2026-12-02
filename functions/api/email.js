@@ -18,7 +18,7 @@
  * Required secret: HIBP_API_KEY (Have I Been Pwned API v3 key).
  */
 
-import { verifyChallenge, challengeFailed } from '../_turnstile.js';
+import { verifyChallenge, challengeFailed, challengeUnavailable } from '../_turnstile.js';
 import { createLimiter, clientKey } from '../_ratelimit.js';
 
 const HIBP_ENDPOINT = 'https://haveibeenpwned.com/api/v3/breachedaccount/';
@@ -124,7 +124,7 @@ async function handle({ request, env }) {
   const challenge = await verifyChallenge(request, env);
   if (!challenge.ok) {
     console.warn('email_challenge_failed', challenge.reason);
-    return challengeFailed();
+    return challenge.reason === 'not_configured' ? challengeUnavailable() : challengeFailed();
   }
 
   const target = new URL(HIBP_ENDPOINT + encodeURIComponent(email));
