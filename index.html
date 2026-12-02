@@ -138,7 +138,7 @@
                 "name": "Can I paste a CSV or a password-manager export?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. A delimiter is only treated as a delimiter when every line shares it and the columns line up, so a list of passphrases that happen to contain commas is still read as passwords. In an export the last column is the password and the earlier columns become the label."
+                  "text": "Yes, including JSON. A delimiter only counts when every line shares it and the columns line up, so a passphrase list with commas is still read as passwords. In a CSV or TSV a header names the password column, which is what LastPass, 1Password, Chrome and Dashlane exports need, and without a header the last column is used. A JSON export is read by field name: login.password from Bitwarden, and the item's name becomes the label."
                 }
               }
             ]
@@ -250,7 +250,7 @@
             <div class="scan-card__head">
               <div>
                 <h2 id="scanner-title" tabindex="-1">Scan a password list</h2>
-                <p>One per line, or the last column of a CSV export. Parsed right here, in this tab.</p>
+                <p>One per line, a CSV/TSV export, or a password-manager JSON. Parsed right here, in this tab.</p>
               </div>
               <span class="pill">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" /><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" /></svg>
@@ -302,13 +302,19 @@
                   <span class="dropzone__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" /><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15" /></svg>
                   </span>
-                  <p class="dropzone__title">Drop your <strong>.txt</strong> or <strong>.csv</strong> export here</p>
+                  <p class="dropzone__title">Drop your <strong>.txt</strong>, <strong>.csv</strong> or <strong>.json</strong> export here</p>
                   <p class="dropzone__sub">or <span class="linkish">browse files</span> · up to 2&nbsp;MB · 5,000 passwords</p>
                   <p class="dropzone__hint" id="dz-hint">
-                    Format: one password per line, or <code>site, username, password</code>
+                    One per line, a <code>site, username, password</code> CSV/TSV, or a password-manager
+                    JSON (Bitwarden, 1Password)
                   </p>
                 </div>
-                <input type="file" id="file-input" accept=".txt,.csv,text/plain,text/csv" hidden>
+                <input
+                  type="file"
+                  id="file-input"
+                  accept=".txt,.csv,.tsv,.json,text/plain,text/csv,text/tab-separated-values,application/json"
+                  hidden
+                >
               </div>
 
               <div
@@ -880,11 +886,13 @@
             <details>
               <summary>Can I paste a CSV or a password-manager export?</summary>
               <p>
-                Yes. A delimiter is only treated as a delimiter when every line shares it and the
-                columns line up, so a list of passphrases that happen to contain commas is still read
-                as passwords. In an export the last column is the password and the earlier columns
-                become the label, so <code>jane@example.com,hunter2</code> shows up as
-                <em>hunter2</em> tagged with the account.
+                Yes, including JSON. A delimiter only counts when every line shares it and the columns
+                line up, so a list of passphrases that happen to contain commas is still read as
+                passwords. In a CSV or TSV a header names the password column, which is what LastPass,
+                1Password, Chrome and Dashlane exports need — without a header the last column is used,
+                so <code>jane@example.com,hunter2</code> shows up as <em>hunter2</em> tagged with the
+                account. A JSON export is read by field name: <code>login.password</code> from Bitwarden,
+                with the item's name as the label. Drop the file and see.
               </p>
             </details>
           </div>

@@ -2,8 +2,9 @@
 
 > Shine a light on leaked passwords.
 
-A privacy-first password breach checker. You drop a `.txt` or `.csv` of passwords, the browser
-hashes them locally, and only a five-character SHA-1 prefix per password is sent to the
+A privacy-first password breach checker. You drop a `.txt`, `.csv`, `.tsv` or a password-manager
+`.json` export; the browser hashes every password locally, and only a five-character SHA-1 prefix
+per password is sent to the
 [Pwned Passwords](https://haveibeenpwned.com/Passwords) range API. Results show breach counts,
 reuse, common-password hits and a rough strength score. Nothing is uploaded, stored or logged.
 
@@ -42,7 +43,7 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
 | `scripts/check-seo.mjs` | Titles, descriptions, canonicals, headings, JSON-LD and sitemap coverage across every page |
 | `scripts/measure-estimate.mjs` | Opt-in, manual: times the scan's estimate against the real API. Never in CI; does nothing without `--live` |
-| `parse.js` | Password-list parser (classic script; also exports for the Node tests) |
+| `parse.js` | Password-list parser: plain lists, header-aware CSV/TSV, and JSON exports (classic script; also exports for the Node tests) |
 | `scripts/test-parser.mjs` | Parser tests, driven by `node:test` (also run by CI) |
 | `scripts/check-api.mjs` | Function tests: catalogue whitelist, email gates, limiter fairness (also run by CI) |
 | `scripts/check-scanner.mjs` | End-to-end scanner and email-check test in a real browser, with the API stubbed |

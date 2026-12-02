@@ -110,30 +110,32 @@
     return last === 'password' || last === 'passwd' || last === 'pass';
   }
 
+  // Field names that hold a password in the JSON exports password managers
+  // write. Only these keys are read as passwords: a JSON file is full of other
+  // strings, and guessing which one is a secret would be worse than refusing.
+  const PASSWORD_KEYS = new Set(['password', 'pass', 'passwd', 'pwd', 'passphrase']);
+
+  // Keys whose value makes a usable label for a row.
+  const LABEL_KEYS = ['name', 'title', 'username', 'url', 'domain', 'account', 'site'];
+
+  /** Header cells that name the password column, in a delimited export. */
+  function passwordHeaderIndex(parts) {
+    return parts.findIndex((part) => {
+      const cell = part.trim().toLowerCase();
+      return cell === 'password' || cell === 'passwd' || cell === 'pass' || cell === 'pwd' || cell === 'password1';
+    });
+  }
+
   /**
-   * Parse without ever rewriting a password.
+   * A shared collector, so the text and JSON readers dedupe the same way.
    *
-   * This used to trim every line and strip wrapping quotes before hashing, so
-   * ` hunter2 ` was looked up as `hunter2`. When the trimmed form is clean and
-   * the real one is breached, the visitor is told the wrong thing — the worst
-   * failure this tool can have. Each password is now hashed exactly as written,
-   * and the trimmed/unquoted reading is checked *as well* when it differs, so a
-   * padded or quoted export cannot hide a breach either way.
+   * `counted` is false for a reading inferred from a line (the unquoted form),
+   * so an inference never inflates the "reused" signal on a password that was
+   * written down once.
    */
-  function parsePasswords(text) {
+  function makeCollector() {
     const map = new Map();
-    let skipped = 0;
 
-    // Blank lines are skipped; a line of spaces is not, because `   ` may be the
-    // whole password and trimming is exactly what hid it before. CR-only
-    // exports are split too, or the entire file becomes one entry.
-    const lines = text.split(/\r\n|\r|\n/).filter((line) => line && !line.trimStart().startsWith('#'));
-
-    const delimiter = detectDialect(lines);
-
-    // `counted` is false for a reading inferred from a line (the unquoted form),
-    // so an inference never inflates the "reused" signal on a password that was
-    // written down once.
     const add = (password, label, counted = true) => {
       if (!password || password.length > 256) return false;
       const existing = map.get(password);
@@ -148,17 +150,152 @@
       return true;
     };
 
+    const finish = (skipped, format) => {
+      const all = Array.from(map.values());
+      return {
+        entries: all.slice(0, MAX_PASSWORDS),
+        skipped,
+        truncated: all.length > MAX_PASSWORDS,
+        dropped: Math.max(0, all.length - MAX_PASSWORDS),
+        unquoted: all.filter((entry) => entry.labels.some((label) => label.endsWith('unquoted'))).length,
+        format,
+      };
+    };
+
+    return { add, finish };
+  }
+
+  /**
+   * Read the JSON a password manager exports.
+   *
+   * Bitwarden writes `{ items: [{ name, login: { username, password } }] }`,
+   * 1Password's newer JSON is a tree of vaults and items, and plenty of people
+   * keep a plain `[{"name": "GitHub", "password": "…"}]` of their own. Rather
+   * than special-case each product, this walks the tree and takes the value of
+   * any `password`/`pass`/`passwd`/`pwd`/`passphrase` key, using nearby name,
+   * title, username or url keys as the label. A top-level array of strings is
+   * read as passwords, which is what a hand-written list looks like.
+   *
+   * Returns null when the text is not JSON, so the caller falls back to text.
+   */
+  function jsonPasswords(text) {
+    const source = text.trimStart();
+    if (source[0] !== '{' && source[0] !== '[') return null;
+
+    let data;
+    try {
+      data = JSON.parse(source);
+    } catch {
+      return null;
+    }
+
+    const { add, finish } = makeCollector();
+    let skipped = 0;
+    let visited = 0;
+
+    const labelOf = (object) => {
+      const parts = [];
+      for (const key of LABEL_KEYS) {
+        const value = object[key];
+        if (typeof value !== 'string') continue;
+        const clean = value.trim();
+        if (!clean || parts.includes(clean)) continue;
+        parts.push(clean);
+        if (parts.length === 2) break;
+      }
+      return parts.join(' · ');
+    };
+
+    const take = (password, label) => {
+      if (!add(password, label)) skipped += 1;
+    };
+
+    const walk = (node, label, depth) => {
+      if (!node || depth > 24 || visited > 200000) return;
+      visited += 1;
+
+      if (Array.isArray(node)) {
+        for (const item of node) {
+          // A bare array of strings at the top is a password list.
+          if (typeof item === 'string' && !label && depth === 0) take(item, '');
+          else walk(item, label, depth + 1);
+        }
+        return;
+      }
+      if (typeof node !== 'object') return;
+
+      // The outermost usable label wins: a login's username should not replace
+      // the name of the item it belongs to.
+      const own = label || labelOf(node);
+      for (const [key, value] of Object.entries(node)) {
+        if (typeof value === 'string') {
+          if (PASSWORD_KEYS.has(key.toLowerCase())) take(value, own);
+        } else if (Array.isArray(value) && /pass(word)?s?|secrets?/i.test(key)) {
+          for (const item of value) {
+            if (typeof item === 'string') take(item, own);
+            else walk(item, own, depth + 1);
+          }
+        } else {
+          walk(value, own, depth + 1);
+        }
+      }
+    };
+
+    walk(data, '', 0);
+    return finish(skipped, 'json');
+  }
+
+  /**
+   * Parse without ever rewriting a password.
+   *
+   * This used to trim every line and strip wrapping quotes before hashing, so
+   * ` hunter2 ` was looked up as `hunter2`. When the trimmed form is clean and
+   * the real one is breached, the visitor is told the wrong thing — the worst
+   * failure this tool can have. Each password is now hashed exactly as written,
+   * and the trimmed/unquoted reading is checked *as well* when it differs, so a
+   * padded or quoted export cannot hide a breach either way.
+   */
+  function parsePasswords(text) {
+    const fromJson = jsonPasswords(text);
+    if (fromJson) return fromJson;
+
+    const { add, finish } = makeCollector();
+    let skipped = 0;
+
+    // Blank lines are skipped; a line of spaces is not, because `   ` may be the
+    // whole password and trimming is exactly what hid it before. CR-only
+    // exports are split too, or the entire file becomes one entry.
+    const lines = text.split(/\r\n|\r|\n/).filter((line) => line && !line.trimStart().startsWith('#'));
+
+    const delimiter = detectDialect(lines);
+
+    // Where the password sits in a delimited export. Taking the last column was
+    // wrong for LastPass and Dashlane, whose password column is followed by
+    // notes, grouping and a favourite flag — the tool was hashing `0`. A header
+    // row decides the column whenever it names one; without a header the last
+    // column is still the best guess.
+    let passwordColumn = -1;
+    let headerSeen = false;
+
     for (const line of lines) {
       let password = line;
       let label = '';
 
       if (delimiter) {
         const parts = splitDelimited(line, delimiter);
-        if (isHeaderRow(parts)) continue;
-        if (parts.length >= 2 && parts[parts.length - 1]) {
-          password = parts[parts.length - 1];
+        if (!headerSeen) {
+          headerSeen = true;
+          const named = passwordHeaderIndex(parts);
+          if (named >= 0) {
+            passwordColumn = named;
+            continue;
+          }
+        }
+        const at = passwordColumn >= 0 ? passwordColumn : parts.length - 1;
+        if (parts.length >= 2 && parts[at]) {
+          password = parts[at];
           label = parts
-            .slice(0, -1)
+            .filter((_, index) => index !== at)
             .map((part) => part.trim())
             .filter(Boolean)
             .join(' · ');
@@ -174,14 +311,7 @@
       if (unwrapped !== password) add(unwrapped, label ? `${label} · unquoted` : 'unquoted', false);
     }
 
-    const all = Array.from(map.values());
-    return {
-      entries: all.slice(0, MAX_PASSWORDS),
-      skipped,
-      truncated: all.length > MAX_PASSWORDS,
-      dropped: Math.max(0, all.length - MAX_PASSWORDS),
-      unquoted: all.filter((entry) => entry.labels.some((label) => label.endsWith('unquoted'))).length,
-    };
+    return finish(skipped, delimiter ? 'csv' : 'list');
   }
 
   const api = { MAX_PASSWORDS, parsePasswords, detectDialect, splitDelimited, stripQuotes };

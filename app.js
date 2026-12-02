@@ -1118,7 +1118,7 @@ async function startFromText(text) {
 
   if (!parsed.entries.length) {
     showError(
-      'No passwords found. Put one password per line, or use a CSV where the last column is the password.'
+      'No passwords found. Put one password per line, use a CSV/TSV with a password column, or a JSON export with password fields.'
     );
     return;
   }
@@ -1126,6 +1126,9 @@ async function startFromText(text) {
   // Both notes can apply at once — an export with a few bad lines and more
   // than MAX_PASSWORDS rows used to hide the cap behind the skip message.
   const notes = [];
+  if (parsed.format === 'json') {
+    notes.push('Read as a JSON export: passwords came from password fields, and item names became labels.');
+  }
   if (parsed.skipped > 0) {
     notes.push(
       `${fmt(parsed.skipped)} ${plural(parsed.skipped, 'line was', 'lines were')} skipped (blank, a comment, or longer than 256 characters).`
@@ -1164,7 +1167,7 @@ async function handleFile(file) {
     const text = await file.text();
     await startFromText(text);
   } catch {
-    showError('Could not read that file. Try a plain .txt or .csv export.');
+          showError('Could not read that file. Try a .txt, .csv, .tsv or .json export.');
   }
 }
 

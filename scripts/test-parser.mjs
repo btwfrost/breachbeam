@@ -131,3 +131,58 @@ test('an empty input parses to nothing', () => {
   assert.equal(result.truncated, false);
   assert.equal(result.unquoted, 0);
 });
+
+/* ------------------------------------------------------------- json */
+
+test('a Bitwarden-style JSON export yields its passwords with labels', () => {
+  const json = JSON.stringify({
+    encrypted: false,
+    items: [
+      { type: 1, name: 'GitHub', login: { username: 'alice', password: 'hunter2' } },
+      { type: 1, name: 'Mail', login: { username: 'a@b.c', password: 'correct horse' } },
+      { type: 2, name: 'a note', notes: 'hunter2 is in a note, not a login' },
+    ],
+  });
+  const result = parsePasswords(json);
+  assert.equal(result.format, 'json');
+  assert.deepEqual(passwords(result), ['hunter2', 'correct horse']);
+  assert.match(result.entries[0].labels[0], /GitHub/);
+});
+
+test('a JSON array of strings is a password list', () => {
+  const result = parsePasswords('["one","two","two"]');
+  assert.equal(result.format, 'json');
+  assert.deepEqual(passwords(result), ['one', 'two']);
+  assert.equal(result.entries[1].occurrences, 2);
+});
+
+test('JSON without password fields yields nothing rather than guessing', () => {
+  const result = parsePasswords('{"items":[{"name":"x","notes":"hello"}]}');
+  assert.equal(result.format, 'json');
+  assert.equal(result.entries.length, 0);
+});
+
+test('invalid JSON falls back to the plain-text reader', () => {
+  const result = parsePasswords('{"not json\nsecond line');
+  assert.equal(result.format, 'list');
+  assert.deepEqual(passwords(result), ['{"not json', 'second line']);
+});
+
+test('a LastPass export uses the password column, not the trailing flag', () => {
+  const csv = [
+    'url,username,password,extra,name,grouping,fav',
+    'https://github.com,alice,hunter2,,GitHub,,0',
+    'https://mail.example,alice,s3cret,,Mail,,1',
+    'https://bank.example,bob,Tr0ub4dor&3,,Bank,,0',
+  ].join('\n');
+  const result = parsePasswords(csv);
+  assert.equal(result.format, 'csv');
+  assert.deepEqual(passwords(result), ['hunter2', 's3cret', 'Tr0ub4dor&3']);
+  assert.match(result.entries[0].labels[0], /github/i);
+});
+
+test('a header names the password column even when it is not last', () => {
+  const tsv = 'site\tpassword\tuser\nexample\tone\talice\nother\ttwo\tbob\nthird\tthree\tcarol';
+  const result = parsePasswords(tsv);
+  assert.deepEqual(passwords(result), ['one', 'two', 'three']);
+});
