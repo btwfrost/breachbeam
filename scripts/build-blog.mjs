@@ -106,6 +106,7 @@ const HEAD = ({
   json,
   image = `${SITE}/assets/og.png`,
   imageAlt = 'Breachbeam — which of your passwords are already in the wild',
+  imageType = 'image/png',
 }) => `<!doctype html>
 <html lang="en">
   <head>
@@ -122,7 +123,7 @@ const HEAD = ({
     <meta property="og:url" content="${canonical}">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta property="og:image" content="${image}">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:type" content="${imageType}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="${attr(imageAlt)}">
@@ -684,7 +685,7 @@ function breachPage(breach, directory) {
   const kind = breach.kind || 'breach';
   const canonical = `${SITE}/breaches/${breach.slug}`;
   // Each breach has its own share card, rendered by scripts/build-breach-og.mjs.
-  const card = `${SITE}/assets/og/${breach.slug}.png`;
+  const card = `${SITE}/assets/og/${breach.slug}.jpg`;
   const exposed = sentenceList(breach.dataClasses.slice(0, 3).map((item) => item.toLowerCase()));
   // Titles carry what a searcher is looking for — which breach, and how big —
   // and shrink gracefully when the breach's name is itself long.
@@ -789,6 +790,7 @@ ${related
     extra,
     json,
     image: card,
+    imageType: 'image/jpeg',
     imageAlt: `${breach.name} — ${count} accounts, ${monthYear(breach.date)}`,
   })}
   <body>

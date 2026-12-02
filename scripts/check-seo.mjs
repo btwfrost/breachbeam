@@ -196,7 +196,17 @@ for (const rel of pages) {
 
   const [ogImage] = one(html, /<meta property="og:image" content="([^"]+)"/g);
   if (ogImage && (ogImage.startsWith('/') || ogImage.startsWith(SITE))) {
-    if (!(await readLocal(ogImage))) fail(rel, `og:image file missing: ${ogImage}`);
+    const file = await readLocal(ogImage);
+    if (!file) fail(rel, `og:image file missing: ${ogImage}`);
+    else {
+      // A card renamed to .jpg but declared as PNG (or the reverse) is ignored
+      // by some scrapers, so the declared type has to match the bytes.
+      const [ogType] = one(html, /<meta property="og:image:type" content="([^"]+)"/g);
+      const isPng = file.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+      const isJpeg = file[0] === 0xff && file[1] === 0xd8;
+      if (ogType === 'image/png' && !isPng) fail(rel, `og:image declares PNG but ${ogImage} is not`);
+      if (ogType === 'image/jpeg' && !isJpeg) fail(rel, `og:image declares JPEG but ${ogImage} is not`);
+    }
   }
 
   const h1s = one(html, /<h1[\s>][\s\S]*?<\/h1>/g);

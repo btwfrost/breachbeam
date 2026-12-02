@@ -123,6 +123,13 @@ scripts/og-breach.html           ← the card, with placeholders
 node scripts/build-breach-og.mjs ← renders all of data/breaches.json into assets/og/
 ```
 
+The cards are JPEG rather than PNG: the art is opaque, and Chrome's PNG encoder
+spends about three times the bytes on the gradients for no visible difference at
+this size — roughly 40 KB per card instead of 120 KB, which matters when sixty of
+them are committed. The renderer checks the JPEG signature and the 1200×630 size
+before writing anything, and `check-seo.mjs` fails if a page declares a type that
+does not match the file.
+
 Both renderers reuse the same headless-Chromium approach as the main card and need no
 dependencies. The outputs are committed; run them again only when the mark or the catalogue
 changes, and commit the PNGs with the change.

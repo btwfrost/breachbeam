@@ -9,6 +9,10 @@
  * carries the breach's own name, date, account count and data classes, which is
  * what makes a shared link worth clicking.
  *
+ * The cards are JPEG, not PNG. The art is opaque, and Chrome's PNG encoder
+ * spends about three times the bytes on the gradients for no visible gain —
+ * roughly 40 KB per card instead of 120 KB, across sixty-plus committed files.
+ *
  * The cards are committed (Pages has no build step). Re-run after the daily
  * catalogue refresh adds or renames a breach, then commit the new PNGs.
  *
@@ -34,6 +38,7 @@ const DATA = join(ROOT, 'data', 'breaches.json');
 const OUT_DIR = join(ROOT, 'assets', 'og');
 const WIDTH = 1200;
 const HEIGHT = 630;
+const EXT = 'jpg';
 
 /* ---------------------------------------------------------------- text */
 
@@ -168,6 +173,25 @@ function startServer() {
   });
 }
 
+/** Width and height from the first start-of-frame marker. */
+function jpegSize(buffer) {
+  if (buffer.length < 4 || buffer[0] !== 0xff || buffer[1] !== 0xd8) return null;
+  let pos = 2;
+  while (pos + 9 < buffer.length) {
+    if (buffer[pos] !== 0xff) {
+      pos += 1;
+      continue;
+    }
+    const marker = buffer[pos + 1];
+    const length = buffer.readUInt16BE(pos + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: buffer.readUInt16BE(pos + 5), width: buffer.readUInt16BE(pos + 7) };
+    }
+    pos += 2 + length;
+  }
+  return null;
+}
+
 async function screenshot(browser, url, target) {
   const profile = await mkdtemp(join(tmpdir(), 'breachbeam-breach-og-'));
   const base = [
@@ -221,18 +245,15 @@ let done = 0;
 try {
   console.log(`rendering:   ${browser}`);
   for (const breach of breaches) {
-    const target = join(output, `${breach.slug}.png`);
+    const target = join(output, `${breach.slug}.${EXT}`);
     await screenshot(browser, `${url}${breach.slug}`, target);
-    const png = await readFile(target);
-    if (png.length < 24 || png.toString('ascii', 1, 4) !== 'PNG') {
-      throw new Error(`The browser wrote a non-PNG for ${breach.slug}.`);
+    const image = await readFile(target);
+    const size = jpegSize(image);
+    if (!size) throw new Error(`The browser wrote something other than a JPEG for ${breach.slug}.`);
+    if (size.width !== WIDTH || size.height !== HEIGHT) {
+      throw new Error(`Rendered ${size.width}x${size.height} for ${breach.slug}; expected ${WIDTH}x${HEIGHT}.`);
     }
-    const width = png.readUInt32BE(16);
-    const height = png.readUInt32BE(20);
-    if (width !== WIDTH || height !== HEIGHT) {
-      throw new Error(`Rendered ${width}x${height} for ${breach.slug}; expected ${WIDTH}x${HEIGHT}.`);
-    }
-    await writeFile(join(OUT_DIR, `${breach.slug}.png`), png);
+    await writeFile(join(OUT_DIR, `${breach.slug}.${EXT}`), image);
     done += 1;
     if (done % 10 === 0) console.log(`  ${done}/${breaches.length} cards`);
   }
