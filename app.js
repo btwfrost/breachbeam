@@ -461,8 +461,13 @@ function plural(count, one, many) {
 }
 
 /* Parsing lives in parse.js, a classic script loaded before this one, so the
-   Node tests can exercise it without a DOM. */
-const { parsePasswords, MAX_PASSWORDS } = globalThis.BreachbeamParser;
+   Node tests can exercise it without a DOM. During a deploy an edge can serve
+   this file with an index.html that predates parse.js; that must not throw at
+   load and take the email check and directory down with it. */
+const Parser = globalThis.BreachbeamParser;
+if (!Parser) console.error('parse.js did not load — the scanner cannot parse a list');
+const parsePasswords = Parser ? Parser.parsePasswords : () => null;
+const MAX_PASSWORDS = Parser ? Parser.MAX_PASSWORDS : 1000;
 
 /* ==========================================================================
    SHA-1 in the browser
@@ -1034,6 +1039,10 @@ async function startFromText(text) {
   }
 
   const parsed = parsePasswords(text);
+  if (!parsed) {
+    showError('The scanner did not finish loading. Reload the page and try again.');
+    return;
+  }
 
   if (!parsed.entries.length) {
     showError(
