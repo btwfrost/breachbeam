@@ -91,7 +91,8 @@
             </li>
             <li>
               There are no accounts, no advertising, no tracking pixels and no cross-site analytics.
-              We do not run an analytics script at all — see <a href="#analytics">page views</a>.
+              Page views are counted with Cloudflare Web Analytics, which sets no cookies and cannot
+              follow you between sites — see <a href="#analytics">page views</a>.
             </li>
             <li>
               The only personal data we might hold is what you choose to send us through the
@@ -199,20 +200,19 @@
 
           <h3 id="analytics">Page views</h3>
           <p>
-            Breachbeam does not run an analytics script. There is no page-view counter, no tag
-            manager and no third-party measurement code on any page, so no per-page traffic record
-            exists to describe.
+            We measure traffic with <strong>Cloudflare Web Analytics</strong>, which runs on
+            Cloudflare's edge as part of the hosting we already use and adds its small script to
+            the page as it is served. It records aggregate page views: the page URL, the referring
+            site, the country, the browser and the device type. It sets no cookies, writes nothing
+            to your device, does not fingerprint you and cannot follow you to another website,
+            because the browser never sends it an identifier that would make that possible.
           </p>
           <p>
-            The only traffic information is the standard request data our host processes to serve
-            and protect the site, described under <a href="#collected">technical request data</a>.
-            It is not turned into analytics profiles, is not sold and is not combined with anything
-            else.
-          </p>
-          <p>
-            If we ever add a counter, this section will describe exactly what it records before it
-            goes live, and a consent banner will appear first if it needs one. Nothing on the site
-            needs a cookie banner today.
+            Nothing is stored on your device and no personal data is produced, so it does not need
+            consent under the ePrivacy Directive. If you block it — an extension, a DNS filter, or
+            your browser's tracking protection — the scanner, the password generator and the email
+            check all work exactly the same. If we ever add a tool that does set cookies or needs
+            consent, this section and a consent banner will be updated before that tool goes live.
           </p>
 
           <h3 id="bots">Bot protection</h3>

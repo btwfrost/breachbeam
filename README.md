@@ -192,21 +192,16 @@ Both API Functions also require same-origin, `content-type: application/json`, a
 
 ## Analytics
 
-The site loads no analytics script, and the privacy policy says page views are not counted.
-Cloudflare Web Analytics is not used: automatic edge setup does not reach a Pages deployment, and
-this zone's `/cdn-cgi/rum` endpoint is not provisioned, so a beacon posts to
-`cloudflareinsights.com` and fails there (404, then a CORS error). The `_headers` CSP no longer
-allows either origin.
+Cloudflare Web Analytics is on for the zone with automatic setup, so Cloudflare's edge adds the
+beacon to HTML **as it serves it** — there is no beacon in this repository, and `curl` will not
+show one. Check a deployed page in a real browser instead. The beacon is cookieless and
+aggregate-only; `_headers` allows `static.cloudflareinsights.com` in `script-src` and
+`cloudflareinsights.com` in `connect-src` so it loads and reports. Blocking it, or turning it off
+under Analytics → Web Analytics, has no effect on any feature. The privacy policy has a "page
+views" section describing exactly what it records.
 
-To turn it on later: Analytics → Web Analytics → add `breachbeam.com`, confirm the beacon actually
-reports (a working zone posts to its own `/cdn-cgi/rum`), then add this to `HEAD()` in
-`scripts/build-blog.mjs` and to the static pages, and restore `static.cloudflareinsights.com` in
-`script-src` plus `cloudflareinsights.com` in `connect-src`:
-
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "<site tag>"}'></script>
-
-Then rewrite the home page's tracker line and the privacy policy's "page views" section.
+Do not also paste the dashboard snippet into the HTML: that loads a second copy and the two can
+double-count.
 
 ## Automated checks
 
@@ -479,8 +474,8 @@ of `index.html` — the password scanner is unaffected.
 - **No storage.** No cookies, localStorage, IndexedDB, database or blob store.
 - **Strict CSP** (`default-src 'none'`) with a single allowed outbound origin.
 - **HSTS** for two years with `includeSubDomains; preload`.
-- **No third-party scripts or fonts.** The only external scripts are Cloudflare Turnstile on the
-  two forms that need it; no analytics, fonts or CDNs.
+- **No third-party scripts or fonts.** The only external scripts are Cloudflare Web Analytics
+  (cookieless, aggregate-only, added by the edge) and Turnstile on the two forms; no fonts or CDNs.
 - Contact-form and HIBP API keys live only as Cloudflare secrets.
 - The email check is opt-in, rate limited, and stores nothing; it is the only feature that sends a
   visitor-supplied identifier off-device, and the page and privacy policy say so plainly.
