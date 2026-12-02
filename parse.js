@@ -150,7 +150,7 @@
       return true;
     };
 
-    const finish = (skipped, format) => {
+    const finish = (skipped, format, protectedCount = 0) => {
       const all = Array.from(map.values());
       return {
         entries: all.slice(0, MAX_PASSWORDS),
@@ -159,6 +159,7 @@
         dropped: Math.max(0, all.length - MAX_PASSWORDS),
         unquoted: all.filter((entry) => entry.labels.some((label) => label.endsWith('unquoted'))).length,
         format,
+        protected: protectedCount,
       };
     };
 
@@ -245,6 +246,84 @@
     return finish(skipped, 'json');
   }
 
+  // XML entities that appear in a KeePass export. `&amp;` in a password has to
+  // become `&`, or the hash is of a string nobody ever used.
+  const XML_ENTITIES = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+
+  function decodeXml(value) {
+    return value.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (match, entity) => {
+      if (entity[0] === '#') {
+        const code = entity[1] === 'x' || entity[1] === 'X'
+          ? parseInt(entity.slice(2), 16)
+          : parseInt(entity.slice(1), 10);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+      }
+      return XML_ENTITIES[entity.toLowerCase()] || match;
+    });
+  }
+
+  /**
+   * Read a KeePass 2 XML export.
+   *
+   * KeePass writes every field as a `<String>` of `<Key>` and `<Value>` pairs
+   * inside an `<Entry>`, with the password under the key `Password`. The file is
+   * read with a regular expression rather than DOMParser because this file also
+   * runs under Node for its tests, and because it must never treat the input as
+   * anything it can execute. Entry names, usernames and URLs become the label.
+   *
+   * Only a complete export is treated as XML: a truncated or otherwise broken
+   * file returns null, so the caller falls back to reading it as plain text.
+   * Values marked `Protected="True"` are encrypted with the database key and are
+   * counted instead of being hashed as base64 noise.
+   */
+  function xmlPasswords(text) {
+    const source = text.trimStart();
+    if (source[0] !== '<') return null;
+    if (!/<KeePassFile[\s>]/.test(source) || !/<\/KeePassFile>/.test(source)) return null;
+
+    const { add, finish } = makeCollector();
+    let skipped = 0;
+    let protectedCount = 0;
+    let passwordsSeen = 0;
+
+    // History keeps old versions of an entry; checking them would report
+    // passwords the visitor replaced years ago.
+    const body = source.replace(/<History>[\s\S]*?<\/History>/g, '');
+    const entryPattern = /<Entry[\s>][\s\S]*?<\/Entry>/g;
+    const pairPattern = /<Key>([^<]*)<\/Key>\s*<Value([^>]*)>([\s\S]*?)<\/Value>/g;
+
+    for (const entry of body.match(entryPattern) || []) {
+      const fields = {};
+      for (const pair of entry.matchAll(pairPattern)) {
+        const key = decodeXml(pair[1].trim()).toLowerCase();
+        // The first value wins: KeePass can repeat a key inside one entry.
+        if (!fields[key]) {
+          fields[key] = { value: pair[3], isProtected: /protected\s*=\s*["']true["']/i.test(pair[2]) };
+        }
+      }
+      if (!fields.password) continue;
+      passwordsSeen += 1;
+
+      if (fields.password.isProtected) {
+        protectedCount += 1;
+        continue;
+      }
+
+      const label = [fields.title, fields.username, fields.url]
+        .filter(Boolean)
+        .map((field) => decodeXml(field.value).trim())
+        .filter(Boolean)
+        .filter((value, index, list) => list.indexOf(value) === index)
+        .slice(0, 2)
+        .join(' · ');
+
+      if (!add(decodeXml(fields.password.value), label)) skipped += 1;
+    }
+
+    if (!passwordsSeen) return null;
+    return finish(skipped, 'xml', protectedCount);
+  }
+
   /**
    * Parse without ever rewriting a password.
    *
@@ -258,6 +337,9 @@
   function parsePasswords(text) {
     const fromJson = jsonPasswords(text);
     if (fromJson) return fromJson;
+
+    const fromXml = xmlPasswords(text);
+    if (fromXml) return fromXml;
 
     const { add, finish } = makeCollector();
     let skipped = 0;

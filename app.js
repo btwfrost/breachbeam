@@ -1118,7 +1118,7 @@ async function startFromText(text) {
 
   if (!parsed.entries.length) {
     showError(
-      'No passwords found. Put one password per line, use a CSV/TSV with a password column, or a JSON export with password fields.'
+      'No passwords found. Put one password per line, use a CSV/TSV with a password column, or a JSON/XML export with password fields.'
     );
     return;
   }
@@ -1137,6 +1137,11 @@ async function startFromText(text) {
   if (parsed.truncated) {
     notes.push(
       `This list was capped at ${fmt(MAX_PASSWORDS)} passwords, so ${fmt(parsed.dropped)} ${plural(parsed.dropped, 'entry was', 'entries were')} not checked. Split larger lists into a few scans.`
+    );
+  }
+  if (parsed.protected > 0) {
+    notes.push(
+      `${fmt(parsed.protected)} ${plural(parsed.protected, 'entry is', 'entries are')} still encrypted in the KeePass export, so ${plural(parsed.protected, 'it was', 'they were')} not checked. Export the database without password protection to include ${plural(parsed.protected, 'it', 'them')}.`
     );
   }
   if (parsed.unquoted > 0) {

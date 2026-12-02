@@ -186,3 +186,61 @@ test('a header names the password column even when it is not last', () => {
   const result = parsePasswords(tsv);
   assert.deepEqual(passwords(result), ['one', 'two', 'three']);
 });
+
+/* -------------------------------------------------------------- keepass */
+
+const keepassExport = `<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<KeePassFile>
+  <Meta><Generator>KeePass</Generator></Meta>
+  <Root>
+    <Group>
+      <Entry>
+        <String><Key>Title</Key><Value>GitHub</Value></String>
+        <String><Key>UserName</Key><Value>alice</Value></String>
+        <String><Key>URL</Key><Value>https://github.com</Value></String>
+        <String><Key>Password</Key><Value Protected="False">hunter2</Value></String>
+      </Entry>
+      <Entry>
+        <String><Key>Title</Key><Value>Bank &amp; Co</Value></String>
+        <String><Key>Password</Key><Value>p&amp;ss&lt;1&gt;</Value></String>
+        <History>
+          <Entry><String><Key>Password</Key><Value>old-password</Value></String></Entry>
+        </History>
+      </Entry>
+      <Entry>
+        <String><Key>Title</Key><Value>Locked</Value></String>
+        <String><Key>Password</Key><Value Protected="True">base64blob==</Value></String>
+      </Entry>
+    </Group>
+  </Root>
+</KeePassFile>`;
+
+test('a KeePass XML export yields its passwords, decoded and labelled', () => {
+  const result = parsePasswords(keepassExport);
+  assert.equal(result.format, 'xml');
+  assert.deepEqual(passwords(result), ['hunter2', 'p&ss<1>']);
+  assert.match(result.entries[0].labels[0], /GitHub/);
+  assert.match(result.entries[1].labels[0], /Bank & Co/);
+});
+
+test('KeePass history is ignored and encrypted values are counted, not hashed', () => {
+  const result = parsePasswords(keepassExport);
+  assert.equal(result.entries.length, 2);
+  assert.equal(result.protected, 1);
+  assert.equal(result.skipped, 0);
+  assert.ok(!passwords(result).includes('base64blob=='));
+  assert.ok(!passwords(result).includes('old-password'));
+});
+
+test('truncated XML falls back to plain text instead of throwing', () => {
+  const broken = '<?xml version="1.0"?>\n<KeePassFile><Root><Entry><String><Key>Password</Key><Value>abc';
+  const result = parsePasswords(broken);
+  assert.equal(result.format, 'list');
+  assert.ok(result.entries.length >= 1);
+});
+
+test('an XML document without password fields falls back to plain text', () => {
+  const noPasswords = '<?xml version="1.0"?>\n<KeePassFile><Root><Group /></Root></KeePassFile>';
+  const result = parsePasswords(noPasswords);
+  assert.equal(result.format, 'list');
+});
