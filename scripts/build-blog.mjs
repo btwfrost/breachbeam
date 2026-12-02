@@ -533,6 +533,26 @@ const humanCount = (count) => {
   return String(count);
 };
 
+/** Compact form for titles, where characters are scarce: 152M, 1.3B, 812k. */
+const shortCount = (count) => {
+  if (count >= 1e9) return `${(count / 1e9).toFixed(1).replace(/\.0$/, '')}B`;
+  if (count >= 1e6) return `${(count / 1e6).toFixed(1).replace(/\.0$/, '')}M`;
+  if (count >= 1e3) return `${Math.round(count / 1e3)}k`;
+  return String(count);
+};
+
+/** Google shows roughly 60 characters of a title; take the first option that fits. */
+const fitTitle = (candidates, limit = 65) =>
+  candidates.find((candidate) => candidate.length <= limit) || candidates[candidates.length - 1];
+
+/** Search engines cut descriptions around 160 characters. Never mid-word. */
+const clamp = (value, limit = 158) => {
+  if (value.length <= limit) return value;
+  const cut = value.slice(0, limit - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+};
+
 async function readBreaches() {
   const raw = JSON.parse(await readFile(BREACHES_FILE, 'utf8'));
   const breaches = (raw.breaches || []).filter((breach) => breach && breach.slug && breach.name && breach.date);
@@ -644,18 +664,36 @@ function breachPage(breach, directory) {
   const kind = breach.kind || 'breach';
   const canonical = `${SITE}/breaches/${breach.slug}`;
   const exposed = sentenceList(breach.dataClasses.slice(0, 3).map((item) => item.toLowerCase()));
+  // Titles carry what a searcher is looking for — which breach, and how big —
+  // and shrink gracefully when the breach's name is itself long.
+  const count = shortCount(breach.accounts);
   const title =
     kind === 'stealer'
-      ? `${breach.name} — what a stealer log is, and what to do`
+      ? fitTitle([
+          `${breach.name} stealer log (${monthYear(breach.date)}): ${count} logins`,
+          `${breach.name} stealer log: ${count} logins`,
+          `${breach.name}: stolen logins explained`,
+        ])
       : kind === 'combo'
-        ? `${breach.name}: a credential compilation, explained`
-        : `${breach.name} data breach — what leaked and what to do`;
-  const description =
+        ? fitTitle([
+            `${breach.name} credential compilation: ${count} entries`,
+            `${breach.name}: ${count} leaked entries`,
+            `${breach.name}: a credential compilation`,
+          ])
+        : fitTitle([
+            `${breach.name} data breach (${monthYear(breach.date)}): ${count} accounts`,
+            `${breach.name} breach (${monthYear(breach.date)}): ${count} accounts`,
+            `${breach.name} (${monthYear(breach.date)}): ${count} accounts`,
+            `${breach.name} data breach: ${count} accounts`,
+            `${breach.name} data breach`,
+          ]);
+  const description = clamp(
     kind === 'stealer'
-      ? `${breach.name} is a set of credentials lifted by infostealer malware, published ${monthYear(breach.date)}: about ${humanCount(breach.accounts)} accounts. What it means and what to do.`
+      ? `${breach.name} is a set of logins lifted by infostealer malware in ${monthYear(breach.date)}, about ${humanCount(breach.accounts)} accounts. What it means, and what to do.`
       : kind === 'combo'
-        ? `${breach.name} is a compilation of credentials from earlier breaches, not a breach of one company — about ${humanCount(breach.accounts)} entries. What it means and what to do.`
-        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and the steps that actually help.`;
+        ? `${breach.name} is a compilation of credentials from earlier breaches, not one company's breach: about ${humanCount(breach.accounts)} entries. What to do with it.`
+        : `The ${breach.name} breach of ${monthYear(breach.date)} exposed ${exposed} across about ${humanCount(breach.accounts)} accounts. What happened, and what actually helps.`
+  );
 
   // A stealer log is not a company being breached, and saying it was is simply
   // wrong — so the page says what it is, and links to the explainer.
@@ -683,17 +721,45 @@ ${related
 
         `
     : '';
+  // A record page is a short reference article: it has a headline, a date, a
+  // publisher and prose. Saying so is what makes it eligible for an article
+  // result, and the breadcrumb graph gives the trail.
   const json = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: 'Breaches', item: `${SITE}/breaches/` },
-      { '@type': 'ListItem', position: 3, name: breach.name, item: canonical },
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Breaches', item: `${SITE}/breaches/` },
+          { '@type': 'ListItem', position: 3, name: breach.name, item: canonical },
+        ],
+      },
+      {
+        '@type': 'Article',
+        headline: title,
+        description,
+        url: canonical,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        datePublished: breach.date,
+        dateModified: breach.added || breach.date,
+        author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` },
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: `${SITE}/`,
+          logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.svg` },
+        },
+        image: `${SITE}/assets/og.png`,
+        about: { '@type': 'Thing', name: `${breach.name} data breach` },
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
+      },
     ],
   };
 
-  return `${HEAD({ title, description, canonical, type: 'article', json })}
+  const extra = `\n    <meta property="article:published_time" content="${breach.date}">\n    <meta property="article:modified_time" content="${breach.added || breach.date}">`;
+
+  return `${HEAD({ title, description, canonical, type: 'article', extra, json })}
   <body>
 ${NAV}
 
@@ -968,7 +1034,7 @@ function stealerLogPage(directory) {
   const canonical = `${SITE}/breaches/stealer-logs/`;
   const title = 'What a stealer log is — and why it is not a company breach';
   const description =
-    'Stealer logs are collections of logins lifted from infected devices by malware. They are not breaches of one company, and they are the most reusable credentials in circulation.';
+    'Stealer logs are logins lifted from infected devices by malware: not a breach of one company, and the most reusable credentials in circulation.';
 
   return `${HEAD({
     title,
@@ -1076,7 +1142,7 @@ function breachIndexPage(directory) {
   const years = [...new Set(breaches.map((breach) => breach.date.slice(0, 4)))].sort().reverse();
   const newest = breaches[0];
   const title = 'Data breach directory — every major breach, in one place';
-  const description = `A directory of ${breaches.length} major data breaches with dates, account counts and what was exposed — the record behind the passwords in Have I Been Pwned, updated automatically.`;
+  const description = clamp(`A directory of ${breaches.length} major breaches with dates, account counts and what was exposed — the record behind the passwords in Have I Been Pwned, updated daily.`);
   const canonical = `${SITE}/breaches/`;
   const json = {
     '@context': 'https://schema.org',

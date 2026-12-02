@@ -82,6 +82,11 @@ jobs:
           done
           exit $fail
 
+      # Titles, descriptions, canonicals, JSON-LD and sitemap coverage drift
+      # silently across eighty-odd generated and hand-written pages.
+      - name: SEO metadata and structured data
+        run: node scripts/check-seo.mjs
+
       # Nothing that is not a public asset should be reachable once deployed.
       - name: Dev files are not public
         run: |

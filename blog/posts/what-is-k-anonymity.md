@@ -1,6 +1,6 @@
 ---
 title: What k-anonymity is, and why your password checker should use it
-description: Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. The mechanism, the maths, and the limits.
+description: Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. How the mechanism works, and its limits.
 seoTitle: What k-anonymity is, and why it matters
 date: 2026-11-10
 tag: Technical

@@ -9,7 +9,11 @@
 (function (root) {
   'use strict';
 
-  const MAX_PASSWORDS = 1000; // per scan, keeps the API calls polite
+  // Per scan. Each password is a range request unless another one in the same
+  // list shares its five-character prefix, so this is the real cost ceiling:
+  // 5,000 keeps a large export checkable in a couple of minutes while the page
+  // stays responsive and the API sees one request per unique prefix.
+  const MAX_PASSWORDS = 5000;
 
   /** The trimmed, unquoted reading of a value, or the value itself. */
   function stripQuotes(value) {

@@ -467,7 +467,7 @@ function plural(count, one, many) {
 const Parser = globalThis.BreachbeamParser;
 if (!Parser) console.error('parse.js did not load — the scanner cannot parse a list');
 const parsePasswords = Parser ? Parser.parsePasswords : () => null;
-const MAX_PASSWORDS = Parser ? Parser.MAX_PASSWORDS : 1000;
+const MAX_PASSWORDS = Parser ? Parser.MAX_PASSWORDS : 5000;
 
 /* ==========================================================================
    SHA-1 in the browser

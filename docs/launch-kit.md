@@ -28,7 +28,7 @@ MIT source published. Lead with that; the tool is the proof, not the pitch.
 - No account, no cookie, no analytics cookie (Cloudflare Web Analytics, cookieless), no third-party
   scripts except Turnstile on the forms.
 - Source: MIT, <https://github.com/btwfrost/breachbeam>.
-- Limits, stated honestly: 1,000 passwords per scan, 2 MB per file, 5 API calls per 10 minutes.
+- Limits, stated honestly: 5,000 passwords per scan, 2 MB per file, 5 API calls per 10 minutes.
 
 ## Show HN
 
@@ -51,7 +51,7 @@ MIT source published. Lead with that; the tool is the proof, not the pitch.
 > Plain HTML/CSS/JS, no build step, MIT licensed: https://github.com/btwfrost/breachbeam
 >
 > What I'd like feedback on: the k-anonymity path is standard, but the bulk-list UX (parsing,
-> 1,000-entry cap, result triage) is my own design and I suspect it is wrong for people with
+> 5,000-entry cap, result triage) is my own design and I suspect it is wrong for people with
 > bigger lists than mine.
 
 Post on a weekday morning US time, then **stay in the thread for two hours**. Answer criticism

@@ -37,6 +37,7 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
+| `scripts/check-seo.mjs` | Titles, descriptions, canonicals, headings, JSON-LD and sitemap coverage across every page |
 | `parse.js` | Password-list parser (classic script; also exports for the Node tests) |
 | `scripts/test-parser.mjs` | Parser tests, driven by `node:test` (also run by CI) |
 | `scripts/check-api.mjs` | Function tests: catalogue whitelist, email gates, limiter fairness (also run by CI) |
@@ -263,6 +264,7 @@ node scripts/check-links.mjs --external   # slower: HEADs every outbound URL
 node scripts/check-hidden-paths.mjs       # middleware: no dev file is reachable
 node scripts/test-parser.mjs              # parser: what counts as a password
 node scripts/check-api.mjs                # Functions: whitelist, limits, fail-closed Turnstile
+node scripts/check-seo.mjs                # titles, canonicals, structured data, sitemap
 node scripts/check-scanner.mjs            # the page itself, with Pwned Passwords stubbed
 ```
 

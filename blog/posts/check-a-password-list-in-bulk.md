@@ -37,7 +37,7 @@ The parser accepts plain text and delimited exports. A few rules prevent the usu
 1. **One password per line** for plain lists. Blank lines and `#` comments are ignored.
 2. **Delimited exports** — CSV, TSV or semicolon — are detected automatically when most lines share a delimiter. The *last* column is treated as the password and earlier columns become a label, so `jane@example.com,hunter2` shows up as *hunter2* tagged with the account.
 3. **Quote fields that contain the delimiter.** `"smith, jane",hunter2` is parsed correctly; an unquoted comma inside a password is not.
-4. **Keep it under 2 MB and 1,000 passwords.** Beyond that the scan is split, and the page now says so instead of quietly checking the first thousand.
+4. **Keep it under 2 MB and 5,000 passwords.** Beyond that the page says how many entries it did not check, instead of quietly stopping at the cap.
 
 If your source is a password manager export, the last column is usually the password and the first is the item name — which is exactly the shape the parser expects. That case gets its own walkthrough in [auditing a password manager export](/blog/audit-a-password-manager-export).
 

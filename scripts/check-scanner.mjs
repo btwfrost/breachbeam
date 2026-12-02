@@ -171,7 +171,11 @@ check(
   padded.rows.some((row) => row.length === '7' && row.labels === 'unquoted' && /leaked/.test(row.signals)),
   padded.rows
 );
-check('the note explains the unquoted row and the cap', /unquoted reading/.test(padded.note) && /1,000-password cap/.test(padded.note), padded.note);
+check(
+  'the note explains the unquoted row and the cap',
+  /unquoted reading/.test(padded.note) && /count toward the [\d,]+-password cap/.test(padded.note),
+  padded.note
+);
 
 const passphrase = await scan('correct,horse,battery,staple\nTr0ub4dor&3,again\nNuMb3r,Two\nlast,one');
 check('a comma-heavy passphrase is checked whole', passphrase.rows[0] && passphrase.rows[0].length === '28', passphrase.rows);

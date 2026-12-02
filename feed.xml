@@ -77,7 +77,7 @@
       <guid isPermaLink="true">https://breachbeam.com/blog/what-is-k-anonymity</guid>
       <pubDate>Tue, 10 Nov 2026 09:00:00 GMT</pubDate>
       <category>Technical</category>
-      <description>Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. The mechanism, the maths, and the limits.</description>
+      <description>Five characters of a hash are enough to check a password against a billion leaked ones — and not enough to identify it. How the mechanism works, and its limits.</description>
     </item>
     <item>
       <title>Why one strong reused password is still a breach waiting to happen</title>

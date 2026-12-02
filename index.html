@@ -6,7 +6,7 @@
     <title>Breachbeam — check passwords against known breaches</title>
     <meta
       name="description"
-      content="Drop a password list and see which passwords already appear in public breaches. Hashed in your browser, checked against 900M+ pwned passwords — nothing uploaded.">
+      content="Drop a password list and see which passwords already appear in breaches. Hashed in your browser, checked against 900M+ pwned passwords — nothing uploaded.">
     <meta name="theme-color" content="#08090b">
     <meta property="og:title" content="Breachbeam — what's already leaked in your password list?">
     <meta
@@ -91,6 +91,46 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "No — only that it is not in this dataset. A brand-new, unique password that has never leaked is still guessable if it is short or built from a pattern. Treat not found as not yet known, never as safe."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why show how many times a password leaked?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Frequency is a decent proxy for how hard it is to guess. A password seen a few times is often in a targeted list; one seen thousands of times is in every wordlist on the internet. Either way it needs replacing."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do you keep the results?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nothing is persisted. There is no database, no localStorage and no cookie. Refreshing or closing the tab wipes the results, and the downloaded report contains labels, lengths and counts — never the passwords themselves."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What if the API can't be reached?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Breachbeam never reports an unchecked password as clean. Unreachable prefixes are marked not checked and a banner offers a retry. The built-in common-password check still runs, offline, either way."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How many passwords can I check at once?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Up to 5,000 passwords, or 2 MB of text, per scan. Only unique passwords are looked up, so a list with repeats costs less than its length suggests. A bigger export is fine in parts: scan the first chunk, then the next — results are not kept between scans, so download the report if you need a record."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I paste a CSV or a password-manager export?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. A delimiter is only treated as a delimiter when every line shares it and the columns line up, so a list of passphrases that happen to contain commas is still read as passwords. In an export the last column is the password and the earlier columns become the label."
                 }
               }
             ]
@@ -255,7 +295,7 @@
                     <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" /><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15" /></svg>
                   </span>
                   <p class="dropzone__title">Drop your <strong>.txt</strong> or <strong>.csv</strong> export here</p>
-                  <p class="dropzone__sub">or <span class="linkish">browse files</span> · up to 2&nbsp;MB · 1,000 passwords</p>
+                  <p class="dropzone__sub">or <span class="linkish">browse files</span> · up to 2&nbsp;MB · 5,000 passwords</p>
                   <p class="dropzone__hint" id="dz-hint">
                     Format: one password per line, or <code>site, username, password</code>
                   </p>
@@ -816,6 +856,25 @@
                 Breachbeam never reports an unchecked password as clean. Unreachable prefixes are
                 marked "not checked" and a banner offers a retry. The built-in common-password check
                 still runs, offline, either way.
+              </p>
+            </details>
+            <details>
+              <summary>How many passwords can I check at once?</summary>
+              <p>
+                Up to 5,000 passwords, or 2 MB of text, per scan. Only unique passwords are looked
+                up, so a list with repeats costs less than its length suggests. A bigger export is
+                fine in parts: scan the first chunk, then the next — results are not kept between
+                scans, so download the report if you need a record.
+              </p>
+            </details>
+            <details>
+              <summary>Can I paste a CSV or a password-manager export?</summary>
+              <p>
+                Yes. A delimiter is only treated as a delimiter when every line shares it and the
+                columns line up, so a list of passphrases that happen to contain commas is still read
+                as passwords. In an export the last column is the password and the earlier columns
+                become the label, so <code>jane@example.com,hunter2</code> shows up as
+                <em>hunter2</em> tagged with the account.
               </p>
             </details>
           </div>

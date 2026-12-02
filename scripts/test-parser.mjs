@@ -114,12 +114,15 @@ test('the 1,000-password cap reports what it dropped', () => {
 });
 
 test('unquoted rows count toward the cap', () => {
-  const text = Array.from({ length: 600 }, (_, index) => ` pw${index} `).join('\n');
+  // Half the cap, each line producing two entries: the original and its
+  // unquoted reading, so the total is just over the cap.
+  const lines = Math.ceil(MAX_PASSWORDS / 2) + 10;
+  const text = Array.from({ length: lines }, (_, index) => ` pw${index} `).join('\n');
   const result = parsePasswords(text);
   assert.equal(result.entries.length, MAX_PASSWORDS);
   assert.equal(result.truncated, true);
-  assert.equal(result.dropped, 200);
-  assert.equal(result.unquoted, 600);
+  assert.equal(result.dropped, lines * 2 - MAX_PASSWORDS);
+  assert.equal(result.unquoted, lines);
 });
 
 test('an empty input parses to nothing', () => {
