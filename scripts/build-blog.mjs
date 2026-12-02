@@ -104,9 +104,9 @@ const HEAD = ({
   type = 'website',
   extra = '',
   json,
-  image = `${SITE}/assets/og.png`,
+  image = `${SITE}/assets/og.jpg`,
   imageAlt = 'Breachbeam — which of your passwords are already in the wild',
-  imageType = 'image/png',
+  imageType = 'image/jpeg',
 }) => `<!doctype html>
 <html lang="en">
   <head>

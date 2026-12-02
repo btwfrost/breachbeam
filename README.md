@@ -33,8 +33,8 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `functions/_middleware.js` | www → apex redirect, blocks dev files from being served |
 | `_headers` | CSP, HSTS, COOP/CORP, Permissions-Policy and caching |
 | `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
-| `assets/` | Logo, the SVG mark, the raster icons and `og.png` (the generated share card) |
-| `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
+| `assets/` | Logo, the SVG mark, the raster icons and `og.jpg` (the generated share card) |
+| `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.jpg` |
 | `scripts/og-breach.html` · `scripts/build-breach-og.mjs` | Per-breach share card and the renderer that writes `assets/og/<slug>.png` |
 | `scripts/build-icons.mjs` | Renders the mark into the PNG sizes (48–512), the 180px touch icon and `favicon.ico` |
 | `api/index.html` | The public API reference page; `/api/breaches` is the function beside it |
@@ -87,12 +87,12 @@ words. Each post still needs a human who knows the subject.
 
 ## The share card
 
-`assets/og.png` is the 1200×630 image every page points at with `og:image` and `twitter:image`.
+`assets/og.jpg` is the 1200×630 image every page points at with `og:image` and `twitter:image`. It is JPEG rather than PNG for the same reason as the per-breach cards: the art is opaque and the PNG encoder spends about three times the bytes for no visible difference.
 It is generated from `scripts/og-card.html` so the design stays editable rather than binary:
 
 ```
 scripts/og-card.html        ← the card: HTML, CSS, copy, colours, layout
-node scripts/build-og.mjs   ← renders it headlessly and overwrites assets/og.png
+node scripts/build-og.mjs   ← renders it headlessly and overwrites assets/og.jpg
 ```
 
 The renderer needs a Chromium-based browser (Chrome, Edge, Chromium or Brave) and nothing else;

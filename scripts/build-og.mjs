@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * Render scripts/og-card.html into assets/og.png, the 1200x630 share card.
+ * Render scripts/og-card.html into assets/og.jpg, the 1200x630 share card.
  *
- *   node scripts/build-og.mjs            render and overwrite assets/og.png
+ *   node scripts/build-og.mjs            render and overwrite assets/og.jpg
+ *
+ * JPEG, not PNG: the card is opaque and Chrome's PNG encoder spends about three
+ * times the bytes on the gradients for no visible gain at share size. The same
+ * reasoning applies to the per-breach cards (scripts/build-breach-og.mjs).
  *   node scripts/build-og.mjs --serve    just host the card and print the URL
  *   node scripts/build-og.mjs --out x.png
  *
@@ -31,7 +35,7 @@ const HEIGHT = 630;
 const argv = process.argv.slice(2);
 const serveOnly = argv.includes('--serve');
 const outIndex = argv.indexOf('--out');
-const OUT = outIndex >= 0 && argv[outIndex + 1] ? resolve(process.cwd(), argv[outIndex + 1]) : join(ROOT, 'assets', 'og.png');
+const OUT = outIndex >= 0 && argv[outIndex + 1] ? resolve(process.cwd(), argv[outIndex + 1]) : join(ROOT, 'assets', 'og.jpg');
 
 /* ---------------------------------------------------------------- browser */
 
@@ -105,9 +109,23 @@ function startServer() {
 
 /* ------------------------------------------------------------------- png */
 
-function pngSize(buffer) {
-  if (buffer.length < 24 || buffer.toString('ascii', 1, 4) !== 'PNG') return null;
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+/** Width and height from the first start-of-frame marker. */
+function jpegSize(buffer) {
+  if (buffer.length < 4 || buffer[0] !== 0xff || buffer[1] !== 0xd8) return null;
+  let pos = 2;
+  while (pos + 9 < buffer.length) {
+    if (buffer[pos] !== 0xff) {
+      pos += 1;
+      continue;
+    }
+    const marker = buffer[pos + 1];
+    const length = buffer.readUInt16BE(pos + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: buffer.readUInt16BE(pos + 5), width: buffer.readUInt16BE(pos + 7) };
+    }
+    pos += 2 + length;
+  }
+  return null;
 }
 
 async function screenshot(browser, url, target) {
@@ -175,25 +193,25 @@ if (!browser) {
       '',
       'You can also render it by hand:',
       '  node scripts/build-og.mjs --serve',
-      '  ...then screenshot the printed URL at 1200x630 and save it over assets/og.png.',
+      '  ...then screenshot the printed URL at 1200x630 and save it over assets/og.jpg.',
     ].join('\n')
   );
   process.exit(1);
 }
 
-const target = join(await mkdtemp(join(tmpdir(), 'breachbeam-shot-')), 'og.png');
+const target = join(await mkdtemp(join(tmpdir(), 'breachbeam-shot-')), 'og.jpg');
 try {
   console.log(`rendering:   ${browser}`);
   await screenshot(browser, url, target);
 
-  const png = await readFile(target);
-  const size = pngSize(png);
-  if (!size) throw new Error('The browser wrote a file that is not a PNG.');
+  const image = await readFile(target);
+  const size = jpegSize(image);
+  if (!size) throw new Error('The browser wrote something other than a JPEG.');
   if (size.width !== WIDTH || size.height !== HEIGHT) {
     throw new Error(`Rendered ${size.width}x${size.height}; expected ${WIDTH}x${HEIGHT}.`);
   }
 
-  await writeFile(OUT, png);
+  await writeFile(OUT, image);
   const { size: bytes } = await stat(OUT);
   console.log(`wrote:       ${OUT} (${size.width}x${size.height}, ${Math.round(bytes / 1024)} KB)`);
 } finally {
