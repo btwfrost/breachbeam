@@ -417,8 +417,8 @@ const state = {
   query: '',
   revealed: new Set(),
   progress: { stage: 'hash', done: 0, total: 0 },
-  // When the current stage started, for the time-left estimate.
-  eta: { at: 0, from: 0 },
+  // Recent completions and stage start, for the time-left estimate.
+  eta: { marks: [], at: 0 },
   abort: null,
   duration: 0,
   skipped: 0,
@@ -638,19 +638,38 @@ function renderProgress() {
   eta.hidden = !estimate;
 }
 
-/* The scan runs in two stages at different speeds — hashing here, then one
-   request per unique prefix — so the sample restarts with each stage. Before a
-   few items are done an estimate would be a guess, not an estimate. */
+/* A naive average is wrong twice over: a stage opens with slower requests
+   (connection setup, CPU warm-up) and the API answers unevenly, so a running
+   average from the first item lags reality for most of the scan. The window
+   below forgets the slow start as it goes. */
+const ETA_WINDOW = 40;
+
+function noteProgress() {
+  const marks = state.eta.marks;
+  marks.push({ at: performance.now(), done: state.progress.done });
+  if (marks.length > ETA_WINDOW) marks.shift();
+}
+
 function etaText() {
   const { done, total } = state.progress;
-  const { at, from } = state.eta;
   if (total < 50 || done >= total) return '';
-  const finished = done - from;
-  const elapsed = performance.now() - at;
-  if (finished < 10 || elapsed < 1500) return 'Working out how long this will take…';
+  const marks = state.eta.marks;
+  const first = marks[0];
+  const last = marks[marks.length - 1];
+  if (!first || !last || last.done === first.done) return 'Working out how long this will take…';
+  // Measured against the real API, the opening two seconds of a stage run
+  // noticeably slow (connection setup, TLS, CPU warm-up). Estimating during
+  // them read 15 s where 10 s turned out to be left; the window forgets them.
+  if (marks.length < 20 || performance.now() - state.eta.at < 2000) {
+    return 'Working out how long this will take…';
+  }
 
-  const left = ((total - done) / finished) * elapsed;
-  if (left < 5000) return 'A few seconds left';
+  const perItem = (last.at - first.at) / (last.done - first.done);
+  const left = perItem * (total - done);
+  if (left < 4000) return 'A few seconds left';
+  // Under a quarter minute, whole seconds are both readable and honest;
+  // rounding to fives there left "About 10 s" sitting on screen for 5 s.
+  if (left < 15000) return `About ${Math.ceil(left / 1000)} s left`;
   if (left < 60000) return `About ${Math.ceil(left / 5000) * 5} s left`;
   return `About ${Math.max(1, Math.round(left / 60000))} min left`;
 }
@@ -940,7 +959,7 @@ async function runScan() {
   state.phase = 'scanning';
   state.revealed.clear();
   state.progress = { stage: 'hash', done: 0, total: state.entries.length };
-  state.eta = { at: performance.now(), from: 0 };
+  state.eta = { marks: [], at: performance.now() };
   renderPhase();
   renderProgress();
 
@@ -956,6 +975,7 @@ async function runScan() {
       hashed.push({ entry, hash: await sha1Hex(entry.password) });
       if (index % 25 === 0) {
         state.progress.done = index + 1;
+        noteProgress();
         scheduleProgress();
         await tick();
       }
@@ -968,7 +988,7 @@ async function runScan() {
 
     const prefixes = Array.from(new Set(hashed.map((item) => item.hash.slice(0, 5))));
     state.progress = { stage: 'check', done: 0, total: prefixes.length };
-    state.eta = { at: performance.now(), from: 0 };
+    state.eta = { marks: [], at: performance.now() };
     renderProgress();
 
     let cursor = 0;
@@ -985,6 +1005,7 @@ async function runScan() {
             /* recorded as a null count below */
           }
           state.progress.done += 1;
+          noteProgress();
           scheduleProgress();
         }
       })()
@@ -1044,7 +1065,7 @@ function resetAll() {
   state.skipped = 0;
   state.truncated = false;
   state.note = '';
-  state.eta = { at: 0, from: 0 };
+  state.eta = { marks: [], at: 0 };
   el['progress-eta'].textContent = '';
   el['progress-eta'].hidden = true;
 

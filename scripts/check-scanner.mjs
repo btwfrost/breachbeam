@@ -189,7 +189,9 @@ await scan('hunter2');
 
 /* ---------------------------------------------------------------- estimate */
 
-rangeDelay = 12;
+// A fast local stub finishes 2,000 lookups in well under a second, so a small
+// delay stands in for a real list long enough for the estimate to appear.
+rangeDelay = 20;
 const estimate = await browserPage.evaluate(async (value) => {
   document.getElementById('reset-btn').click();
   await new Promise((done) => setTimeout(done, 100));
@@ -206,7 +208,7 @@ const estimate = await browserPage.evaluate(async (value) => {
   }
   document.getElementById('cancel-scan').click();
   return { seen };
-}, Array.from({ length: 1200 }, (_, index) => `eta-${index}-${index * 7919}`).join('\n'));
+}, Array.from({ length: 2000 }, (_, index) => `eta-${index}-${index * 7919}`).join('\n'));
 check('a large list gets a time estimate', /left/.test(estimate.seen), estimate);
 rangeDelay = 0;
 
