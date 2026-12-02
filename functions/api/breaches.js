@@ -33,6 +33,10 @@ function json(status, body, extra = {}) {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
+      // The catalogue is public facts and documented at /api/, so a page on
+      // another origin can read it. The per-IP limiter still applies.
+      'access-control-allow-origin': '*',
+      'cross-origin-resource-policy': 'cross-origin',
       ...extra,
     },
   });
@@ -117,9 +121,24 @@ async function catalogue(request, env) {
 }
 
 export function onRequest({ request, env }) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, OPTIONS',
+        'access-control-max-age': '86400',
+        'cache-control': 'no-store',
+      },
+    });
+  }
   if (request.method === 'GET') return catalogue(request, env);
   return new Response('Method not allowed', {
     status: 405,
-    headers: { allow: 'GET', 'cache-control': 'no-store' },
+    headers: {
+      allow: 'GET, OPTIONS',
+      'access-control-allow-origin': '*',
+      'cache-control': 'no-store',
+    },
   });
 }

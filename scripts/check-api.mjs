@@ -91,7 +91,20 @@ test('the catalogue is unavailable without a key, and read-only', async () => {
     env: { HIBP_API_KEY: 'test-key' },
   });
   assert.equal(post.status, 405);
-  assert.equal(post.headers.get('allow'), 'GET');
+  assert.equal(post.headers.get('allow'), 'GET, OPTIONS');
+
+  // A cross-origin preflight has to succeed, or the documented browser use
+  // of the API fails even though GET is allowed.
+  const preflight = await catalogue.onRequest({
+    request: new Request('https://breachbeam.com/api/breaches', {
+      method: 'OPTIONS',
+      headers: { ...ip('10.0.0.3'), origin: 'https://example.com' },
+    }),
+    env: {},
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), '*');
+  assert.match(preflight.headers.get('access-control-allow-methods'), /GET/);
 });
 
 test('an upstream failure is reported as 503, not thrown', async () => {

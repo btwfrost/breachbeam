@@ -67,6 +67,22 @@ const one = (html, re) => {
   return matches.map((match) => match[1]);
 };
 
+/** The local file behind a site-relative or absolute URL. */
+const fileFor = (href) => join(ROOT, decodeURIComponent(href.replace(SITE, '').split('?')[0]));
+
+function pngSize(buffer) {
+  if (buffer.length < 24 || buffer.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+// The same icon is referenced by every page; read each file once.
+const fileCache = new Map();
+function readLocal(href) {
+  const file = fileFor(href);
+  if (!fileCache.has(file)) fileCache.set(file, readFile(file).catch(() => null));
+  return fileCache.get(file);
+}
+
 const SCHEMA_TYPES = new Set([
   'WebSite',
   'WebPage',
@@ -131,6 +147,57 @@ for (const rel of pages) {
     if (!html.includes(`property="${key}"`)) fail(rel, `missing ${key}`);
   }
   if (!html.includes('name="twitter:card"')) fail(rel, 'missing twitter:card');
+  if (!/<meta[^>]+name="robots"[^>]+max-image-preview:large/.test(html)) {
+    fail(rel, 'robots meta does not allow max-image-preview:large');
+  }
+
+  // Google Search does not list SVG among the favicon formats it supports, and
+  // it reads the icon from the home page: a square raster icon of at least 48x48
+  // must be declared, every declared file must exist, and every size must match
+  // the file. An SVG-only favicon silently leaves the result with no icon.
+  const iconTags = [...html.matchAll(/<link[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g)].map((match) => match[0]);
+  const pngIcons = iconTags
+    .filter((tag) => /type="image\/png"/.test(tag))
+    .map((tag) => ({
+      href: (tag.match(/href="([^"]+)"/) || [])[1],
+      sizes: (tag.match(/sizes="([^"]+)"/) || [])[1] || '',
+    }));
+  if (!pngIcons.length) fail(rel, 'no PNG favicon (Google does not support SVG favicons)');
+
+  let largest = 0;
+  for (const icon of pngIcons) {
+    const declared = Number((icon.sizes.match(/^(\d+)x(\d+)$/) || [])[1] || 0);
+    if (!declared) {
+      fail(rel, `favicon sizes unreadable: ${icon.sizes}`);
+      continue;
+    }
+    largest = Math.max(largest, declared);
+    const buffer = await readLocal(icon.href);
+    if (!buffer) {
+      fail(rel, `favicon file missing: ${icon.href}`);
+      continue;
+    }
+    const size = pngSize(buffer);
+    if (!size) fail(rel, `favicon is not a PNG: ${icon.href}`);
+    else if (size.width !== declared || size.height !== declared) {
+      fail(rel, `favicon ${icon.href} is ${size.width}x${size.height}, declared ${icon.sizes}`);
+    }
+  }
+  if (largest < 48) fail(rel, 'largest PNG favicon is smaller than 48x48');
+
+  const apple = iconTags.find((tag) => /rel="apple-touch-icon"/.test(tag));
+  if (!apple) fail(rel, 'no apple-touch-icon');
+  else {
+    const [href] = one(apple, /href="([^"]+)"/g);
+    const buffer = href ? await readLocal(href) : null;
+    if (!buffer) fail(rel, `apple-touch-icon missing: ${href}`);
+    else if (pngSize(buffer)?.width !== 180) fail(rel, 'apple-touch-icon is not 180x180');
+  }
+
+  const [ogImage] = one(html, /<meta property="og:image" content="([^"]+)"/g);
+  if (ogImage && (ogImage.startsWith('/') || ogImage.startsWith(SITE))) {
+    if (!(await readLocal(ogImage))) fail(rel, `og:image file missing: ${ogImage}`);
+  }
 
   const h1s = one(html, /<h1[\s>][\s\S]*?<\/h1>/g);
   if (h1s.length !== 1) fail(rel, `expected one <h1>, found ${h1s.length}`);
@@ -179,6 +246,34 @@ for (const rel of pages) {
       visit(parsed);
     }
   }
+}
+
+/* ---------------------------------------------------------------- assets */
+
+const icoFile = await readFile(join(ROOT, 'favicon.ico')).catch(() => null);
+if (!icoFile) fail('favicon.ico', 'missing at the site root');
+else if (icoFile.length < 6 || icoFile.readUInt16LE(2) !== 1 || icoFile.readUInt16LE(4) < 1) {
+  fail('favicon.ico', 'not an ICO with at least one image');
+}
+
+const manifest = JSON.parse(await readFile(join(ROOT, 'site.webmanifest'), 'utf8'));
+const manifestSizes = new Set();
+for (const icon of manifest.icons || []) {
+  const buffer = await readLocal(icon.src);
+  if (!buffer) {
+    fail('site.webmanifest', `icon missing: ${icon.src}`);
+    continue;
+  }
+  if (icon.type !== 'image/png') continue;
+  const size = pngSize(buffer);
+  const declared = Number(String(icon.sizes || '').split('x')[0]);
+  if (!size || !declared) fail('site.webmanifest', `unreadable PNG icon: ${icon.src}`);
+  else if (size.width !== declared || size.height !== declared) {
+    fail('site.webmanifest', `${icon.src} is ${size.width}x${size.height}, declared ${icon.sizes}`);
+  } else manifestSizes.add(declared);
+}
+for (const size of [192, 512]) {
+  if (!manifestSizes.has(size)) fail('site.webmanifest', `no ${size}x${size} PNG icon`);
 }
 
 /* --------------------------------------------------------------- sitemap */

@@ -13,6 +13,19 @@
   Cache-Control: public, max-age=604800
   X-Content-Type-Options: nosniff
 
+# Google fetches this as the fallback icon; a stable URL matters more than a
+# long cache, so a day is enough to pick up a change.
+/favicon.ico
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/site.webmanifest
+  Cache-Control: public, max-age=3600
+
+# The public API reference page is static; the endpoint beside it is a function.
+/api/
+  Cache-Control: public, max-age=60, must-revalidate
+
 # Filenames are not content-hashed, so these revalidate almost immediately:
 # a long max-age would let a cached copy outlive a deploy. Pages normalises
 # max-age=0 back to four hours, so 60 seconds is the practical floor.

@@ -71,6 +71,7 @@ const FOOTER = `    <footer class="footer">
         <nav class="footer__nav" aria-label="Site">
           <a href="/password-generator">Generator</a>
           <a href="/blog/">Blog</a>
+          <a href="/api/">API</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/security">Security</a>
@@ -96,7 +97,16 @@ const attr = (value) =>
 /** Never let a `</script>` inside JSON-LD close the tag. */
 const jsonScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-const HEAD = ({ title, description, canonical, type = 'website', extra = '', json }) => `<!doctype html>
+const HEAD = ({
+  title,
+  description,
+  canonical,
+  type = 'website',
+  extra = '',
+  json,
+  image = `${SITE}/assets/og.png`,
+  imageAlt = 'Breachbeam — which of your passwords are already in the wild',
+}) => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -110,15 +120,24 @@ const HEAD = ({ title, description, canonical, type = 'website', extra = '', jso
     <meta property="og:description" content="${attr(description)}">
     <meta property="og:type" content="${type}">
     <meta property="og:url" content="${canonical}">
-    <meta property="og:image" content="https://breachbeam.com/assets/og.png">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta property="og:image:alt" content="${attr(imageAlt)}">
+    <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png">
-    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta name="twitter:image" content="${image}">
+    <meta name="twitter:image:alt" content="${attr(imageAlt)}">
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml">
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/icon-144.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
     <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/styles.css?v=__V__">${extra}
@@ -446,6 +465,7 @@ const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/password-generator', priority: '0.9', changefreq: 'monthly' },
   { path: '/blog/', priority: '0.8', changefreq: 'weekly' },
+  { path: '/api/', priority: '0.7', changefreq: 'monthly' },
   { path: '/security', priority: '0.7', changefreq: 'monthly' },
   { path: '/contact', priority: '0.6', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.5', changefreq: 'yearly' },
@@ -663,6 +683,8 @@ const kindLabel = (breach) =>
 function breachPage(breach, directory) {
   const kind = breach.kind || 'breach';
   const canonical = `${SITE}/breaches/${breach.slug}`;
+  // Each breach has its own share card, rendered by scripts/build-breach-og.mjs.
+  const card = `${SITE}/assets/og/${breach.slug}.png`;
   const exposed = sentenceList(breach.dataClasses.slice(0, 3).map((item) => item.toLowerCase()));
   // Titles carry what a searcher is looking for — which breach, and how big —
   // and shrink gracefully when the breach's name is itself long.
@@ -750,7 +772,7 @@ ${related
           url: `${SITE}/`,
           logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.svg` },
         },
-        image: `${SITE}/assets/og.png`,
+        image: card,
         about: { '@type': 'Thing', name: `${breach.name} data breach` },
         isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
       },
@@ -759,7 +781,16 @@ ${related
 
   const extra = `\n    <meta property="article:published_time" content="${breach.date}">\n    <meta property="article:modified_time" content="${breach.added || breach.date}">`;
 
-  return `${HEAD({ title, description, canonical, type: 'article', extra, json })}
+  return `${HEAD({
+    title,
+    description,
+    canonical,
+    type: 'article',
+    extra,
+    json,
+    image: card,
+    imageAlt: `${breach.name} — ${count} accounts, ${monthYear(breach.date)}`,
+  })}
   <body>
 ${NAV}
 

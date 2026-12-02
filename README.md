@@ -33,8 +33,11 @@ Live: <https://breachbeam.com> · Deployed on **Cloudflare Pages**
 | `functions/_middleware.js` | www → apex redirect, blocks dev files from being served |
 | `_headers` | CSP, HSTS, COOP/CORP, Permissions-Policy and caching |
 | `_redirects` | `/.well-known/security.txt`, legacy URL redirects |
-| `assets/` | Logo and favicon (SVG), plus `og.png` (the generated share card) |
+| `assets/` | Logo, the SVG mark, the raster icons and `og.png` (the generated share card) |
 | `scripts/og-card.html` · `scripts/build-og.mjs` | Share-card source and the renderer that writes `assets/og.png` |
+| `scripts/og-breach.html` · `scripts/build-breach-og.mjs` | Per-breach share card and the renderer that writes `assets/og/<slug>.png` |
+| `scripts/build-icons.mjs` | Renders the mark into the PNG sizes (48–512), the 180px touch icon and `favicon.ico` |
+| `api/index.html` | The public API reference page; `/api/breaches` is the function beside it |
 | `scripts/check-links.mjs` | Internal link / asset / sitemap checker (also run by CI) |
 | `scripts/check-hidden-paths.mjs` | Runs the middleware against traversal and encoding variants; fails if a dev file is reachable |
 | `scripts/check-seo.mjs` | Titles, descriptions, canonicals, headings, JSON-LD and sitemap coverage across every page |
@@ -98,6 +101,31 @@ exactly 1200×630, checks the PNG header and the dimensions, and only then write
 tweak the design in a real browser instead, run `node scripts/build-og.mjs --serve` and open the
 printed URL. After regenerating, commit both files and deploy — social platforms cache the old
 image, so previously shared links may need re-scraping.
+
+## Icons and per-breach cards
+
+Google Search does not support SVG favicons; it wants a square raster icon of at least 48×48,
+preferably a multiple of 48, declared on the home page and crawlable by Googlebot-Image. The
+site therefore ships `favicon.ico` at the root plus PNGs at 48, 96, 144, 192 and 512 pixels, a
+180-pixel Apple touch icon, and the SVG for browsers that prefer it. `check-seo.mjs` fails if a
+declared icon is missing, not a square PNG, or smaller than 48.
+
+```
+assets/favicon.svg           ← the mark, the single source
+a node scripts/build-icons.mjs   ← writes assets/icon-*.png, apple-touch-icon.png, favicon.ico
+```
+
+Every breach page also has its own share card, so a link to one breach previews with its name,
+date and account count instead of the generic card:
+
+```
+scripts/og-breach.html           ← the card, with placeholders
+node scripts/build-breach-og.mjs ← renders all of data/breaches.json into assets/og/
+```
+
+Both renderers reuse the same headless-Chromium approach as the main card and need no
+dependencies. The outputs are committed; run them again only when the mark or the catalogue
+changes, and commit the PNGs with the change.
 
 ## Bot protection (Turnstile)
 

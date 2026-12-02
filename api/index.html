@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breachbeam API — a free, keyless breach catalogue</title>
+    <meta name="description" content="The breach catalogue behind Breachbeam as JSON: 61 breaches with dates, account counts and exposed data classes. No key, no account, CORS-enabled.">
+    <meta name="theme-color" content="#08090b">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://breachbeam.com/api/">
+    <meta property="og:site_name" content="Breachbeam">
+    <meta property="og:title" content="Breachbeam API — a free, keyless breach catalogue">
+    <meta property="og:description" content="The breach catalogue behind Breachbeam as JSON, with no API key and no account. Read it from a script or a browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://breachbeam.com/api/">
+    <meta property="og:image" content="https://breachbeam.com/assets/og.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://breachbeam.com/assets/og.png">
+    <meta name="twitter:image:alt" content="Breachbeam — which of your passwords are already in the wild">
+    <link rel="alternate" type="application/rss+xml" title="Breachbeam" href="/feed.xml">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/icon-144.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="mask-icon" href="/assets/favicon.svg" color="#b6f24a">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=__V__">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "Breachbeam API — a free, keyless breach catalogue",
+            "description": "The breach catalogue behind Breachbeam as JSON: dates, account counts and exposed data classes, with no API key.",
+            "url": "https://breachbeam.com/api/",
+            "isPartOf": { "@type": "WebSite", "name": "Breachbeam", "url": "https://breachbeam.com/" },
+            "about": { "@type": "Thing", "name": "Data breach catalogue API" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://breachbeam.com/" },
+              { "@type": "ListItem", "position": 2, "name": "API", "item": "https://breachbeam.com/api/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the article</a>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="/" aria-label="Breachbeam home">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <span class="brand__word">Breachbeam</span>
+        </a>
+
+        <nav class="nav__links" id="nav-links" aria-label="Sections">
+          <a href="/#how">How it works</a>
+          <a href="/password-generator">Generator</a>
+          <a href="/blog/">Blog</a>
+          <a href="/breaches">Breaches</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+        </nav>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="nav__right">
+          <span class="seal"><span class="seal__dot" aria-hidden="true"></span> local-only</span>
+          <a class="btn btn--primary btn--sm" href="/#scan">Scan a list</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="article" id="main">
+      <div class="wrap wrap--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">API</span>
+        </nav>
+
+        <p class="article__tag">Free · no key</p>
+        <h1 class="article__title">The breach catalogue, as JSON</h1>
+        <p class="article__meta">
+          <span>Read-only</span>
+          <span aria-hidden="true">·</span> 61 breaches
+          <span aria-hidden="true">·</span> refreshed daily
+        </p>
+
+        <div class="prose article__body">
+        <p class="article__lede">
+          Every breach page on this site is generated from one JSON endpoint, and that endpoint is
+          public. There is no API key, no account and no sign-up. If you want to check a list of
+          accounts against a catalogue, or build a dashboard from breach dates and sizes, start here.
+        </p>
+
+        <h2 id="endpoint">The endpoint</h2>
+        <pre><code>GET https://breachbeam.com/api/breaches</code></pre>
+        <p>
+          It returns one object: the date the catalogue was read, the source it came from, and an array
+          of breaches. The response is cached for six hours at the edge, so it is cheap to poll.
+        </p>
+        <pre><code>{
+  "updated": "2026-12-02",
+  "source": "Have I Been Pwned",
+  "breaches": [
+    {
+      "Name": "Adobe",
+      "Title": "Adobe",
+      "Domain": "adobe.com",
+      "BreachDate": "2013-10-04",
+      "AddedDate": "2013-12-04",
+      "PwnCount": 152445165,
+      "DataClasses": ["Email addresses", "Password hints", "Passwords", "Usernames"],
+      "IsVerified": true,
+      "IsSensitive": false,
+      "IsFabricated": false,
+      "IsRetired": false,
+      "IsSpamList": false,
+      "IsMalware": false,
+      "IsStealerLog": false,
+      "IsSubscriptionFree": false
+    }
+  ]
+}</code></pre>
+
+        <h2 id="fields">What each field means</h2>
+        <ul>
+          <li><strong>Name</strong> — the breach's identity, and the key to its page at <code>/breaches/&lt;slug&gt;</code>.</li>
+          <li><strong>Title</strong> — the display name, which sometimes differs from <strong>Name</strong>.</li>
+          <li><strong>Domain</strong> — the affected site, empty for compilations and stealer logs.</li>
+          <li><strong>BreachDate</strong> and <strong>AddedDate</strong> — when it happened, and when it entered the catalogue.</li>
+          <li><strong>PwnCount</strong> — accounts in the breach, as counted by the source.</li>
+          <li><strong>DataClasses</strong> — what was exposed, in the source's own words.</li>
+          <li><strong>IsVerified</strong> — whether the breach has been confirmed. <strong>IsFabricated</strong>, <strong>IsRetired</strong>, <strong>IsSpamList</strong>, <strong>IsMalware</strong> and <strong>IsSensitive</strong> are the source's flags; a spam list is not a breach.</li>
+          <li><strong>IsStealerLog</strong> — logins lifted by malware from a device, not a company's database.</li>
+        </ul>
+
+        <h2 id="use">Using it</h2>
+        <p>From a shell:</p>
+        <pre><code>curl -s https://breachbeam.com/api/breaches \
+  | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+      const {breaches} = JSON.parse(s);
+      console.log(breaches.length, "breaches");
+      console.log(breaches.sort((a,b)=>b.PwnCount-a.PwnCount)[0].Name);
+    })'</code></pre>
+        <p>From a browser, the response allows cross-origin reads, so a page on another site can fetch it directly:</p>
+        <pre><code>const response = await fetch("https://breachbeam.com/api/breaches");
+const { breaches } = await response.json();
+const recent = breaches
+  .filter((breach) => !breach.IsSpamList && !breach.IsFabricated)
+  .sort((a, b) => b.BreachDate.localeCompare(a.BreachDate))
+  .slice(0, 10);</code></pre>
+
+        <h2 id="limits">Rate limits and fair use</h2>
+        <p>
+          Twenty requests per IP per hour, with a global ceiling so one client cannot exhaust the
+          upstream source. A cache hit is free; the limiter counts requests, not bytes. There is no
+          bulk export and no historical snapshot — take what you need, cache it yourself, and do not
+          hammer it.
+        </p>
+
+        <h2 id="attribution">Attribution</h2>
+        <p>
+          Breach data by <a href="https://haveibeenpwned.com/" target="_blank" rel="noreferrer noopener">Have I Been Pwned</a>.
+          Breachbeam is independent and not affiliated with it. Only facts are served here: names,
+          dates, counts and data classes. The source's written descriptions are deliberately not
+          republished.
+        </p>
+        <p>
+          Have I Been Pwned's own API requires a paid subscription. This catalogue is the same public
+          record, free to read and free to build on.
+        </p>
+        </div>
+
+        <aside class="callout callout--cta">
+          <p class="callout__label">Next</p>
+          <p>Browse the directory, or scan the passwords you still use.</p>
+          <p class="callout__actions">
+            <a class="btn btn--primary" href="/breaches/">Breach directory</a>
+            <a class="btn btn--ghost" href="/#scan">Scan a password list</a>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4.5 39.5 10.6v12.7c0 10.3-6.4 17.6-15.5 20.2C14.9 40.9 8.5 33.6 8.5 23.3V10.6L24 4.5Z" fill="none" stroke="#b6f24a" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M24 14.6a4.7 4.7 0 0 1 1.9 8.98L27.1 33.4h-6.2l1.2-9.82A4.7 4.7 0 0 1 24 14.6Z" fill="#b6f24a" />
+          </svg>
+          <div>
+            <p class="footer__word">Breachbeam</p>
+            <p class="micro">breachbeam.com · shine a light on leaked passwords</p>
+          </div>
+        </div>
+        <nav class="footer__nav" aria-label="Site">
+          <a href="/password-generator">Generator</a>
+          <a href="/blog/">Blog</a>
+          <a href="/api/">API</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/security">Security</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">Source · MIT</a>
+        </nav>
+        <p class="footer__note">
+          Breach data by <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noreferrer noopener">Pwned Passwords</a>.
+          Independent project, not affiliated with Have I Been Pwned. No passwords stored, ever.
+          <span class="footer__legal">© 2026 Breachbeam · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/nav.js?v=__V__" defer></script>
+  </body>
+</html>

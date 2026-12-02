@@ -9,6 +9,8 @@
     "blog": "node scripts/build-blog.mjs",
     "breaches:update": "node scripts/update-breaches.mjs",
     "og": "node scripts/build-og.mjs",
+    "og:breaches": "node scripts/build-breach-og.mjs",
+    "icons": "node scripts/build-icons.mjs",
     "links": "node scripts/check-links.mjs",
     "hidden": "node scripts/check-hidden-paths.mjs",
     "test": "node scripts/test-parser.mjs && node scripts/check-api.mjs",
