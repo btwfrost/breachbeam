@@ -1,5 +1,6 @@
 /* Popup styling: the site's near-black and acid, sized for a 360px panel. */
 :root {
+  color-scheme: dark;
   --bg: #08090b;
   --panel: #0d0f13;
   --panel-2: #111419;
@@ -68,6 +69,7 @@ body {
 
 .bar__word {
   margin: 0;
+  font-weight: 400;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.22em;
@@ -261,14 +263,54 @@ a:focus-visible {
   color: var(--muted);
 }
 
-.field__label span {
+.field__value {
   color: var(--text);
   letter-spacing: 0.05em;
 }
 
 .range {
+  appearance: none;
   width: 100%;
-  accent-color: var(--acid);
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Gecko draws a light native slider even in a dark colour scheme, so the track,
+   the filled part and the thumb are drawn explicitly. */
+.range::-moz-range-track {
+  height: 4px;
+  background: #161a20;
+  border: 0;
+}
+
+.range::-moz-range-progress {
+  height: 4px;
+  background: var(--acid);
+}
+
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #161a20;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acid);
 }
 
 select {
