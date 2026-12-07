@@ -5,8 +5,15 @@
     <link>https://breachbeam.com/breaches/</link>
     <description>Major data breaches with dates, account counts and what was exposed.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 02 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 GMT</lastBuildDate>
     <atom:link href="https://breachbeam.com/breaches/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>DoorDash (2026) data breach</title>
+      <link>https://breachbeam.com/breaches/doordash2026</link>
+      <guid isPermaLink="true">https://breachbeam.com/breaches/doordash2026</guid>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Breached October 2026, added to the catalogue 7 December 2026. In October 2026, DoorDash (2026) suffered a data breach that exposed about 273.9 million accounts, including email addresses, names, phone numbers and physical addresses.</description>
+    </item>
     <item>
       <title>Suno data breach (November 2025)</title>
       <link>https://breachbeam.com/breaches/suno</link>
@@ -251,13 +258,6 @@
       <guid isPermaLink="true">https://breachbeam.com/breaches/canva</guid>
       <pubDate>Fri, 09 Aug 2019 09:00:00 GMT</pubDate>
       <description>Breached May 2019, added to the catalogue 9 August 2019. The design platform was breached in May 2019. Email addresses, usernames, names, city of residence and bcrypt password hashes were taken for about 137 million accounts; users who signed in through a social provider had no password in the set.</description>
-    </item>
-    <item>
-      <title>Netlog data breach (November 2012)</title>
-      <link>https://breachbeam.com/breaches/netlog</link>
-      <guid isPermaLink="true">https://breachbeam.com/breaches/netlog</guid>
-      <pubDate>Mon, 15 Jul 2019 09:00:00 GMT</pubDate>
-      <description>Breached November 2012, added to the catalogue 15 July 2019. In November 2012, Netlog suffered a data breach that exposed about 49 million accounts, including email addresses and passwords.</description>
     </item>
     <item>
       <title>Evite data breach (August 2013)</title>

@@ -1,8 +1,26 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-07",
   "source": "Have I Been Pwned",
   "note": "Account counts and dates follow Have I Been Pwned's figures. `scripts/update-breaches.mjs` refreshes this file from the HIBP breach catalogue; hand-written summaries are kept for entries that already exist here.",
   "breaches": [
+    {
+      "name": "DoorDash (2026)",
+      "slug": "doordash2026",
+      "hibp": "DoorDash2026",
+      "domain": "doordash.com",
+      "date": "2026-10-22",
+      "added": "2026-12-07",
+      "kind": "breach",
+      "accounts": 273905108,
+      "verified": true,
+      "dataClasses": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In October 2026, DoorDash (2026) suffered a data breach that exposed about 273.9 million accounts, including email addresses, names, phone numbers and physical addresses."
+    },
     {
       "name": "June 2026 Stealer Logs",
       "slug": "june2026stealerlogs",
@@ -1072,22 +1090,6 @@
         "Usernames"
       ],
       "summary": "In January 2013, JD suffered a data breach that exposed about 77.4 million accounts, including email addresses, passwords, phone numbers and usernames."
-    },
-    {
-      "name": "Netlog",
-      "slug": "netlog",
-      "hibp": "Netlog",
-      "domain": "netlog.com",
-      "date": "2012-11-01",
-      "added": "2019-07-15",
-      "kind": "breach",
-      "accounts": 49038354,
-      "verified": true,
-      "dataClasses": [
-        "Email addresses",
-        "Passwords"
-      ],
-      "summary": "In November 2012, Netlog suffered a data breach that exposed about 49 million accounts, including email addresses and passwords."
     },
     {
       "name": "Dropbox",
