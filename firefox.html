@@ -58,6 +58,8 @@
             "applicationCategory": "SecurityApplication",
             "operatingSystem": "Firefox 140+ on desktop, Firefox 142+ on Android",
             "softwareVersion": "1.0.0",
+            "datePublished": "2026-12-05",
+            "installUrl": "https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/",
             "description": "Password and passphrase generator that runs in the Firefox popup and requests no permissions.",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "license": "https://github.com/btwfrost/breachbeam"
@@ -137,13 +139,24 @@
           </p>
         </header>
 
-        <div class="card">
-          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> status</p>
+        <div class="callout" id="install">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> available now</p>
           <p>
-            The add-on has been submitted to Mozilla Add-ons and is <strong>in review</strong>.
-            There is no public listing URL yet, so there is no install button on this page: when the
-            listing is approved, this notice is replaced by the link to it. The build itself is
-            finished, and its source is public.
+            Version 1.0.0 is <strong>published on Mozilla Add-ons</strong>. Mozilla reviewed and
+            signed the package on 5 December 2026, so Firefox installs it with one click and keeps
+            it updated through the browser.
+          </p>
+          <p class="callout__actions">
+            <a
+              class="btn btn--primary"
+              href="https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/"
+              target="_blank"
+              rel="noreferrer noopener">Get it on Mozilla Add-ons</a>
+            <a
+              class="btn btn--ghost"
+              href="https://addons.mozilla.org/firefox/downloads/latest/breachbeam-password-generator/addon-3149901-latest.xpi"
+              target="_blank"
+              rel="noreferrer noopener">Download the signed package</a>
           </p>
           <p class="micro">
             Version 1.0.0 · Firefox 140+ on desktop · Firefox 142+ on Android · free, MIT licence
@@ -237,8 +250,16 @@
           </p>
           <ul>
             <li>Add-on id <code>generator@breachbeam.com</code>, version 1.0.0</li>
-            <li>Package size 36,935 bytes, 9 files</li>
-            <li>SHA-256 <code>8e5c9ff416d539aa7cc31153ebe38182cd2bc74375a0dc454342d9188d62738c</code></li>
+            <li>Published file: 46,677 bytes, signed by Mozilla on 5 December 2026</li>
+            <li>
+              SHA-256 of the published file
+              <code>80c52157ad7c71be0ac1a487f034ffa9209126f17e1e8a4b8715e24128120172</code>
+            </li>
+            <li>
+              The source archive before signing is 36,935 bytes with SHA-256
+              <code>8e5c9ff416d539aa7cc31153ebe38182cd2bc74375a0dc454342d9188d62738c</code>;
+              Mozilla's signature changes both, so the two hashes never match.
+            </li>
             <li>
               Source, MIT licensed:
               <a href="https://github.com/btwfrost/breachbeam" target="_blank" rel="noreferrer noopener">github.com/btwfrost/breachbeam</a>
@@ -302,8 +323,8 @@
           <p class="callout__label">Next</p>
           <p>Generate something now, or check whether what you already use is public.</p>
           <p class="callout__actions">
-            <a class="btn btn--primary" href="/password-generator">Open the generator</a>
-            <a class="btn btn--ghost" href="/#scan">Scan a password list</a>
+            <a class="btn btn--primary" href="#install">Install the add-on</a>
+            <a class="btn btn--ghost" href="/password-generator">Open the web generator</a>
           </p>
         </aside>
       </div>

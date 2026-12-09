@@ -5,6 +5,10 @@ A popup that generates random passwords and passphrases with the platform's cryp
 random source. It requests **no permissions**, makes **no network request**, keeps **no
 storage**, and never reads the page you are on.
 
+**Live on Mozilla Add-ons:** <https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/>
+— version 1.0.0, reviewed and signed by Mozilla on 5 December 2026. The site's install button on
+`firefox.html` points at that listing.
+
 ## What is in the popup
 
 - **Password mode** — 8–64 characters, lowercase/uppercase/digits/symbols, "avoid
@@ -56,7 +60,7 @@ file list), so the same source produces the same archive. It emits two:
 Chrome rejects manifests it cannot parse, so the two stores get different
 manifests from one source tree. Upload each zip only to its own store.
 
-## Listing copy for addons.mozilla.org
+## Listing copy, as pasted
 
 **Name:** Breachbeam Password Generator
 
@@ -112,16 +116,32 @@ privacy-tab answers, screenshots and the post-approval checklist — is in
 `screenshots/chrome-passphrase.png`, and the promo tile is
 `screenshots/chrome-promo.png`.
 
-## Submitting to AMO
+## The AMO listing
 
-1. Create a Firefox account and open <https://addons.mozilla.org/developers/addon/submit/>.
-2. Choose **On this site** (listed) and upload `dist/breachbeam-firefox-1.0.0.zip`.
-3. Source code: this repository is public and MIT, so tick "the source is available" and link
-   <https://github.com/btwfrost/breachbeam>. The zip contains readable, unminified files.
-4. Paste the name, summary and description above; upload both screenshots; pick the category and
-   tags; set the privacy policy URL.
-5. Submit for review. Listing is usually live within a day for a no-permission add-on.
-6. When the listing URL exists, add it to the generator page and this README.
+Published at <https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/> under the
+add-on id `generator@breachbeam.com`. Version 1.0.0 was reviewed and signed on 5 December 2026,
+with `data_collection_permissions: none` and the MIT licence shown on the listing. The category is
+Privacy & Security and the summary, description and screenshot are the ones below.
+
+Facts about the published file, which `/firefox` quotes:
+
+| | Bytes | SHA-256 |
+| --- | --- | --- |
+| Published XPI (Mozilla-signed) | 46,677 | `80c52157ad7c71be0ac1a487f034ffa9209126f17e1e8a4b8715e24128120172` |
+| Source zip before signing | 36,935 | `8e5c9ff416d539aa7cc31153ebe38182cd2bc74375a0dc454342d9188d62738c` |
+
+The signature changes the size and the hash, so the two never match. Quote the published file when
+talking about what users download, and the source zip when talking about reproducibility.
+
+### Publishing a new version
+
+1. Change the code, then bump `version` in `manifest.json`. AMO rejects a re-upload of a version
+   that already exists.
+2. `npm run extension` — both zips are rebuilt from the same tree.
+3. Upload `dist/breachbeam-firefox-1.0.0.zip` to the existing listing's **Upload new version**
+   page, add release notes, submit for review.
+4. After approval, update the size and SHA-256 on `firefox.html` and in this table, then deploy.
+5. Keep the Chrome zip in step; it carries the same version number.
 
 ## Copy and the clipboard
 
@@ -152,5 +172,5 @@ Run against Firefox 161 (Gecko, Windows) with the add-on installed as a temporar
 
 ## Versioning
 
-`version` in `manifest.json` is the release version. AMO rejects a re-upload of the same version,
-so bump it (for example 1.0.1) before packaging a fix.
+`version` in `manifest.json` is the release version, and both stores carry it. Bump it (for
+example 1.0.1) before packaging any fix.

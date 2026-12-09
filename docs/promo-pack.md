@@ -4,6 +4,8 @@ Copy for the places that actually send traffic. Everything here needs a human to
 in this repository posts on your behalf. Keep the facts identical to
 [launch-kit.md](launch-kit.md): no upload, k-anonymity, MIT source, no account.
 
+The add-on is live: <https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/>.
+
 ## The assets to attach
 
 | Asset | Path | Use |
@@ -35,14 +37,14 @@ cannot drift.
 > New Firefox add-on: Breachbeam Password Generator.
 > Random passwords and passphrases, generated offline in the popup.
 > No permissions. No network. Nothing stored.
-> Free, MIT source: https://breachbeam.com/password-generator
+> Free, MIT source: https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/
 
 **X / Mastodon (thread opener, longer):**
 
 > Most password generators ask for permissions they do not need. This one asks for none.
 > No tabs, no host access, no storage, no network. If it did anything, you could see it in the
 > manifest — it is twelve lines long.
-> https://breachbeam.com/password-generator
+> https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/
 
 **Reddit — r/firefox (follow the subreddit's self-promo rules; answer questions in the thread):**
 
@@ -73,25 +75,30 @@ cannot drift.
 - Submit to: AMO, alternativeto.net, Product Hunt, Privacy Guides community (only if it meets
   their criteria — do not spam it), r/privacytoolsIO (read the rules first).
 
-## Where to put the link on the site once the listing is live
+## Where the link goes
 
-`password-generator.html`, after the generator note:
+The listing is live at
+<https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/> (approved 5 December
+2026). The link is placed in `password-generator.html` after the generator note, and `firefox.html`
+carries the install button:
 
 ```html
-<p class="gen__note">
-  Prefer a toolbar? The
+<p class="micro">
+  The same generator ships as a
   <a href="https://addons.mozilla.org/firefox/addon/breachbeam-password-generator/">Firefox add-on</a>
-  runs the same generator with no permissions and no network access.
+  — <a href="/firefox">no permissions, nothing collected</a>.
 </p>
 ```
 
-Also add it to the footer of `password-generator.html` and to the FAQ answer "Is this generator
-safe to use?" — one sentence, no keyword stuffing.
+The site footer still points at `/firefox` rather than the store, so every page of the site keeps one
+internal link to the add-on page, and the store is one click further on.
 
 ## Launch sequence
 
-1. Publish on AMO, confirm the listing renders and the popup installs from the store page.
-2. Add the store link to the generator page and the site footer; deploy.
+1. ~~Publish on AMO and confirm the listing renders.~~ Done: the listing loads, version 1.0.0 is
+   signed and public, and the install button on `/firefox` opens it.
+2. ~~Add the store link to the generator page and deploy.~~ Done. Still worth doing: install from
+   the store page in a clean Firefox profile and confirm the toolbar icon and the popup.
 3. Post the short version on X/Mastodon with the popup screenshot.
 4. Post to r/firefox and answer comments for the first day.
 5. Submit to AlternativeTo with the permission-free angle as the differentiator.
