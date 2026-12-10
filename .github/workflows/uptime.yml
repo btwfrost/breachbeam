@@ -99,11 +99,34 @@ jobs:
       - name: Assets and sitemap served
         run: |
           set -euo pipefail
-          for path in /assets/og.png /assets/favicon.svg /assets/addon-password.png /sitemap.xml /feed.xml /robots.txt /blog/ /vault-audit /firefox; do
+          for path in /assets/favicon.svg /assets/addon-password.png /sitemap.xml /feed.xml /robots.txt /blog/ /vault-audit /firefox; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://breachbeam.com$path")
             echo "$path -> $code"
             test "$code" = "200"
           done
+
+      # The share card was renamed from og.png to og.jpg and this probe kept
+      # asking for the old name, so every scheduled run failed on a file the
+      # site no longer serves. Read the og:image the homepage declares and fetch
+      # that, so a rename, a format change or a move cannot strand the probe
+      # again: if the card 404s, every scraper sees the same 404.
+      - name: Share card is served
+        run: |
+          set -euo pipefail
+          curl -sS --max-time 20 https://breachbeam.com/ -o page.html
+          image=$(grep -o '<meta property="og:image" content="[^"]*"' page.html | head -1 | sed 's/.*content="//; s/"$//')
+          echo "og:image: $image"
+          test -n "$image"
+          case "$image" in
+            https://breachbeam.com/*) path=${image#https://breachbeam.com} ;;
+            /*) path=$image ;;
+            *) echo "::error::og:image is not on https://breachbeam.com"; exit 1 ;;
+          esac
+          out=$(curl -sS -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "https://breachbeam.com$path")
+          echo "$path -> $out"
+          set -- $out
+          test "$1" = "200"
+          case "$2" in image/*) ;; *) echo "::error::$path is not served as an image ($2)"; exit 1 ;; esac
 
       - name: Dev files stay private
         run: |

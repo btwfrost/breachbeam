@@ -101,6 +101,24 @@ jobs:
       - name: SEO metadata and structured data
         run: node scripts/check-seo.mjs
 
+      # A probe that names a file the site no longer has fails every scheduled
+      # run, and nobody watches those runs. Paths spelled out in a workflow must
+      # exist in the repo, so a rename breaks this job here instead.
+      - name: Probe paths exist
+        run: |
+          set -euo pipefail
+          fail=0
+          # The grep needs a file extension, so it does not match this line.
+          for p in $(grep -hoE '/assets/[A-Za-z0-9._/-]+\.[A-Za-z0-9]+' .github/workflows/*.yml | sort -u); do
+            if [ -f ".$p" ]; then
+              echo "$p present"
+            else
+              echo "::error::a workflow probes $p, which is not in the repo"
+              fail=1
+            fi
+          done
+          exit $fail
+
       # Nothing that is not a public asset should be reachable once deployed.
       - name: Dev files are not public
         run: |
