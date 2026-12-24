@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-20",
+  "generated": "2026-12-24",
   "source": "Have I Been Pwned",
-  "records": 942,
-  "accounts": 15999106893,
+  "records": 943,
+  "accounts": 16003678096,
   "median": 967178,
   "largest": {
     "name": "Synthient Credential Stuffing Threat Data",
@@ -10,7 +10,7 @@
     "accounts": 1957476021
   },
   "withPasswords": 606,
-  "withEmail": 936,
+  "withEmail": 937,
   "withCard": 37,
   "withGovernmentId": 30,
   "stealerLogs": 6,
@@ -150,8 +150,8 @@
     },
     {
       "year": "2026",
-      "breaches": 94,
-      "accounts": 556102827,
+      "breaches": 95,
+      "accounts": 560674030,
       "passwords": 14,
       "stealerLogs": 1
     }
@@ -159,7 +159,7 @@
   "dataClasses": [
     {
       "name": "Email addresses",
-      "count": 936
+      "count": 937
     },
     {
       "name": "Passwords",
@@ -167,7 +167,7 @@
     },
     {
       "name": "Names",
-      "count": 520
+      "count": 521
     },
     {
       "name": "Usernames",
@@ -175,7 +175,7 @@
     },
     {
       "name": "Phone numbers",
-      "count": 364
+      "count": 365
     },
     {
       "name": "IP addresses",
@@ -183,7 +183,7 @@
     },
     {
       "name": "Physical addresses",
-      "count": 285
+      "count": 286
     },
     {
       "name": "Dates of birth",
