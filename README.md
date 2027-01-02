@@ -414,6 +414,12 @@ dashboard's output directory to `/`. The site is plain static files and needs no
 Add the variables to **both** Production and Preview so the form works on preview deployments too.
 Never commit these values; `wrangler.toml` deliberately contains no secrets.
 
+A new or changed variable only reaches the Functions with the next deployment: the running
+deployment keeps the value it was built with. After saving a key, push to `main` or create a
+deployment from the dashboard. `/api/email` then answers `503 email_check_unavailable` until a
+new deployment carries the new `HIBP_API_KEY`, while `/api/breaches` can still look healthy for up
+to six hours because the HIBP catalogue response is cached at the edge.
+
 **Never answer a Pages Function with status 502.** Cloudflare replaces a function's 502 with its
 own `error code: 502` page, so the JSON body, the CORS headers and any explanation disappear at
 the edge. Upstream failures return 503 here for exactly that reason (see the probe note in
